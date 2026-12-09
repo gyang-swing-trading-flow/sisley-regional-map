@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sisley Paris Store &amp; Spa Map: Caribbean, Central America &amp; Northern South America</title>
+  <meta name="description" content="Interactive map of verified Sisley Paris boutiques, official spas, authorized perfumeries, airport duty-free shops, and coverage gaps across the Caribbean, Central America, and Northern South America." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Sisley Paris Store &amp; Spa Map: Caribbean, Central America &amp; N. South America" />
+  <meta property="og:description" content="44 mapped locations: official boutiques &amp; spas, confirmed retail stores, airport duty-free shops, and no-store gaps." />
+  <meta property="og:url" content="https://gyang-swing-trading-flow.github.io/sisley-regional-map/" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --surface-alt: #f0eee9;
+      --border: #e2dfd7;
+      --text: #1c1b18;
+      --text-muted: #5c584f;
+      --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.12);
+      --c-official: #d97706;
+      --c-retail: #059669;
+      --c-dutyfree: #2563eb;
+      --c-verify: #7c3aed;
+      --c-gap: #64748b;
+      --sidebar-w: 248px;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.04);
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111214;
+      --surface: #181a1e;
+      --surface-alt: #21242a;
+      --border: #2c3038;
+      --text: #f3f2ee;
+      --text-muted: #a3a7b0;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --c-official: #f59e0b;
+      --c-retail: #10b981;
+      --c-dutyfree: #60a5fa;
+      --c-verify: #a78bfa;
+      --c-gap: #94a3b8;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: clip;
+    }
+
+    /* Fixed left TOC sidebar (Desktop & Tablet) */
+    .toc-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .toc-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .toc-link:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .toc-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .toc-count {
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      min-width: 24px;
+      text-align: right;
+      opacity: 0.85;
+    }
+
+    .sidebar-legend {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .legend-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .dot.gap {
+      background: transparent !important;
+      border: 2px dashed var(--c-gap);
+    }
+
+    .theme-btn {
+      margin-top: 4px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .theme-btn:hover { filter: brightness(0.96); }
+
+    /* Mobile top bar */
+    .mobile-toc {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .mobile-toc::-webkit-scrollbar { display: none; }
+    .mobile-toc a {
+      flex: 0 0 auto;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+    .mobile-toc a.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main content */
+    .main {
+      margin-left: var(--sidebar-w);
+      padding: 24px 28px 64px;
+      max-width: 1340px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .page-header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 2.5vw, 30px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--text-muted);
+      max-width: 720px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-num {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Controls panel (controls stay strictly in place) */
+    .map-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+    .controls-bar {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--surface);
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .row-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      min-width: 64px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .chip .chip-count {
+      font-variant-numeric: tabular-nums;
+      min-width: 18px;
+      text-align: center;
+      opacity: 0.8;
+    }
+    .chip[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .chip-region {
+      padding: 5px 10px;
+      font-weight: 500;
+    }
+    .chip-region.active-region {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--surface);
+    }
+
+    .visible-readout {
+      margin-left: auto;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 140px;
+      text-align: right;
+    }
+
+    #map {
+      width: 100%;
+      height: 540px;
+      background: var(--surface-alt);
+      position: relative;
+      z-index: 1;
+    }
+    .map-fallback {
+      display: none;
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Sections & Tables */
+    section.dir-section {
+      scroll-margin-top: 24px;
+      margin-bottom: 30px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: -0.01em;
+    }
+    .section-note {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 660px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.clickable-row {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    tbody tr.clickable-row:hover {
+      background: var(--accent-soft);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.official { background: rgba(217, 119, 6, 0.14); color: var(--c-official); }
+    .badge.retail { background: rgba(5, 150, 105, 0.14); color: var(--c-retail); }
+    .badge.dutyfree { background: rgba(37, 99, 235, 0.14); color: var(--c-dutyfree); }
+    .badge.verify { background: rgba(124, 58, 237, 0.14); color: var(--c-verify); }
+    .badge.gap { background: rgba(100, 116, 139, 0.16); color: var(--c-gap); }
+
+    .pin-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pin-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .callout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 13.5px;
+      box-shadow: var(--shadow);
+    }
+    .callout h3 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+    }
+    .callout p, .callout ul {
+      margin: 0;
+      color: var(--text-muted);
+    }
+    .callout ul { padding-left: 18px; }
+    .callout li { margin-bottom: 4px; }
+
+    /* Leaflet popup styling */
+    .leaflet-popup-content-wrapper {
+      background: var(--surface) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--border);
+      border-radius: 10px !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+    }
+    .leaflet-popup-tip { background: var(--surface) !important; }
+    .popup-box {
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      min-width: 210px;
+      max-width: 270px;
+    }
+    .popup-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin: 4px 0 2px;
+    }
+    .popup-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .popup-addr {
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .popup-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .popup-links a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .popup-links a:hover { text-decoration: underline; }
+
+    /* Responsive: phone & narrow tablet */
+    @media (max-width: 960px) {
+      .toc-sidebar { display: none; }
+      .mobile-toc { display: flex; }
+      .main {
+        margin-left: 0;
+        padding: 16px 14px 48px;
+      }
+      section.dir-section { scroll-margin-top: 64px; }
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      #map { height: 400px; }
+      .visible-readout {
+        margin-left: 0;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .table-wrap { overflow-x: visible; background: transparent; border: none; box-shadow: none; }
+      table { min-width: 0; display: block; }
+      thead { display: none; }
+      tbody { display: flex; flex-direction: column; gap: 10px; }
+      tbody tr.clickable-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        box-shadow: var(--shadow);
+      }
+      tbody tr.clickable-row td {
+        display: block;
+        padding: 0;
+        border: none;
+      }
+      .pin-btn { margin-top: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fixed Left Sidebar TOC (Desktop / Tablet) -->
+  <aside class="toc-sidebar" aria-label="Table of contents">
+    <div class="brand">
+      <span class="brand-eyebrow">Regional Retail Atlas</span>
+      <h2 class="brand-title">Sisley Paris Locations</h2>
+    </div>
+
+    <nav class="toc-nav" id="desktopToc">
+      <a class="toc-link active" href="#sec-map"><span>Interactive Map</span><span class="toc-count" id="tocCountAll">44</span></a>
+      <a class="toc-link" href="#sec-caribbean"><span>Caribbean &amp; West Indies</span><span class="toc-count" id="tocCountCaribbean">19</span></a>
+      <a class="toc-link" href="#sec-central"><span>Central America</span><span class="toc-count" id="tocCountCentral">2</span></a>
+      <a class="toc-link" href="#sec-south"><span>Northern South America</span><span class="toc-count" id="tocCountSouth">10</span></a>
+      <a class="toc-link" href="#sec-gaps"><span>Gaps &amp; False Leads</span><span class="toc-count" id="tocCountGaps">13</span></a>
+    </nav>
+
+    <div class="sidebar-legend">
+      <div class="legend-title">Pin Legend</div>
+      <div class="legend-item"><span class="dot" style="background:var(--c-official)"></span> Official Boutique / Spa</div>
+      <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Confirmed Retailer</div>
+      <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Airport Duty-Free</div>
+      <div class="legend-item"><span class="dot" style="background:var(--c-verify)"></span> Call Ahead / Online Only</div>
+      <div class="legend-item"><span class="dot gap"></span> No Confirmed Store (Gap)</div>
+      <button class="theme-btn" id="themeToggle" type="button">Switch to Dark Mode</button>
+    </div>
+  </aside>
+
+  <!-- Sticky Horizontal Top TOC (Mobile) -->
+  <nav class="mobile-toc" id="mobileToc" aria-label="Sections">
+    <a href="#sec-map" class="active">Map</a>
+    <a href="#sec-caribbean">Caribbean</a>
+    <a href="#sec-central">Central America</a>
+    <a href="#sec-south">N. South America</a>
+    <a href="#sec-gaps">Gaps &amp; Traps</a>
+    <a href="#toggle-theme" id="mobileThemeLink">Theme</a>
+  </nav>
+
+  <main class="main">
+    <header class="page-header">
+      <div>
+        <h1>Where to Buy Sisley Paris: Caribbean, Central America &amp; Northern South America</h1>
+        <p class="subtitle">
+          Verified boutiques, official spas, authorized perfumeries, airport duty-free counters, and confirmed coverage gaps. Click any pin or table row to focus it on the map.
+        </p>
+      </div>
+    </header>
+
+    <div class="stats-strip">
+      <div class="stat-card">
+        <div class="stat-num" id="statOfficial" style="color:var(--c-official)">5</div>
+        <div class="stat-label">Official Flagship &amp; Spas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statRetail" style="color:var(--c-retail)">18</div>
+        <div class="stat-label">Confirmed Retail Hubs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statDutyFree" style="color:var(--c-dutyfree)">4</div>
+        <div class="stat-label">Verified Airport Duty-Free</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statGaps" style="color:var(--c-gap)">13</div>
+        <div class="stat-label">Mapped No-Store Markets</div>
+      </div>
+    </div>
+
+    <!-- Section 1: Interactive Map -->
+    <section id="sec-map" class="dir-section">
+      <div class="map-card">
+        <div class="controls-bar">
+          <div class="control-row" role="group" aria-label="Filter by channel">
+            <span class="row-label">Filter</span>
+            <button class="chip" data-filter="official" aria-pressed="true" type="button">
+              <span class="dot" style="background:var(--c-official)"></span> Official Boutique/Spa <span class="chip-count" data-count="official">5</span>
+            </button>
+            <button class="chip" data-filter="retail" aria-pressed="true" type="button">
+              <span class="dot" style="background:var(--c-retail)"></span> Confirmed Retail <span class="chip-count" data-count="retail">18</span>
+            </button>
+            <button class="chip" data-filter="dutyfree" aria-pressed="true" type="button">
+              <span class="dot" style="background:var(--c-dutyfree)"></span> Airport Duty-Free <span class="chip-count" data-count="dutyfree">4</span>
+            </button>
+            <button class="chip" data-filter="verify" aria-pressed="true" type="button">
+              <span class="dot" style="background:var(--c-verify)"></span> Call Ahead / Online <span class="chip-count" data-count="verify">4</span>
+            </button>
+            <button class="chip" data-filter="gap" aria-pressed="true" type="button">
+              <span class="dot gap"></span> No-Store Gaps <span class="chip-count" data-count="gap">13</span>
+            </button>
+            <span class="visible-readout" id="visibleReadout">Showing 44 of 44 pins</span>
+          </div>
+
+          <div class="control-row" role="group" aria-label="Zoom to subregion">
+            <span class="row-label">Zoom</span>
+            <button class="chip chip-region active-region" data-view="all" type="button">Full Region</button>
+            <button class="chip chip-region" data-view="french-antilles" type="button">French Antilles</button>
+            <button class="chip chip-region" data-view="abc-dr-cayman" type="button">Aruba / DR / Cayman</button>
+            <button class="chip chip-region" data-view="central" type="button">Central America</button>
+            <button class="chip chip-region" data-view="colombia-ecuador" type="button">Colombia &amp; Ecuador</button>
+            <button class="chip chip-region" data-view="guianas" type="button">Guianas</button>
+          </div>
+        </div>
+
+        <div id="map">
+          <div class="map-fallback" id="mapFallback">
+            Map tiles require an internet connection to load Leaflet and CartoDB basemaps. All verified addresses remain fully browsable in the regional tables below.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Caribbean & West Indies -->
+    <section id="sec-caribbean" class="dir-section">
+      <div class="section-head">
+        <h2>Caribbean &amp; West Indies</h2>
+        <span class="section-note">Click any row to fly to its pin on the map</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Territory</th>
+              <th>Place / Retailer</th>
+              <th>Type</th>
+              <th>Address / Details</th>
+              <th>Map</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-caribbean"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: Central America -->
+    <section id="sec-central" class="dir-section">
+      <div class="section-head">
+        <h2>Central America</h2>
+        <span class="section-note">Panama is the only verified walk-in retail hub</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Country</th>
+              <th>Place / Retailer</th>
+              <th>Type</th>
+              <th>Address / Details</th>
+              <th>Map</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-central"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: Northern South America -->
+    <section id="sec-south" class="dir-section">
+      <div class="section-head">
+        <h2>Northern South America (incl. French Guiana &amp; Ecuador)</h2>
+        <span class="section-note">Colombia and Ecuador hold the broadest retail coverage</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Country / Territory</th>
+              <th>Place / Retailer</th>
+              <th>Type</th>
+              <th>Address / Details</th>
+              <th>Map</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-south"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 5: Coverage Gaps & Verification Notes -->
+    <section id="sec-gaps" class="dir-section">
+      <div class="section-head">
+        <h2>Coverage Gaps &amp; Common False Leads</h2>
+        <span class="section-note">Territories with no confirmed brick-and-mortar stockist</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Territory</th>
+              <th>Status</th>
+              <th>Nearest Confirmed Option</th>
+              <th>Map</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-gaps"></tbody>
+        </table>
+      </div>
+
+      <div class="callout-grid">
+        <div class="callout">
+          <h3>Closed or Unconfirmed Leads to Skip</h3>
+          <ul>
+            <li><strong>Saks Fifth Avenue (Mall of San Juan, Puerto Rico):</strong> permanently closed.</li>
+            <li><strong>Zero indexed Sisley listings:</strong> Penha Duty Free (Aruba/Curacao/SXM), John Bull (Bahamas), A.S. Cooper (Bermuda), Almacenes Siman (Central America), Perfumerias Fetiche (Guatemala), Las Villas (Venezuela), and Attenza Duty Free.</li>
+          </ul>
+        </div>
+        <div class="callout">
+          <h3>Online Shipping &amp; Verification Caveats</h3>
+          <ul>
+            <li><strong>French DOM shipping:</strong> <code>sisley-paris.com/fr-FR</code> standard checkout covers mainland France, Monaco, and Corsica only, not Martinique, Guadeloupe, or French Guiana.</li>
+            <li><strong>US territories:</strong> <code>sisley-paris.com/en-US/</code> ships directly to Puerto Rico and the US Virgin Islands.</li>
+            <li><strong>Store locator check:</strong> Confirm live stock by phone before visiting regional partners like Nocibe Roger Albert.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const PLACES = [
+      // Caribbean & West Indies
+      {
+        id: "stbarth-boutique",
+        region: "caribbean",
+        territory: "Saint-Barthélemy",
+        name: "Boutique Sisley Gustavia",
+        category: "official",
+        typeLabel: "Official Boutique",
+        lat: 17.8962,
+        lng: -62.8498,
+        address: "13 Rue de la République, Gustavia, 97133 Saint-Barthélemy",
+        notes: "Standalone Sisley flagship carrying full skincare, makeup, fragrances, and Hair Rituel.",
+        url: "https://www.sisley-paris.com/"
+      },
+      {
+        id: "stbarth-spa",
+        region: "caribbean",
+        territory: "Saint-Barthélemy",
+        name: "Spa Sisley – Hôtel Christopher",
+        category: "official",
+        typeLabel: "Official Spa",
+        lat: 17.9163,
+        lng: -62.8172,
+        address: "Hôtel Christopher, Pointe Milou, 97133 Saint-Barthélemy",
+        notes: "Official oceanfront Sisley spa offering phyto-aromatic treatments and product retail.",
+        url: "https://www.hotelchristopher.com/"
+      },
+      {
+        id: "guadeloupe-toubana",
+        region: "caribbean",
+        territory: "Guadeloupe",
+        name: "Sisley Spa – La Toubana",
+        category: "official",
+        typeLabel: "Official Spa",
+        lat: 16.2248,
+        lng: -61.3941,
+        address: "Route de Sainte-Anne, 97180 Sainte-Anne, Guadeloupe",
+        notes: "Official Sisley partner spa at 5-star La Toubana Hotel (+590 5 90 88 25 57).",
+        url: "https://www.sisley-paris.com/"
+      },
+      {
+        id: "guadeloupe-pap",
+        region: "caribbean",
+        territory: "Guadeloupe",
+        name: "Phoenicia Parfumeries – Pointe-à-Pitre",
+        category: "retail",
+        typeLabel: "Confirmed Retail",
+        lat: 16.2389,
+        lng: -61.5356,
+        address: "121 bis rue Frébault, 97110 Pointe-à-Pitre",
+        notes: "Authorized stockist with online catalog and local Jarry pickup (0590 82 25 75).",
+        url: "https://www.phoenicia-parfumeries.com/"
+      },
+      {
+        id: "guadeloupe-abymes",
+        region: "caribbean",
+        territory: "Guadeloupe",
+        name: "Phoenicia Parfumeries – Les Abymes",
+        category: "retail",
+        typeLabel: "Confirmed Retail",
+        lat: 16.2712,
+        lng: -61.5047,
+        address: "CC La Coulée Verte 2, 97139 Les Abymes",
+        notes: "Hosts Sisley masterclasses and carries skincare, makeup, and fragrances (0590 46 58 90).",
+        url: "https://www.phoenicia-parfumeries.com/"
+      },
+      {
+        id: "guadeloupe-moule",
+        region: "caribbean",
+        territory: "Guadeloupe",
+        name: "Phoenicia Parfumeries – Le Moule",
+        category: "retail",
+        typeLabel: "Confirmed Retail",
+        lat: 16.3292,
+        lng: -61.3474,
+        address: "Centre Commercial de Damencourt, 97160 Le Moule",
+        notes: "Includes Sisley treatment cabin / institut de soin (0590 90 31 02).",
+        url: "https://www.phoenicia-parfumeries.com/"
+      },
+      {
+        id: "guadeloupe-basseterre",
+        region: "caribbean",
+        territory: "Guadeloupe",
+        name: "Phoenicia Parfumeries – Basse-Terre",
+        category: "retail",
+        typeLabel: "Confirmed Retail",
+        lat: 15.9963,
+        lng: -61.7294,
+        address: "26 rue du Cours Nolivos, 97100 Basse-Terre",
+        notes: "Authorized Phoenicia boutique carrying Sisley lines (0590 81 16 29).",
+        url: "https://www.phoenicia-parfumeries.com/"
+      },
+      {
+        id: "sxm-marigot",
+        region: "caribbean",
+        territory: "Saint-Martin (FR)",
+        name: "Lipstick Parfumerie – Marigot",
+        category: "retail",
+        typeLabel: "Confirmed Retail",
+        lat: 18.0675,
+        lng: -63.0853,
+        address: "Rue du Président Kennedy / Plaza Caraïbes, 97150 Marigot",
+        notes: "Confirmed Sisley skincare and fragrances (+590 590 87 73 24; Mon-Sat 10:00-18:00).",
+        url: "https://www.lipsticksxm.fr/"
+      },
+      {
+        id: "sxm-hope",
+        region: "caribbean",
+        territory: "Saint-Martin (FR)",
+        name: "Lipstick Parfumerie – Hope Estate",
+        category: "retail",
+        typeLabel: "Confirmed Retail",
+        lat: 18.0972,
+        lng: -63.0405,
+        address: "Hope Estate, 97150 Saint-Martin",
+        notes: "Second Lipstick Parfumerie branch with Click & Collect options.",
+        url: "https://www.lipsticksxm.fr/"
+      },
+      {
+        id: "mq-rondpoint",
+        region: "caribbean",
+        territory: "Martinique",
+        name: "Pharmacie du Rond-Point",
+        category: "retail",
+        typeLabel: "Confirmed Retail",
+        lat: 14.6025,
+        lng: -61.0842,
+        address: "CC du Rond-Point, Route du Phare, 97200 Fort-de-France",
+        notes: "Lists Sisley products on its local storefront and website (05 96 61 61 04).",
+        url: "https://www.pharmacie-rondpoint.com/"
+      },
+      {
+        id: "mq-nocibe",
+        region: "caribbean",
+        territory: "Martinique",
+        name: "Nocibé Roger Albert (Martinique)",
+        category: "verify",
+        typeLabel: "Call Ahead",
+        lat: 14.6140,
+        lng: -61.0315,
+        address: "CC La Galleria & Place d'Armes (Le Lamentin); Cour Perrinon & Dillon (Fort-de-France)",
+        notes: "Regional partner network; Sisley stock varies by branch, call ahead before visiting.",
+        url: "https://www.nocibe.fr/"
+      },
+      {
+        id: "cayman-kirk",
+        region: "caribbean",
+        territory: "Cayman Islands",
+        name: "Kirk Freeport – La Parfumerie II & Bayshore Mall",
+        category: "retail",
+        typeLabel: "Official Duty-Free Retail",
+        lat: 19.2951,
+        lng: -81.3827,
+        address: "Cardinall Ave & Bayshore Mall (Harbour Dr), George Town, Grand Cayman",
+        notes: "Listed on sisley-paris.com; duty-free skincare, makeup, and fragrances (Mon-Sat 9:00-17:00).",
+        url: "https://www.kirkfreeport.net/"
+      },
+      {
+        id: "aruba-maggys-main",
+        region: "caribbean",
+        territory: "Aruba",
+        name: "Maggy's Aruba – Oranjestad",
+        category: "retail",
+        typeLabel: "Confirmed Retail",
+        lat: 12.5186,
+        lng: -70.0358,
+        address: "Caya G.F. Betico Croes #59A, Oranjestad, Aruba",
+        notes: "Duty-free perfumery listing Sisley under its skincare collection.",
+        url: "https://www.maggysaruba.com/"
+      },
+      {
+        id: "aruba-maggys-paseo",
+        region: "caribbean",
+        territory: "Aruba",
+        name: "Maggy's Aruba – Paseo Herencia Mall",
+        category: "retail",
+        typeLabel: "Confirmed Retail",
+        lat: 12.5707,
+        lng: -70.0439,
+        address: "J.E. Irausquin Blvd #382-A, Noord, Aruba",
+        notes: "Palm Beach mall perfumery and salon branch.",
+        url: "https://www.maggysaruba.com/"
+      },
+      {
+        id: "aruba-aua",
+        region: "caribbean",
+        territory: "Aruba",
+        name: "Aruba Duty Free (AUA Airport)",
+        category: "dutyfree",
+        typeLabel: "Airport Duty-Free",
+        lat: 12.5014,
+        lng: -70.0152,
+        address: "Queen Beatrix International Airport (AUA), Oranjestad",
+        notes: "Dufry/Avolta shopdutyfree.com Reserve & Collect confirmed for Sisley lines.",
+        url: "https://www.shopdutyfree.com/"
+      },
+      {
+        id: "dr-puj",
+        region: "caribbean",
+        territory: "Dominican Republic",
+        name: "Punta Cana Airport Duty Free (PUJ)",
+        category: "dutyfree",
+        typeLabel: "Airport Duty-Free",
+        lat: 18.5674,
+        lng: -68.3634,
+        address: "Punta Cana International Airport (PUJ)",
+        notes: "Dufry/Avolta airport duty-free; no standalone city boutique confirmed.",
+        url: "https://www.shopdutyfree.com/"
+      },
+      {
+        id: "dr-sdq",
+        region: "caribbean",
+        territory: "Dominican Republic",
+        name: "Santo Domingo Airport Duty Free (SDQ)",
+        category: "dutyfree",
+        typeLabel: "Airport Duty-Free",
+        lat: 18.4297,
+        lng: -69.6689,
+        address: "Las Américas International Airport (SDQ), Santo Domingo",
+        notes: "Dufry/Avolta airport duty-free Reserve & Collect for travelers.",
+        url: "https://www.shopdutyfree.com/"
+      },
+      {
+        id: "pr-online",
+        region: "caribbean",
+        territory: "Puerto Rico & USVI",
+        name: "Sisley Paris US Official Shipping",
+        category: "verify",
+        typeLabel: "Direct Online Only",
+        lat: 18.4655,
+        lng: -66.1057,
+        address: "Direct US e-commerce delivery to Puerto Rico & US Virgin Islands",
+        notes: "Saks Fifth Avenue at Mall of San Juan permanently closed; order directly via sisley-paris.com/en-US/.",
+        url: "https://www.sisley-paris.com/en-US/"
+      },
+      {
+        id: "bermuda-loren",
+        region: "caribbean",
+        territory: "Bermuda (Adjacent)",
+        name: "The Sisley Spa – The Loren at Pink Beach",
+        category: "official",
+        typeLabel: "Official Spa",
+        lat: 32.3237,
+        lng: -64.7116,
+        address: "116 South Rd, Tucker's Town, Bermuda",
+        notes: "Official Sisley spa sanctuary (North Atlantic, adjacent to Caribbean).",
+        url: "https://www.sisley-paris.com/"
+      },
+
+      // Central America
+      {
+        id: "pa-felix",
+        region: "central",
+        territory: "Panama",
+        name: "Félix B. Maduro – Multiplaza Pacific (+ 5 branches)",
+        category: "retail",
+        typeLabel: "Official Dept. Store",
+        lat: 8.9847,
+        lng: -79.5096,
+        address: "Vía Israel, Multiplaza Pacific Mall, Panama City (also Vía España, Albrook, Town Center, AltaPlaza, Metromall)",
+        notes: "Officially listed on sisley-paris.com and sells online via felix.com.pa.",
+        url: "https://www.felix.com.pa/"
+      },
+      {
+        id: "cr-panabel",
+        region: "central",
+        territory: "Costa Rica",
+        name: "Panabel Regional Distribution (San José / Escazú)",
+        category: "verify",
+        typeLabel: "Call Ahead",
+        lat: 9.9442,
+        lng: -84.1506,
+        address: "San José / Multiplaza Escazú luxury beauty counters",
+        notes: "Regional distributor Panabel lists Sisley for Costa Rica, Panama, and Colombia; verify live counter stock before visiting.",
+        url: "https://www.panabel.com/"
+      },
+
+      // Northern South America
+      {
+        id: "co-cartagena",
+        region: "south",
+        territory: "Colombia",
+        name: "Sisley Spa – Sofitel Legend Santa Clara",
+        category: "official",
+        typeLabel: "Official Spa",
+        lat: 10.4281,
+        lng: -75.5469,
+        address: "Calle del Torno 39-29, San Diego, Cartagena, Colombia",
+        notes: "Flagship Sisley hotel spa in Colombia (official es-CO market).",
+        url: "https://www.sisley-paris.com/es-CO/"
+      },
+      {
+        id: "co-bogota-andino",
+        region: "south",
+        territory: "Colombia",
+        name: "Bogotá – Faces Andino & LaFlora El Retiro / Santa Bárbara",
+        category: "retail",
+        typeLabel: "Official Retailers",
+        lat: 4.6669,
+        lng: -74.0528,
+        address: "CC Andino (Faces), CC El Retiro & CC Santa Bárbara Drive (LaFlora), Bogotá",
+        notes: "Authorized prestige beauty counters in northern Bogotá.",
+        url: "https://www.sisley-paris.com/es-CO/"
+      },
+      {
+        id: "co-bogota-chains",
+        region: "south",
+        territory: "Colombia",
+        name: "Bogotá – Fedco, Falabella & Medipiel",
+        category: "retail",
+        typeLabel: "Official Retailers",
+        lat: 4.7025,
+        lng: -74.0419,
+        address: "Fedco (Unicentro, Salitre), Falabella (Colina), Medipiel (CC Gran Estación), Bogotá",
+        notes: "Full nationwide online ordering via fedco.com.co, falabella.com.co, and medipiel.com.co.",
+        url: "https://www.fedco.com.co/"
+      },
+      {
+        id: "co-bog-airport",
+        region: "south",
+        territory: "Colombia",
+        name: "Bogotá El Dorado Duty Free (BOG)",
+        category: "dutyfree",
+        typeLabel: "Airport Duty-Free",
+        lat: 4.7016,
+        lng: -74.1469,
+        address: "El Dorado International Airport (BOG), Bogotá",
+        notes: "Confirmed Sisley fragrances and skincare on shopdutyfree.com.",
+        url: "https://www.shopdutyfree.com/"
+      },
+      {
+        id: "co-medellin",
+        region: "south",
+        territory: "Colombia",
+        name: "Medellín – Falabella Santafé & Faces El Tesoro",
+        category: "retail",
+        typeLabel: "Official Retailers",
+        lat: 6.1972,
+        lng: -75.5738,
+        address: "CC Santafé Medellín & CC El Tesoro, Medellín",
+        notes: "Authorized department store and prestige perfumery counters.",
+        url: "https://www.sisley-paris.com/es-CO/"
+      },
+      {
+        id: "co-cali",
+        region: "south",
+        territory: "Colombia",
+        name: "Cali – Falabella Jardín Plaza",
+        category: "retail",
+        typeLabel: "Official Retailer",
+        lat: 3.3694,
+        lng: -76.5290,
+        address: "Centro Comercial Jardín Plaza, Cali",
+        notes: "Authorized Sisley beauty counter in Cali.",
+        url: "https://www.falabella.com.co/"
+      },
+      {
+        id: "co-santamarta",
+        region: "south",
+        territory: "Colombia",
+        name: "Santa Marta – Medipiel Buenavista",
+        category: "retail",
+        typeLabel: "Official Retailer",
+        lat: 11.2194,
+        lng: -74.1862,
+        address: "Centro Comercial Buenavista, Santa Marta",
+        notes: "Authorized Medipiel dermocosmetics stockist on the Caribbean coast.",
+        url: "https://www.medipiel.com.co/"
+      },
+      {
+        id: "ec-quito",
+        region: "south",
+        territory: "Ecuador (Adjacent)",
+        name: "Las Fragancias / Burbujas – Quito",
+        category: "retail",
+        typeLabel: "Official Chain",
+        lat: -0.1653,
+        lng: -78.4979,
+        address: "CC El Bosque, El Condado Shopping, Mall El Jardín, Quito",
+        notes: "Officially verified on sisley-paris.com and lasfragancias.com.",
+        url: "https://www.lasfragancias.com/"
+      },
+      {
+        id: "ec-guayaquil",
+        region: "south",
+        territory: "Ecuador (Adjacent)",
+        name: "Las Fragancias / Burbujas – Guayaquil & Regional",
+        category: "retail",
+        typeLabel: "Official Chain",
+        lat: -2.1553,
+        lng: -79.8920,
+        address: "Mall del Sol & Alhambra (Samborondón), plus Cuenca, Manta, Ambato, Machala, Loja",
+        notes: "Nationwide authorized Sisley skincare, makeup, and fragrance network.",
+        url: "https://www.lasfragancias.com/"
+      },
+      {
+        id: "gf-nocibe",
+        region: "south",
+        territory: "French Guiana (Guyane)",
+        name: "Nocibé Roger Albert – Matoury & Cayenne",
+        category: "verify",
+        typeLabel: "Call Ahead",
+        lat: 4.8962,
+        lng: -52.3237,
+        address: "CC Family Plaza (ZI Terca, 97351 Matoury) & Cayenne",
+        notes: "No official Sisley boutique/spa in Guyane; call Nocibé Family Plaza to verify live Sisley stock.",
+        url: "https://www.nocibe.fr/"
+      },
+
+      // Coverage Gaps (No confirmed physical store)
+      { id: "gap-gy", region: "gap", territory: "Guyana", name: "No confirmed store (Georgetown)", category: "gap", typeLabel: "No Store", lat: 6.8013, lng: -58.1551, address: "No official Sisley boutique, spa, or indexed stockist.", notes: "Nearest options: French Guiana (call ahead), Colombia, French Antilles, or US/international shipping." },
+      { id: "gap-sr", region: "gap", territory: "Suriname", name: "No confirmed store (Paramaribo)", category: "gap", typeLabel: "No Store", lat: 5.8520, lng: -55.2038, address: "No official Sisley boutique, spa, or indexed stockist.", notes: "Nearest options: French Guiana (call ahead), Aruba, Colombia, or international shipping." },
+      { id: "gap-ve", region: "gap", territory: "Venezuela", name: "No confirmed store (Caracas)", category: "gap", typeLabel: "No Store", lat: 10.4806, lng: -66.9036, address: "No official Sisley stockist (Las Villas shows no Sisley listings).", notes: "Nearest options: Colombia (Bogotá/Cartagena), Aruba (Maggy's / AUA), or international couriers." },
+      { id: "gap-tt", region: "gap", territory: "Trinidad & Tobago", name: "No confirmed store (Port of Spain)", category: "gap", typeLabel: "No Store", lat: 10.6549, lng: -61.5019, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Martinique, Guadeloupe, Aruba, or international shipping." },
+      { id: "gap-bb", region: "gap", territory: "Barbados", name: "No confirmed store (Bridgetown)", category: "gap", typeLabel: "No Store", lat: 13.0969, lng: -59.6145, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Martinique, Guadeloupe, Saint-Barthélemy, or online stockists." },
+      { id: "gap-cw", region: "gap", territory: "Curaçao", name: "No confirmed store (Willemstad)", category: "gap", typeLabel: "No Store", lat: 12.1091, lng: -68.9317, address: "Penha Duty Free online shows no Sisley listings.", notes: "Nearest option: Aruba (Maggy's Aruba & AUA Airport Duty Free)." },
+      { id: "gap-jm", region: "gap", territory: "Jamaica", name: "No confirmed store (Kingston)", category: "gap", typeLabel: "No Store", lat: 17.9712, lng: -76.7936, address: "No confirmed physical Sisley counter.", notes: "Nearest option: Grand Cayman (Kirk Freeport) or US shipping." },
+      { id: "gap-bs", region: "gap", territory: "Bahamas", name: "No confirmed store (Nassau)", category: "gap", typeLabel: "No Store", lat: 25.0443, lng: -77.3554, address: "John Bull shows no indexed Sisley listings.", notes: "Nearest options: Miami (US), Grand Cayman (Kirk Freeport), or Bermuda (The Loren)." },
+      { id: "gap-gt", region: "gap", territory: "Guatemala", name: "No confirmed store (Guatemala City)", category: "gap", typeLabel: "No Store", lat: 14.6349, lng: -90.5069, address: "Siman and Perfumerías Fetiche show no Sisley listings.", notes: "Nearest options: Mexico, Panama (Félix B. Maduro), or US shipping." },
+      { id: "gap-sv", region: "gap", territory: "El Salvador", name: "No confirmed store (San Salvador)", category: "gap", typeLabel: "No Store", lat: 13.6929, lng: -89.2182, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Panama (Félix B. Maduro) or US shipping." },
+      { id: "gap-hn", region: "gap", territory: "Honduras", name: "No confirmed store (Tegucigalpa)", category: "gap", typeLabel: "No Store", lat: 14.0723, lng: -87.1921, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Panama (Félix B. Maduro) or US shipping." },
+      { id: "gap-ni", region: "gap", territory: "Nicaragua", name: "No confirmed store (Managua)", category: "gap", typeLabel: "No Store", lat: 12.1150, lng: -86.2362, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Panama (Félix B. Maduro) or Costa Rica (verify stock)." },
+      { id: "gap-bz", region: "gap", territory: "Belize", name: "No confirmed store (Belize City)", category: "gap", typeLabel: "No Store", lat: 17.5046, lng: -88.1962, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Mexico, Grand Cayman, or US shipping." }
+    ];
+
+    const VIEWS = {
+      "all": { center: [14.5, -72.5], zoom: 4 },
+      "french-antilles": { center: [16.4, -62.0], zoom: 7 },
+      "abc-dr-cayman": { center: [16.5, -74.0], zoom: 6 },
+      "central": { center: [12.5, -84.5], zoom: 6 },
+      "colombia-ecuador": { center: [4.5, -76.0], zoom: 5 },
+      "guianas": { center: [6.0, -56.5], zoom: 6 }
+    };
+
+    const COLORS = {
+      official: "#d97706",
+      retail: "#059669",
+      dutyfree: "#2563eb",
+      verify: "#7c3aed",
+      gap: "#64748b"
+    };
+
+    const activeFilters = new Set(["official", "retail", "dutyfree", "verify", "gap"]);
+    let map = null;
+    let tileLayer = null;
+    let labelLayer = null;
+    const markersById = new Map();
+
+    // Theme handling (respects OS prefers-color-scheme on first load)
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    let currentTheme = prefersDark ? "dark" : "light";
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("themeToggle");
+      if (btn) btn.textContent = theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+      const mBtn = document.getElementById("mobileThemeLink");
+      if (mBtn) mBtn.textContent = theme === "dark" ? "Light" : "Dark";
+      updateBasemap();
+    }
+
+    function updateBasemap() {
+      if (!map || typeof L === "undefined") return;
+      if (tileLayer) map.removeLayer(tileLayer);
+      if (labelLayer) map.removeLayer(labelLayer);
+
+      const baseUrl = currentTheme === "dark"
+        ? "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+        : "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}";
+      const refUrl = currentTheme === "dark"
+        ? "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+        : "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}";
+
+      tileLayer = L.tileLayer(baseUrl, {
+        attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+        maxZoom: 16
+      }).addTo(map);
+      labelLayer = L.tileLayer(refUrl, {
+        maxZoom: 16,
+        opacity: 0.9
+      }).addTo(map);
+    }
+
+    function makePopupHtml(p) {
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
+      const siteLink = p.url ? `<a href="${p.url}" target="_blank" rel="noopener">Website &nearr;</a>` : "";
+      return `
+        <div class="popup-box">
+          <span class="badge ${p.category}">${p.typeLabel}</span>
+          <div class="popup-title">${p.name}</div>
+          <div class="popup-sub">${p.territory}</div>
+          <div class="popup-addr">${p.address}</div>
+          <div class="popup-sub" style="margin-bottom:8px">${p.notes}</div>
+          <div class="popup-links">
+            <a href="${mapsUrl}" target="_blank" rel="noopener">Google Maps &nearr;</a>
+            ${siteLink}
+          </div>
+        </div>
+      `;
+    }
+
+    function initMap() {
+      if (typeof L === "undefined") {
+        document.getElementById("mapFallback").style.display = "block";
+        return;
+      }
+      map = L.map("map", {
+        center: VIEWS.all.center,
+        zoom: VIEWS.all.zoom,
+        scrollWheelZoom: true
+      });
+      updateBasemap();
+
+      PLACES.forEach((p) => {
+        const isGap = p.category === "gap";
+        const marker = L.circleMarker([p.lat, p.lng], {
+          radius: p.category === "official" ? 9 : (isGap ? 6 : 7.5),
+          color: isGap ? COLORS.gap : "#ffffff",
+          weight: isGap ? 2 : 2,
+          dashArray: isGap ? "3 3" : null,
+          fillColor: COLORS[p.category],
+          fillOpacity: isGap ? 0.18 : 0.92
+        });
+        marker.bindPopup(makePopupHtml(p), { maxWidth: 290 });
+        marker.bindTooltip(`${p.name} (${p.territory})`, { direction: "top", offset: [0, -6] });
+        marker.addTo(map);
+        markersById.set(p.id, { marker, data: p });
+      });
+
+      refreshVisibility();
+    }
+
+    function refreshVisibility() {
+      let shown = 0;
+      markersById.forEach(({ marker, data }) => {
+        const visible = activeFilters.has(data.category);
+        if (visible) {
+          if (!map.hasLayer(marker)) marker.addTo(map);
+          shown++;
+        } else {
+          if (map.hasLayer(marker)) map.removeLayer(marker);
+        }
+      });
+      const readout = document.getElementById("visibleReadout");
+      if (readout) readout.textContent = `Showing ${shown} of ${PLACES.length} pins`;
+    }
+
+    function focusPlace(id) {
+      const entry = markersById.get(id);
+      if (!entry || !map) return;
+      if (!activeFilters.has(entry.data.category)) {
+        activeFilters.add(entry.data.category);
+        const chip = document.querySelector(`.chip[data-filter="${entry.data.category}"]`);
+        if (chip) chip.setAttribute("aria-pressed", "true");
+        refreshVisibility();
+      }
+      document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
+      const targetZoom = entry.data.category === "gap" ? 6 : 11;
+      map.flyTo([entry.data.lat, entry.data.lng], targetZoom, { duration: 0.7 });
+      setTimeout(() => entry.marker.openPopup(), 450);
+    }
+
+    function renderTables() {
+      const buckets = {
+        caribbean: document.getElementById("tbody-caribbean"),
+        central: document.getElementById("tbody-central"),
+        south: document.getElementById("tbody-south"),
+        gap: document.getElementById("tbody-gaps")
+      };
+
+      PLACES.forEach((p) => {
+        const tr = document.createElement("tr");
+        tr.className = "clickable-row";
+        tr.addEventListener("click", () => focusPlace(p.id));
+
+        if (p.region === "gap") {
+          tr.innerHTML = `
+            <td><strong>${p.territory}</strong></td>
+            <td><span class="badge gap">${p.typeLabel}</span></td>
+            <td>${p.notes}</td>
+            <td><button class="pin-btn" type="button">Locate</button></td>
+          `;
+        } else {
+          tr.innerHTML = `
+            <td><strong>${p.territory}</strong></td>
+            <td>${p.name}</td>
+            <td><span class="badge ${p.category}">${p.typeLabel}</span></td>
+            <td>${p.address}<div style="font-size:12px;color:var(--text-muted);margin-top:2px">${p.notes}</div></td>
+            <td><button class="pin-btn" type="button">Locate</button></td>
+          `;
+        }
+        buckets[p.region].appendChild(tr);
+      });
+    }
+
+    // Wire filter chips
+    document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-filter");
+        if (activeFilters.has(key)) {
+          activeFilters.delete(key);
+          btn.setAttribute("aria-pressed", "false");
+        } else {
+          activeFilters.add(key);
+          btn.setAttribute("aria-pressed", "true");
+        }
+        refreshVisibility();
+      });
+    });
+
+    // Wire region zoom presets
+    document.querySelectorAll(".chip-region").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-view");
+        document.querySelectorAll(".chip-region").forEach((b) => b.classList.remove("active-region"));
+        btn.classList.add("active-region");
+        if (map && VIEWS[key]) {
+          map.flyTo(VIEWS[key].center, VIEWS[key].zoom, { duration: 0.7 });
+        }
+      });
+    });
+
+    // Theme toggles
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    });
+    document.getElementById("mobileThemeLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    });
+
+    // Scroll spy for fixed sidebar and mobile top bar
+    const sections = Array.from(document.querySelectorAll("section.dir-section"));
+    const desktopLinks = Array.from(document.querySelectorAll("#desktopToc .toc-link"));
+    const mobileLinks = Array.from(document.querySelectorAll("#mobileToc a[href^='#sec-']"));
+
+    function updateScrollSpy() {
+      const scrollPos = window.scrollY + 120;
+      let currentId = sections[0].id;
+      for (const sec of sections) {
+        if (sec.offsetTop <= scrollPos) currentId = sec.id;
+      }
+      desktopLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${currentId}`));
+      mobileLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${currentId}`));
+    }
+    window.addEventListener("scroll", updateScrollSpy, { passive: true });
+
+    function syncCounts() {
+      const byCat = {};
+      const byReg = {};
+      PLACES.forEach((p) => {
+        byCat[p.category] = (byCat[p.category] || 0) + 1;
+        byReg[p.region] = (byReg[p.region] || 0) + 1;
+      });
+      document.getElementById("tocCountAll").textContent = PLACES.length;
+      document.getElementById("tocCountCaribbean").textContent = byReg.caribbean || 0;
+      document.getElementById("tocCountCentral").textContent = byReg.central || 0;
+      document.getElementById("tocCountSouth").textContent = byReg.south || 0;
+      document.getElementById("tocCountGaps").textContent = byReg.gap || 0;
+      document.getElementById("statOfficial").textContent = byCat.official || 0;
+      document.getElementById("statRetail").textContent = byCat.retail || 0;
+      document.getElementById("statDutyFree").textContent = byCat.dutyfree || 0;
+      document.getElementById("statGaps").textContent = byCat.gap || 0;
+      document.querySelectorAll("[data-count]").forEach((el) => {
+        el.textContent = byCat[el.getAttribute("data-count")] || 0;
+      });
+    }
+
+    // Boot
+    syncCounts();
+    applyTheme(currentTheme);
+    renderTables();
+    initMap();
+    updateScrollSpy();
+  </script>
+</body>
+</html>
