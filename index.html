@@ -9,55 +9,58 @@
   <meta property="og:title" content="Sisley Paris Store &amp; Spa Map: Caribbean, Central America &amp; N. South America" />
   <meta property="og:description" content="Editable regional atlas with search, Google Sheet sync, map pin picker, and Google Maps KML export." />
   <meta property="og:url" content="https://gyang-swing-trading-flow.github.io/sisley-regional-map/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
-      --bg: #f6f5f2;
+      --bg: #f8f7f4;
       --surface: #ffffff;
-      --surface-alt: #f0eee9;
-      --border: #e2dfd7;
-      --text: #1c1b18;
-      --text-muted: #5c584f;
-      --accent: #b45309;
-      --accent-soft: rgba(180, 83, 9, 0.12);
-      --ok: #059669;
-      --ok-soft: rgba(5, 150, 105, 0.14);
+      --surface-alt: #f2f0ea;
+      --border: #e5e1d8;
+      --text: #181715;
+      --text-muted: #5e5a52;
+      --accent: #a6741e;
+      --accent-soft: rgba(166, 116, 30, 0.12);
+      --ok: #0f8a65;
+      --ok-soft: rgba(15, 138, 101, 0.13);
       --danger: #dc2626;
       --danger-soft: rgba(220, 38, 38, 0.12);
-      --warn: #b45309;
-      --warn-soft: rgba(217, 119, 6, 0.14);
-      --c-official: #d97706;
-      --c-retail: #059669;
+      --warn: #a6741e;
+      --warn-soft: rgba(166, 116, 30, 0.14);
+      --c-official: #c4841d;
+      --c-retail: #0f8a65;
       --c-dutyfree: #2563eb;
       --c-verify: #7c3aed;
       --c-gap: #64748b;
-      --sidebar-w: 262px;
+      --sidebar-w: 264px;
       --radius: 12px;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.04);
+      --shadow: 0 1px 2px rgba(18, 16, 12, 0.05), 0 6px 20px rgba(18, 16, 12, 0.04);
       color-scheme: light;
     }
 
     [data-theme="dark"] {
-      --bg: #111214;
-      --surface: #181a1e;
-      --surface-alt: #21242a;
-      --border: #2c3038;
-      --text: #f3f2ee;
-      --text-muted: #a3a7b0;
-      --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.15);
-      --ok: #10b981;
-      --ok-soft: rgba(16, 185, 129, 0.16);
+      --bg: #0d0f12;
+      --surface: #15181d;
+      --surface-alt: #1d2128;
+      --border: #272c35;
+      --text: #f4f3ef;
+      --text-muted: #9da3ae;
+      --accent: #d8a244;
+      --accent-soft: rgba(216, 162, 68, 0.15);
+      --ok: #22b586;
+      --ok-soft: rgba(34, 181, 134, 0.16);
       --danger: #f87171;
       --danger-soft: rgba(248, 113, 113, 0.16);
-      --warn: #fbbf24;
-      --warn-soft: rgba(251, 191, 36, 0.15);
-      --c-official: #f59e0b;
-      --c-retail: #10b981;
-      --c-dutyfree: #60a5fa;
+      --warn: #e6b85c;
+      --warn-soft: rgba(230, 184, 92, 0.15);
+      --c-official: #e2a73e;
+      --c-retail: #22b586;
+      --c-dutyfree: #5fa0fa;
       --c-verify: #a78bfa;
       --c-gap: #94a3b8;
-      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
       color-scheme: dark;
     }
 
@@ -65,10 +68,11 @@
     html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      letter-spacing: -0.005em;
       overflow-x: clip;
     }
 
@@ -427,6 +431,19 @@
       transition: border-color 0.16s ease;
     }
     .stat-card:hover { border-color: var(--accent); }
+    .stat-card.is-active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), var(--shadow);
+    }
+    .stat-card.is-active .stat-action-btn {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .stat-card.is-active .stat-card-bg-icon {
+      opacity: 0.18;
+      transform: rotate(-10deg) scale(1.04);
+    }
     .stat-card-bg-icon {
       position: absolute;
       right: -12px;
@@ -1018,40 +1035,100 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Collapsible Advanced tools (hidden by default for non-technical users) */
+    /* Unified Collapsible Bars across the entire app (line icon + large rotating chevron) */
     .adv-details {
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       background: var(--bg);
       overflow: hidden;
+      transition: border-color 0.15s ease;
     }
+    .adv-details:hover { border-color: rgba(166, 116, 30, 0.45); }
+    [data-theme="dark"] .adv-details:hover { border-color: rgba(216, 162, 68, 0.45); }
     .adv-details > summary {
       list-style: none;
       cursor: pointer;
-      padding: 8px 10px;
-      font-size: 12px;
+      padding: 10px 13px;
+      font-size: 13px;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       user-select: none;
     }
     .adv-details > summary::-webkit-details-marker { display: none; }
-    .adv-details > summary::after {
-      content: "\25B8";
-      font-size: 11px;
-      transition: transform 0.15s;
+    .adv-summary-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
-    .adv-details[open] > summary::after {
-      transform: rotate(90deg);
+    .adv-summary-icon {
+      width: 16px;
+      height: 16px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
     }
-    .adv-details > summary:hover { color: var(--text); }
+    .adv-chevron {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-muted);
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, stroke 0.15s ease;
+    }
+    .adv-details > summary:hover .adv-chevron { stroke: var(--text); }
+    .adv-details[open] > summary .adv-chevron {
+      transform: rotate(180deg);
+      stroke: var(--accent);
+    }
     .adv-body {
-      padding: 0 8px 8px;
+      padding: 2px 12px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
+    }
+    .mobile-filter-toggle {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mobile-filter-toggle[aria-expanded="true"] .adv-chevron {
+      transform: rotate(180deg);
+      stroke: var(--accent);
+    }
+    .mobile-filter-badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .partner-filters-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .mobile-adv {
       display: none;
@@ -1557,9 +1634,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px 10px;
-      padding: 6px 8px;
+      flex-wrap: nowrap;
+      gap: 6px;
+      padding: 5px 8px;
       border-radius: 8px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -1567,42 +1644,42 @@
     .rating-group {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 11px;
+      gap: 4px;
+      font-size: 10.5px;
       color: var(--text-muted);
       font-weight: 600;
+      white-space: nowrap;
     }
     .stars-strip {
       display: inline-flex;
       align-items: center;
-      gap: 1px;
-      letter-spacing: 0.02em;
-      font-size: 13px;
+      gap: 0px;
+      font-size: 12px;
       line-height: 1;
-      color: #f59e0b;
+      color: #e2a73e;
     }
     .stars-strip .star-off { opacity: 0.25; }
     .rating-val {
       font-variant-numeric: tabular-nums;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--text);
-      min-width: 22px;
+      min-width: 19px;
     }
     .hearts-strip {
       display: inline-flex;
       align-items: center;
-      gap: 1px;
+      gap: 0px;
     }
     .heart-btn {
-      width: 20px;
-      height: 20px;
+      width: 17px;
+      height: 19px;
       padding: 0;
       border: none;
       background: transparent;
       color: var(--text-muted);
       opacity: 0.42;
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1;
       cursor: pointer;
       display: inline-flex;
@@ -1689,6 +1766,9 @@
     }
 
     @media (max-width: 720px) {
+      #map { height: 340px; }
+      .mobile-filter-toggle { display: flex; }
+      .partner-filters-body.mobile-collapsed { display: none; }
       .mode-switch { width: 100%; }
       .mode-btn { flex: 1 1 auto; justify-content: center; padding: 6px 8px; font-size: 11.5px; gap: 4px; }
       .form-grid { grid-template-columns: 1fr; }
@@ -1744,7 +1824,13 @@
         <button class="side-btn" id="sideHelpBtn" type="button" title="Open a plain-English guide on editing, sharing, and using this map">? Help</button>
       </div>
       <details class="adv-details">
-        <summary title="Show or hide Google Sheet sync, file exports, backup import, and reset">Advanced tools</summary>
+        <summary title="Show or hide Google Sheet sync, file exports, backup import, and reset">
+          <span class="adv-summary-label">
+            <svg class="adv-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span>Advanced tools</span>
+          </span>
+          <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </summary>
         <div class="adv-body">
           <button class="sync-pill" id="syncStatusPill" type="button" style="width:100%" title="Shows whether edits save only on this device or sync live to a Google Sheet. Click to configure.">
             <span class="sync-dot"></span>
@@ -1772,7 +1858,7 @@
         <div class="legend-item"><span class="dot gap"></span> No Confirmed Store (Gap)</div>
       </div>
       <div id="legendMarketItems">
-        <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Top White Space (100+)</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Top Untapped Markets (100+)</div>
         <div class="legend-item"><span class="dot" style="background:var(--c-official)"></span> Benchmark (MQ / GP = 100)</div>
         <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Market (100+)</div>
         <div class="legend-item"><span class="dot" style="background:var(--c-verify)"></span> Selective / Niche (75-99)</div>
@@ -1878,33 +1964,6 @@
             </button>
           </div>
 
-          <div class="control-row" id="marketMapFilterRow" role="group" aria-label="Filter market bubbles">
-            <span class="row-label">Show</span>
-            <button class="chip chip-mkt-filter" data-mkt-filter="all" aria-pressed="true" type="button" title="Show all 32 scored territories on the map">All Markets (32)</button>
-            <button class="chip chip-mkt-filter" data-mkt-filter="whitespace" aria-pressed="false" type="button" title="Show only untapped markets with zero confirmed local Sisley walk-in stores">White Space Only</button>
-            <button class="chip chip-mkt-filter" data-mkt-filter="top" aria-pressed="false" type="button" title="Show only territories indexing at or above the Martinique &amp; Guadeloupe benchmark (100+)">Above MQ/GP (100+)</button>
-            <button class="chip chip-mkt-filter" data-mkt-filter="priority" aria-pressed="false" type="button" title="Show only territories you tagged as Priority, Evaluating, or Contacted">My Shortlist</button>
-            <button class="chip chip-mkt-filter" data-mkt-filter="benchmarks" aria-pressed="false" type="button" title="Highlight Martinique and Guadeloupe (Index 100 reference baseline)">Benchmarks (MQ/GP)</button>
-          </div>
-
-          <div class="control-row mode-panel-hidden" id="partnerMapFilterRow" role="group" aria-label="Filter target partners">
-            <span class="row-label">Stage</span>
-            <button class="chip chip-partner-filter" data-partner-filter="all" aria-pressed="true" type="button" title="Show all prospective luxury partners on the map">All Partners</button>
-            <button class="chip chip-partner-filter" data-partner-filter="To Research" aria-pressed="false" type="button" title="Show prospects not yet contacted">
-              <span class="dot" style="background:#0d9488"></span> To Research
-            </button>
-            <button class="chip chip-partner-filter" data-partner-filter="Contacted" aria-pressed="false" type="button" title="Show prospects you have already reached out to">
-              <span class="dot" style="background:var(--c-official)"></span> Contacted
-            </button>
-            <button class="chip chip-partner-filter" data-partner-filter="In Talks" aria-pressed="false" type="button" title="Show active partnership discussions">
-              <span class="dot" style="background:var(--c-dutyfree)"></span> In Talks
-            </button>
-            <button class="chip chip-partner-filter" data-partner-filter="Partnered" aria-pressed="false" type="button" title="Show closed partnerships">
-              <span class="dot" style="background:var(--c-retail)"></span> Partnered
-            </button>
-            <button class="chip" id="overlayStoresToggle" aria-pressed="false" type="button" title="Show existing Sisley stores as subtle reference dots alongside Target Partners">+ Overlay existing stores</button>
-          </div>
-
           <div class="control-row" role="group" aria-label="Zoom to subregion">
             <span class="row-label">Zoom</span>
             <button class="chip chip-region active-region" data-view="all" type="button" title="Reset zoom to see the entire map">Full Region</button>
@@ -1951,7 +2010,7 @@
       <div class="market-controls">
         <div class="control-row" role="group" aria-label="Expansion strategy preset">
           <span class="row-label">Focus</span>
-          <button class="chip chip-preset" data-preset="balanced" aria-pressed="true" type="button" title="Balanced mix of local wealth, luxury tourism, peer luxury brands, access from MQ/GP, and white space">Balanced</button>
+          <button class="chip chip-preset" data-preset="balanced" aria-pressed="true" type="button" title="Balanced mix of local wealth, luxury tourism, peer luxury brands, access from MQ/GP, and untapped markets">Balanced</button>
           <button class="chip chip-preset" data-preset="spas" aria-pressed="false" type="button" title="Prioritize islands with high 5-star resort and luxury spa visitor volume">5-Star Spas &amp; Resorts</button>
           <button class="chip chip-preset" data-preset="retail" aria-pressed="false" type="button" title="Prioritize larger affluent resident populations and prestige perfumeries">Local Perfumeries</button>
           <button class="chip chip-preset" data-preset="proximity" aria-pressed="false" type="button" title="Prioritize territories easiest to reach and supply from Martinique and Guadeloupe">Easy from MQ / GP</button>
@@ -1960,14 +2019,20 @@
         <div class="control-row" role="group" aria-label="Filter ranking table">
           <span class="row-label">Filter</span>
           <button class="chip chip-mkt-filter" data-mkt-filter="all" aria-pressed="true" type="button" title="Show all 32 territories ranked from highest to lowest index">All Markets (32)</button>
-          <button class="chip chip-mkt-filter" data-mkt-filter="whitespace" aria-pressed="false" type="button" title="Show only untapped markets with zero confirmed local Sisley walk-in stores">White Space Only</button>
+          <button class="chip chip-mkt-filter" data-mkt-filter="whitespace" aria-pressed="false" type="button" title="Show only untapped markets with zero confirmed local Sisley walk-in stores">Untapped Markets Only</button>
           <button class="chip chip-mkt-filter" data-mkt-filter="top" aria-pressed="false" type="button" title="Show only territories indexing at or above the Martinique &amp; Guadeloupe benchmark (100+)">Above MQ/GP (100+)</button>
           <button class="chip chip-mkt-filter" data-mkt-filter="priority" aria-pressed="false" type="button" title="Show only territories you tagged as Priority, Evaluating, or Contacted">My Shortlist</button>
           <button class="chip chip-mkt-filter" data-mkt-filter="benchmarks" aria-pressed="false" type="button" title="Show only Martinique and Guadeloupe (Index 100 reference baseline)">Benchmarks (MQ/GP)</button>
         </div>
 
         <details class="adv-details">
-          <summary title="Optional: fine-tune how heavily each of the 5 wealth and market signals counts toward the score">Customize scoring weights</summary>
+          <summary title="Optional: fine-tune how heavily each of the 5 wealth and market signals counts toward the score">
+            <span class="adv-summary-label">
+              <svg class="adv-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+              <span>Customize scoring weights</span>
+            </span>
+            <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
           <div class="adv-body">
             <div class="weights-grid">
               <label class="weight-item">
@@ -1987,7 +2052,7 @@
                 <input id="wAccess" type="range" min="0" max="60" step="5" value="10" />
               </label>
               <label class="weight-item">
-                <div class="weight-head"><span>White Space Bonus</span><span id="wValSpace">10%</span></div>
+                <div class="weight-head"><span>Untapped Market Bonus</span><span id="wValSpace">10%</span></div>
                 <input id="wSpace" type="range" min="0" max="60" step="5" value="10" />
               </label>
             </div>
@@ -2035,64 +2100,76 @@
       </div>
 
       <div class="market-controls">
-        <div class="partner-filter-grid">
-          <div class="search-wrap" style="max-width:none">
-            <input class="search-input" id="partnerSearchInput" type="search" placeholder="Search partner, island, spa, mall, or notes..." autocomplete="off" />
-            <button class="search-clear" id="partnerSearchClearBtn" type="button" aria-label="Clear partner search" title="Clear partner search">&times;</button>
+        <button class="mobile-filter-toggle" id="partnerFiltersToggleBtn" type="button" aria-expanded="false" aria-controls="partnerFiltersBody" title="Show or hide Target Partners search, sort, and filter controls">
+          <span class="adv-summary-label">
+            <svg class="adv-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+            <span>Filters &amp; Sort</span>
+            <span class="mobile-filter-badge" id="mobileFilterCountBadge" style="display:none">0 active</span>
+          </span>
+          <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+
+        <div class="partner-filters-body mobile-collapsed" id="partnerFiltersBody">
+          <div class="partner-filter-grid">
+            <div class="search-wrap" style="max-width:none">
+              <input class="search-input" id="partnerSearchInput" type="search" placeholder="Search partner, island, spa, mall, or notes..." autocomplete="off" />
+              <button class="search-clear" id="partnerSearchClearBtn" type="button" aria-label="Clear partner search" title="Clear partner search">&times;</button>
+            </div>
+            <select class="partner-select" id="partnerTerritoryFilter" aria-label="Filter target partners by territory" title="Filter both the map and partner cards to a single territory">
+              <option value="all">All Territories (30)</option>
+            </select>
+            <select class="partner-select" id="partnerSortSelect" aria-label="Sort target partners" title="Change the ranking and sort order of partner cards">
+              <option value="rank">Sort: Top Ranked (Stars + Market)</option>
+              <option value="hearts">Sort: My Hearts (5 to 0)</option>
+              <option value="combined">Sort: Combined (Stars + Hearts)</option>
+              <option value="index">Sort: Highest Market Potential</option>
+              <option value="territory">Sort: Territory (A to Z)</option>
+              <option value="name">Sort: Partner Name (A to Z)</option>
+              <option value="channel">Sort: Partner Type</option>
+              <option value="stage">Sort: Outreach Stage</option>
+            </select>
           </div>
-          <select class="partner-select" id="partnerTerritoryFilter" aria-label="Filter target partners by territory" title="Filter both the map and partner cards to a single territory">
-            <option value="all">All Territories (30)</option>
-          </select>
-          <select class="partner-select" id="partnerSortSelect" aria-label="Sort target partners" title="Change the ranking and sort order of partner cards">
-            <option value="rank">Sort: Top Ranked (Stars + Market)</option>
-            <option value="hearts">Sort: My Hearts (5 to 0)</option>
-            <option value="combined">Sort: Combined (Stars + Hearts)</option>
-            <option value="index">Sort: Highest Market Potential</option>
-            <option value="territory">Sort: Territory (A to Z)</option>
-            <option value="name">Sort: Partner Name (A to Z)</option>
-            <option value="channel">Sort: Partner Type</option>
-            <option value="stage">Sort: Outreach Stage</option>
-          </select>
-        </div>
 
-        <div class="control-row" role="group" aria-label="Filter partner cards by rating">
-          <span class="row-label">Rating</span>
-          <button class="chip chip-partner-rating" data-partner-rating="all" aria-pressed="true" type="button" title="Show partners of every star rating">All Ratings</button>
-          <button class="chip chip-partner-rating" data-partner-rating="5" aria-pressed="false" type="button" title="Show only 5-star top flagship partner picks">&#9733; 5-Star Top Picks</button>
-          <button class="chip chip-partner-rating" data-partner-rating="4" aria-pressed="false" type="button" title="Show 4-star and 5-star strong luxury fits">&#9733; 4+ Strong Fit</button>
-          <button class="chip" id="partnerHeartedToggle" aria-pressed="false" type="button" title="Show only partners you rated with at least 1 heart">&#9829; My Favorites (<span id="heartedCountNum">0</span>)</button>
-        </div>
+          <div class="control-row" role="group" aria-label="Filter partner cards by rating">
+            <span class="row-label">Rating</span>
+            <button class="chip chip-partner-rating" data-partner-rating="all" aria-pressed="true" type="button" title="Show partners of every star rating">All Ratings</button>
+            <button class="chip chip-partner-rating" data-partner-rating="5" aria-pressed="false" type="button" title="Show only 5-star top flagship partner picks">&#9733; 5-Star Top Picks</button>
+            <button class="chip chip-partner-rating" data-partner-rating="4" aria-pressed="false" type="button" title="Show 4-star and 5-star strong luxury fits">&#9733; 4+ Strong Fit</button>
+            <button class="chip" id="partnerHeartedToggle" aria-pressed="false" type="button" title="Show only partners you rated with at least 1 heart">&#9829; My Favorites (<span id="heartedCountNum">0</span>)</button>
+          </div>
 
-        <div class="control-row" role="group" aria-label="Filter partner cards by channel type">
-          <span class="row-label">Type</span>
-          <button class="chip chip-partner-type" data-partner-type="all" aria-pressed="true" type="button" title="Show all partner venue types">All Types</button>
-          <button class="chip chip-partner-type" data-partner-type="5-Star Spa" aria-pressed="false" type="button" title="Show 5-star luxury hotels, resorts, and destination spas">5-Star Hotel / Spa</button>
-          <button class="chip chip-partner-type" data-partner-type="Luxury Mall" aria-pressed="false" type="button" title="Show upscale shopping centers and luxury lifestyle malls">Luxury Mall</button>
-          <button class="chip chip-partner-type" data-partner-type="Perfumery / Retail" aria-pressed="false" type="button" title="Show prestige perfumeries, department stores, and cosmetics chains">Perfumery / Dept. Store</button>
-          <button class="chip chip-partner-type" data-partner-type="Duty-Free" aria-pressed="false" type="button" title="Show luxury duty-free retailers and cruise/harbor malls">Duty-Free</button>
-          <button class="chip" id="partnerWhiteSpaceToggle" aria-pressed="false" type="button" title="Hide territories where Sisley already has local stores and show only zero-door white-space markets">White Space Markets Only</button>
-        </div>
+          <div class="control-row" role="group" aria-label="Filter partner cards by channel type">
+            <span class="row-label">Type</span>
+            <button class="chip chip-partner-type" data-partner-type="all" aria-pressed="true" type="button" title="Show all partner venue types">All Types</button>
+            <button class="chip chip-partner-type" data-partner-type="5-Star Spa" aria-pressed="false" type="button" title="Show 5-star luxury hotels, resorts, and destination spas">5-Star Hotel / Spa</button>
+            <button class="chip chip-partner-type" data-partner-type="Luxury Mall" aria-pressed="false" type="button" title="Show upscale shopping centers and luxury lifestyle malls">Luxury Mall</button>
+            <button class="chip chip-partner-type" data-partner-type="Perfumery / Retail" aria-pressed="false" type="button" title="Show prestige perfumeries, department stores, and cosmetics chains">Perfumery / Dept. Store</button>
+            <button class="chip chip-partner-type" data-partner-type="Duty-Free" aria-pressed="false" type="button" title="Show luxury duty-free retailers and cruise/harbor malls">Duty-Free</button>
+            <button class="chip" id="partnerWhiteSpaceToggle" aria-pressed="false" type="button" title="Hide territories where Sisley already has local stores and show only zero-door untapped markets">Untapped Markets Only</button>
+          </div>
 
-        <div class="control-row" role="group" aria-label="Filter partner cards by outreach stage">
-          <span class="row-label">Stage</span>
-          <button class="chip chip-partner-filter" data-partner-filter="all" aria-pressed="true" type="button" title="Show all prospective luxury partners">All Stages</button>
-          <button class="chip chip-partner-filter" data-partner-filter="To Research" aria-pressed="false" type="button" title="Show prospects not yet contacted">
-            <span class="dot" style="background:#0d9488"></span> To Research
-          </button>
-          <button class="chip chip-partner-filter" data-partner-filter="Contacted" aria-pressed="false" type="button" title="Show prospects you have already reached out to">
-            <span class="dot" style="background:var(--c-official)"></span> Contacted
-          </button>
-          <button class="chip chip-partner-filter" data-partner-filter="In Talks" aria-pressed="false" type="button" title="Show active partnership talks">
-            <span class="dot" style="background:var(--c-dutyfree)"></span> In Talks
-          </button>
-          <button class="chip chip-partner-filter" data-partner-filter="Partnered" aria-pressed="false" type="button" title="Show closed partnerships">
-            <span class="dot" style="background:var(--c-retail)"></span> Partnered
-          </button>
+          <div class="control-row" role="group" aria-label="Filter partner cards by outreach stage">
+            <span class="row-label">Stage</span>
+            <button class="chip chip-partner-filter" data-partner-filter="all" aria-pressed="true" type="button" title="Show all prospective luxury partners">All Stages</button>
+            <button class="chip chip-partner-filter" data-partner-filter="To Research" aria-pressed="false" type="button" title="Show prospects not yet contacted">
+              <span class="dot" style="background:#0d9488"></span> To Research
+            </button>
+            <button class="chip chip-partner-filter" data-partner-filter="Contacted" aria-pressed="false" type="button" title="Show prospects you have already reached out to">
+              <span class="dot" style="background:var(--c-official)"></span> Contacted
+            </button>
+            <button class="chip chip-partner-filter" data-partner-filter="In Talks" aria-pressed="false" type="button" title="Show active partnership talks">
+              <span class="dot" style="background:var(--c-dutyfree)"></span> In Talks
+            </button>
+            <button class="chip chip-partner-filter" data-partner-filter="Partnered" aria-pressed="false" type="button" title="Show closed partnerships">
+              <span class="dot" style="background:var(--c-retail)"></span> Partnered
+            </button>
+            <button class="chip" id="overlayStoresToggle" aria-pressed="false" type="button" title="Show existing Sisley stores as subtle reference dots on the Target Partners map">+ Overlay existing stores</button>
+          </div>
         </div>
 
         <div class="partner-summary-bar">
           <span id="partnerListReadout">Showing 150 of 150 target partners across 30 territories</span>
-          <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, rating, type, stage, and white-space filters">Clear Filters</button>
+          <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, rating, type, stage, and untapped-market filters">Clear Filters</button>
         </div>
       </div>
 
@@ -2331,7 +2408,13 @@
             <textarea id="mNotes" name="fieldNotes" placeholder="e.g. Checked with local agent: no active Sisley exclusivity; strong luxury hotel demand in winter."></textarea>
           </div>
           <details class="adv-details" id="marketScoreOverridesDetails">
-            <summary title="Optional: override the 4 baseline wealth and access pillar scores with your own local knowledge">Override pillar scores (optional)</summary>
+            <summary title="Optional: override the 4 baseline wealth and access pillar scores with your own local knowledge">
+              <span class="adv-summary-label">
+                <svg class="adv-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                <span>Override pillar scores (optional)</span>
+              </span>
+              <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
             <div class="adv-body">
               <div class="weights-grid">
                 <label class="weight-item">
@@ -2414,7 +2497,7 @@
           <span class="row-label">Scope</span>
           <button class="chip chip-brief-scope" data-brief-scope="favorites" aria-pressed="false" type="button" title="Include only partners you rated with hearts">My &#9829; Favorites</button>
           <button class="chip chip-brief-scope" data-brief-scope="filtered" aria-pressed="true" type="button" title="Include your currently filtered Target Partners list (top 25 max)">Current Filtered List</button>
-          <button class="chip chip-brief-scope" data-brief-scope="top15" aria-pressed="false" type="button" title="Include the top 15 highest-ranked white-space target partners">Top 15 White Space</button>
+          <button class="chip chip-brief-scope" data-brief-scope="top15" aria-pressed="false" type="button" title="Include the top 15 highest-ranked untapped-market target partners">Top 15 Untapped Markets</button>
         </div>
         <div id="shortlistSummaryNote" style="font-size:12.5px;color:var(--text-muted)"></div>
         <textarea class="shortlist-preview-box" id="shortlistText" readonly aria-label="Shortlist pitch brief text"></textarea>
@@ -2441,12 +2524,12 @@
           <ul>
             <li><strong>Market Potential (MQ/GP = 100):</strong> Martinique and Guadeloupe average to <strong>100</strong>. A territory at <strong>125</strong> (+25%) has stronger combined luxury signals than MQ/GP; below 100 is smaller. The amber tick on each bar marks the <strong>100</strong> baseline.</li>
             <li><strong>Save your own territory status &amp; field notes:</strong> Tap the <strong>Edit</strong> (pencil) icon on any territory in the Market Potential table or popup to tag it (<em>Priority</em>, <em>Evaluating</em>, <em>Contacted</em>, <em>Pass</em>), add local notes, or adjust scores. Everything saves straight to your Google Sheet.</li>
-            <li><strong>Try the 4 Focus buttons &amp; White Space filter:</strong> Switch between <em>Balanced</em>, <em>5-Star Spas &amp; Resorts</em>, <em>Local Perfumeries</em>, or <em>Easy from MQ / GP</em>, and tap <strong>White Space Only</strong> to focus on territories with zero local Sisley walk-in stores.</li>
+            <li><strong>Try the 4 Focus buttons &amp; Untapped Markets filter:</strong> Switch between <em>Balanced</em>, <em>5-Star Spas &amp; Resorts</em>, <em>Local Perfumeries</em>, or <em>Easy from MQ / GP</em>, and tap <strong>Untapped Markets Only</strong> to focus on territories with zero local Sisley walk-in stores.</li>
             <li><strong>Target Partners (middle tab):</strong> Browse curated luxury perfumeries, malls, and 5-star spas in top untapped markets. Tap the website link on any partner card to inspect them, tap <strong>Edit</strong> to update outreach stage (<em>To Research &rarr; Contacted &rarr; In Talks &rarr; Partnered</em>), or tap <strong>+ Add Partner</strong> to add your own leads.</li>
             <li><strong>Look past raw GDP:</strong> Territories marked <strong>Oil-skewed</strong> (like Guyana) look rich on paper from offshore oil, though luxury beauty retail is still small. Always check the <strong>Peer Brands</strong> column to confirm buyers already spend on luxury cosmetics there.</li>
           </ul>
           <div class="help-key">
-            <div class="help-key-item"><span class="dot" style="background:var(--c-retail)"></span> Top White Space (100+ &amp; 0 Sisley)</div>
+            <div class="help-key-item"><span class="dot" style="background:var(--c-retail)"></span> Top Untapped Markets (100+ &amp; 0 Sisley)</div>
             <div class="help-key-item"><span class="dot" style="background:var(--c-official)"></span> Benchmark (MQ / GP Avg = 100)</div>
             <div class="help-key-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Market (100+ &amp; Has Sisley)</div>
             <div class="help-key-item"><span class="dot" style="background:#0d9488"></span> Target Partner (To Research)</div>
@@ -2456,14 +2539,14 @@
 
         <div class="help-sec">
           <h4>2. How Target Partners were selected, rated &amp; ranked</h4>
-          <p>Every expansion territory outside your home base (Martinique &amp; Guadeloupe) has <strong>5 curated target partners (150 total across 30 territories)</strong>. Tap the <strong>target icon</strong> on any Market Potential territory to jump straight to its 5 partners. Already-active Sisley markets (Colombia, Panama, Aruba, Cayman, St-Barth, Ecuador, Bermuda) are flagged to check existing distributor exclusivity first; turn on <strong>White Space Markets Only</strong> to focus strictly on zero-door markets.</p>
+          <p>Every expansion territory outside your home base (Martinique &amp; Guadeloupe) has <strong>5 curated target partners (150 total across 30 territories)</strong>. Tap the <strong>target icon</strong> on any Market Potential territory to jump straight to its 5 partners. Already-active Sisley markets (Colombia, Panama, Aruba, Cayman, St-Barth, Ecuador, Bermuda) are flagged to check existing distributor exclusivity first; turn on <strong>Untapped Markets Only</strong> to focus strictly on zero-door markets.</p>
           <ul>
             <li><strong>1. Brand prestige alignment (peer luxury fit):</strong> Venues that already carry peer houses (Chanel, Dior, Guerlain, La Mer, Valmont, Louis Vuitton, Cartier) or operate at true 5-star nightly rates ($600 to $2,500+). <em>Why:</em> Sisley Paris requires selective luxury surroundings; mid-tier chains erode brand equity and rarely convert $250+ skincare buyers.</li>
             <li><strong>2. Channel mix matched to each territory:</strong> Each territory's 5 targets blend perfumeries/department stores, luxury malls, duty-free hubs, and 5-star hotel spas where available. <em>Why:</em> Resort islands (Turks &amp; Caicos, Saint Lucia, Antigua, Belize) convert via 5-star spas, while urban hubs (Barbados, Puerto Rico, DR, Trinidad, Guatemala) scale via anchor perfumeries and malls.</li>
             <li><strong>3. Existing beauty &amp; spa infrastructure:</strong> Priority went to resorts with dedicated destination spas (ESPA, Aman Spa, Sense, Iridium, botanical spas) and retailers with staffed prestige beauty counters. <em>Why:</em> They already employ trained therapists or advisors, maintain climate-controlled stock, and serve repeat luxury buyers.</li>
-            <li><strong>4. Commercial white-space impact:</strong> Anchor retailers that carry Sisley's peers without carrying Sisley (such as John Bull in Bahamas, Cave Shepherd in Barbados, Penha in Cura&ccedil;ao, Perfumer&iacute;as Fetiche in Guatemala) earn top priority. <em>Why:</em> Signing the local prestige anchor captures unmet demand fastest with minimal channel conflict.</li>
+            <li><strong>4. Commercial untapped-market impact:</strong> Anchor retailers that carry Sisley's peers without carrying Sisley (such as John Bull in Bahamas, Cave Shepherd in Barbados, Penha in Cura&ccedil;ao, Perfumer&iacute;as Fetiche in Guatemala) earn top priority. <em>Why:</em> Signing the local prestige anchor captures unmet demand fastest with minimal channel conflict.</li>
             <li><strong>5. Verified official website link:</strong> Every partner includes a verified official website URL so you can review their brand mix, spa menu, and corporate contacts in one tap before outreach.</li>
-            <li><strong>Analyst Stars (&#9733; 1 to 5) &amp; Your Hearts (&#9829; 1 to 5):</strong> Gold stars rank each partner's commercial Sisley fit (5&#9733; = top flagship white-space anchor or ultra-luxury botanical spa; 4&#9733; = strong 5-star/mall partner; 3&#9733; = selective/niche; 2&#9733; = early watchlist). Tap the <strong>5 hearts</strong> on any partner card or popup to save your personal rating live to your Google Sheet, flip outreach stage right on the card, and tap <strong>Share Shortlist</strong> to export a WhatsApp brief or 1-page PDF.</li>
+            <li><strong>Analyst Stars (&#9733; 1 to 5) &amp; Your Hearts (&#9829; 1 to 5):</strong> Gold stars rank each partner's commercial Sisley fit (5&#9733; = top flagship untapped-market anchor or ultra-luxury botanical spa; 4&#9733; = strong 5-star/mall partner; 3&#9733; = selective/niche; 2&#9733; = early watchlist). Tap the <strong>5 hearts</strong> on any partner card or popup to save your personal rating live to your Google Sheet, flip outreach stage right on the card, and tap <strong>Share Shortlist</strong> to export a WhatsApp brief or 1-page PDF.</li>
           </ul>
         </div>
 
@@ -4190,6 +4273,7 @@ function doPost(e) {
         }
         renderTables();
         refreshVisibility();
+        renderStatsStrip();
       });
     });
 
@@ -4250,9 +4334,9 @@ function doPost(e) {
       { id: "mkt-gp", name: "Guadeloupe", matchTerms: ["guadeloupe"], lat: 16.2650, lng: -61.5510, isBenchmark: true, popLabel: "385k", gdpLabel: "$26.5k", stayoverLabel: "~750k/yr", oilSkew: false, localWealth: 72, luxuryTourism: 64, peerProof: 76, access: 100, peers: "Chanel, Dior, Guerlain, Phoenicia (4 stores), La Toubana", note: "Home benchmark (1.0x). Active perfumery & 5-star spa base." },
 
       // Caribbean / West Indies
-      { id: "mkt-bs", name: "Bahamas", matchTerms: ["bahamas"], lat: 25.0443, lng: -77.3554, isBenchmark: false, popLabel: "410k", gdpLabel: "$41.5k", stayoverLabel: "1.84M/yr", oilSkew: false, localWealth: 84, luxuryTourism: 96, peerProof: 90, access: 62, peers: "John Bull (Chanel, Dior, La Mer), Baha Mar, Atlantis, Ocean Club", note: "Top white-space target: huge 5-star resort & duty-free buyer pool with 0 Sisley doors." },
+      { id: "mkt-bs", name: "Bahamas", matchTerms: ["bahamas"], lat: 25.0443, lng: -77.3554, isBenchmark: false, popLabel: "410k", gdpLabel: "$41.5k", stayoverLabel: "1.84M/yr", oilSkew: false, localWealth: 84, luxuryTourism: 96, peerProof: 90, access: 62, peers: "John Bull (Chanel, Dior, La Mer), Baha Mar, Atlantis, Ocean Club", note: "Top untapped-market target: huge 5-star resort & duty-free buyer pool with 0 Sisley doors." },
       { id: "mkt-pr", name: "Puerto Rico", matchTerms: ["puerto rico"], lat: 18.4655, lng: -66.1057, isBenchmark: false, popLabel: "3.2M", gdpLabel: "$39.3k", stayoverLabel: "5.7M/yr", oilSkew: false, localWealth: 94, luxuryTourism: 90, peerProof: 88, access: 66, peers: "Sephora, Macy's, Dorado Beach Ritz-Carlton Reserve, St. Regis", note: "Massive US spending power; physical flagship void since Saks San Juan closed." },
-      { id: "mkt-do", name: "Dominican Republic", matchTerms: ["dominican"], lat: 18.7357, lng: -70.1627, isBenchmark: false, popLabel: "11.4M", gdpLabel: "$11.5k ($32.6k PPP)", stayoverLabel: "8.86M/yr", oilSkew: false, localWealth: 76, luxuryTourism: 95, peerProof: 84, access: 64, peers: "BlueMall Santo Domingo & Punta Cana, Cap Cana, Casa de Campo", note: "Airport duty-free only today; huge urban affluent & 5-star resort white space." },
+      { id: "mkt-do", name: "Dominican Republic", matchTerms: ["dominican"], lat: 18.7357, lng: -70.1627, isBenchmark: false, popLabel: "11.4M", gdpLabel: "$11.5k ($32.6k PPP)", stayoverLabel: "8.86M/yr", oilSkew: false, localWealth: 76, luxuryTourism: 95, peerProof: 84, access: 64, peers: "BlueMall Santo Domingo & Punta Cana, Cap Cana, Casa de Campo", note: "Airport duty-free only today; huge urban affluent & 5-star resort untapped market." },
       { id: "mkt-bb", name: "Barbados", matchTerms: ["barbados"], lat: 13.1939, lng: -59.5432, isBenchmark: false, popLabel: "282k", gdpLabel: "$28.4k", stayoverLabel: "720k/yr", oilSkew: false, localWealth: 74, luxuryTourism: 86, peerProof: 82, access: 76, peers: "Cave Shepherd, Limegrove, Sandy Lane, Coral Reef Club", note: "Very close to Martinique; wealthy UK/US luxury resort crowd, 0 Sisley counters." },
       { id: "mkt-tc", name: "Turks & Caicos", matchTerms: ["turks"], lat: 21.7900, lng: -72.2400, isBenchmark: false, popLabel: "47k", gdpLabel: "$37.5k", stayoverLabel: "640k/yr", oilSkew: false, localWealth: 58, luxuryTourism: 95, peerProof: 76, access: 58, peers: "Amanyara, Como Parrot Cay, Grace Bay 5-star spas", note: "Pure 5-star resort & villa spa play ($1,000+/night ADR), zero Sisley footprint." },
       { id: "mkt-cw", name: "Curaçao", matchTerms: ["curaçao", "curacao"], lat: 12.1696, lng: -68.9900, isBenchmark: false, popLabel: "156k", gdpLabel: "$23.8k", stayoverLabel: "788k/yr", oilSkew: false, localWealth: 64, luxuryTourism: 76, peerProof: 80, access: 70, peers: "Penha Duty Free (Chanel, Dior, Guerlain), Baoase Luxury Resort", note: "Fastest-growing Caribbean tourism (+13-20%/yr); Penha lacks Sisley today." },
@@ -4523,7 +4607,7 @@ function doPost(e) {
         if (item.isBenchmark) {
           tier = "bench"; tierLabel = "Benchmark (MQ/GP)"; color = "#d97706";
         } else if (index >= 100 && isWhiteSpace) {
-          tier = "top"; tierLabel = "Top White Space"; color = "#059669";
+          tier = "top"; tierLabel = "Top Untapped Market"; color = "#059669";
         } else if (index >= 100 && !isWhiteSpace) {
           tier = "active"; tierLabel = "Active Market"; color = "#2563eb";
         } else if (index >= 75) {
@@ -4589,7 +4673,7 @@ function doPost(e) {
           ${bar("Luxury Tourism", item.luxuryTourism)}
           ${bar("Peer Brands", item.peerProof)}
           ${bar("Access MQ/GP", item.access)}
-          ${bar("White Space", item.whiteSpace)}
+          ${bar("Untapped Market", item.whiteSpace)}
         </div>
         <div class="popup-addr" style="font-size:12px"><strong>Peer proof:</strong> ${esc(item.peers)}</div>
         <div class="popup-sub" style="margin-bottom:4px">${esc(item.note)}</div>
@@ -4863,14 +4947,20 @@ function doPost(e) {
       return true;
     }
 
+    function countActivePartnerFilters() {
+      let n = 0;
+      if (partnerFilter !== "all") n++;
+      if (partnerTerritoryFilter !== "all") n++;
+      if (partnerTypeFilter !== "all") n++;
+      if (partnerRatingFilter !== "all") n++;
+      if (partnerHeartedOnly) n++;
+      if (partnerWhiteSpaceOnly) n++;
+      if (partnerSearchQuery.length > 0) n++;
+      return n;
+    }
+
     function hasActivePartnerFilters() {
-      return partnerFilter !== "all"
-        || partnerTerritoryFilter !== "all"
-        || partnerTypeFilter !== "all"
-        || partnerRatingFilter !== "all"
-        || partnerHeartedOnly
-        || partnerWhiteSpaceOnly
-        || partnerSearchQuery.length > 0;
+      return countActivePartnerFilters() > 0;
     }
 
     function sortPartnersList(list, scoredMarkets, mode = partnerSortBy) {
@@ -5122,8 +5212,14 @@ function doPost(e) {
       if (readout) {
         readout.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${allPartners.length}</strong> target partners across <strong>${shownTerrCount}</strong> territor${shownTerrCount === 1 ? "y" : "ies"}`;
       }
+      const activeCount = countActivePartnerFilters();
       const clearBtn = document.getElementById("partnerClearFiltersBtn");
-      if (clearBtn) clearBtn.style.display = hasActivePartnerFilters() ? "inline-flex" : "none";
+      if (clearBtn) clearBtn.style.display = activeCount > 0 ? "inline-flex" : "none";
+      const mobileBadge = document.getElementById("mobileFilterCountBadge");
+      if (mobileBadge) {
+        mobileBadge.style.display = activeCount > 0 ? "inline-flex" : "none";
+        mobileBadge.textContent = `${activeCount} active`;
+      }
 
       grid.innerHTML = "";
       if (!filtered.length) {
@@ -5167,7 +5263,7 @@ function doPost(e) {
             </select>
           </div>
           <div class="partner-ratings-row">
-            <span class="rating-group" title="Analyst Sisley Fit Rating (${stars} out of 5 stars): based on luxury peer alignment, spa/beauty infrastructure, and white-space urgency">
+            <span class="rating-group" title="Analyst Sisley Fit Rating (${stars} out of 5 stars): based on luxury peer alignment, spa/beauty infrastructure, and untapped-market urgency">
               <span>Fit</span>
               <span class="stars-strip" aria-label="${stars} out of 5 stars">${renderStarsHtml(stars)}</span>
               <span class="rating-val">${stars}/5</span>
@@ -5248,7 +5344,7 @@ function doPost(e) {
         return {
           items: sortPartnersList(ws, scored, "rank").slice(0, 15),
           scored,
-          label: "Top 15 White Space Target Partners"
+          label: "Top 15 Untapped-Market Partners"
         };
       }
       const cur = sortPartnersList(allPartners.filter((p) => partnerMatchesAllFilters(p, scored)), scored, partnerSortBy);
@@ -5262,7 +5358,7 @@ function doPost(e) {
       if (!items.length) {
         if (noteEl) {
           noteEl.textContent = scope === "favorites"
-            ? "You have not rated any partners with hearts yet. Tap hearts on partner cards or switch to Top 15 White Space."
+            ? "You have not rated any partners with hearts yet. Tap hearts on partner cards or switch to Top 15 Untapped Markets."
             : "No partners match the selected scope.";
         }
         return "";
@@ -5397,7 +5493,7 @@ function doPost(e) {
       if (mapMode === "markets") {
         titleEl.textContent = "Index (MQ/GP = 100)";
         itemsEl.innerHTML = `
-          <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Top White Space (100+)</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Top Untapped Markets (100+)</div>
           <div class="map-legend-row"><span class="dot" style="background:var(--c-official)"></span> Benchmark (MQ/GP = 100)</div>
           <div class="map-legend-row"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Market (100+)</div>
           <div class="map-legend-row"><span class="dot" style="background:var(--c-verify)"></span> Selective / Niche (75-99)</div>
@@ -5434,8 +5530,6 @@ function doPost(e) {
 
       document.getElementById("storeSearchRow").classList.toggle("mode-panel-hidden", !isStores);
       document.getElementById("storeFilterRow").classList.toggle("mode-panel-hidden", !isStores);
-      document.getElementById("marketMapFilterRow").classList.toggle("mode-panel-hidden", !isMarkets);
-      document.getElementById("partnerMapFilterRow").classList.toggle("mode-panel-hidden", !isPartners);
 
       // Sync the directory section directly below the map with the active View tab
       document.getElementById("sec-markets").classList.toggle("mode-panel-hidden", !isMarkets);
@@ -5505,16 +5599,24 @@ function doPost(e) {
     }
 
     function isolateStoreCategory(cat) {
+      const wasOnlyThis = mapMode === "stores" && activeFilters.size === 1 && activeFilters.has(cat);
       setMapMode("stores");
       activeFilters.clear();
-      activeFilters.add(cat);
-      document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
-        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === cat));
-      });
+      if (wasOnlyThis) {
+        ["official", "retail", "dutyfree", "verify", "gap"].forEach((k) => activeFilters.add(k));
+        document.querySelectorAll(".chip[data-filter]").forEach((btn) => btn.setAttribute("aria-pressed", "true"));
+        showToast("Showing all store categories", false);
+      } else {
+        activeFilters.add(cat);
+        document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === cat));
+        });
+        showToast("Filtered Store Map (tap the active card again to show all)", false);
+      }
       renderTables();
       refreshVisibility();
+      renderStatsStrip();
       document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
-      showToast("Filtered Store Map (tap any filter chip to show more categories)", false);
     }
 
     function focusMarket(id) {
@@ -5660,8 +5762,9 @@ function doPost(e) {
     const BTN_ICON_FILTER = `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>`;
 
     function applyMarketQuickFilter(key) {
+      const toggleOff = mapMode === "markets" && marketFilter === key;
       setMapMode("markets");
-      marketFilter = key;
+      marketFilter = toggleOff ? "all" : key;
       syncMarketFilterChips();
       renderMarkets();
       syncMapLayerMode();
@@ -5675,19 +5778,20 @@ function doPost(e) {
 
       if (mapMode === "markets") {
         const { scored } = evaluateMarkets();
-        const topWhiteSpace = scored.filter((m) => m.isWhiteSpace && m.index >= 100).length;
+        const topUntapped = scored.filter((m) => m.isWhiteSpace && m.index >= 100).length;
         const aboveBench = scored.filter((m) => !m.isBenchmark && m.index >= 100).length;
         const shortlisted = scored.filter((m) => ["Priority", "Evaluating", "Contacted"].includes(m.marketStatus)).length;
 
         cards = [
           {
-            num: topWhiteSpace,
-            label: "Top White Space (100+)",
+            num: topUntapped,
+            label: "Top Untapped Markets (100+)",
             color: "var(--c-retail)",
             bgIcon: KPI_BG_ICONS.trend,
-            btnLabel: "Show white space",
+            btnLabel: marketFilter === "whitespace" ? "Showing untapped" : "Show untapped",
             btnIcon: BTN_ICON_TREND,
-            tip: "Filter Market Potential to untapped territories with 0 local Sisley stores",
+            isActive: marketFilter === "whitespace",
+            tip: "Filter Market Potential to untapped territories with 0 local Sisley stores (tap again to show all)",
             onClick: () => applyMarketQuickFilter("whitespace")
           },
           {
@@ -5695,9 +5799,10 @@ function doPost(e) {
             label: "Markets Above MQ / GP",
             color: "var(--c-official)",
             bgIcon: KPI_BG_ICONS.bars,
-            btnLabel: "Filter 100+",
+            btnLabel: marketFilter === "top" ? "Showing 100+" : "Filter 100+",
             btnIcon: BTN_ICON_FILTER,
-            tip: "Show only territories indexing at or above the 100 MQ/GP average",
+            isActive: marketFilter === "top",
+            tip: "Show only territories indexing at or above the 100 MQ/GP average (tap again to show all)",
             onClick: () => applyMarketQuickFilter("top")
           },
           {
@@ -5705,9 +5810,10 @@ function doPost(e) {
             label: "My Shortlisted Markets",
             color: "var(--c-dutyfree)",
             bgIcon: KPI_BG_ICONS.bookmark,
-            btnLabel: "View shortlist",
+            btnLabel: marketFilter === "priority" ? "Showing shortlist" : "View shortlist",
             btnIcon: BTN_ICON_FILTER,
-            tip: "Show territories you tagged as Priority, Evaluating, or Contacted",
+            isActive: marketFilter === "priority",
+            tip: "Show territories you tagged as Priority, Evaluating, or Contacted (tap again to show all)",
             onClick: () => applyMarketQuickFilter("priority")
           },
           {
@@ -5715,9 +5821,10 @@ function doPost(e) {
             label: "MQ & GP Reference Index",
             color: "var(--c-verify)",
             bgIcon: KPI_BG_ICONS.compass,
-            btnLabel: "Compare MQ/GP",
+            btnLabel: marketFilter === "benchmarks" ? "Showing MQ/GP" : "Compare MQ/GP",
             btnIcon: BTN_ICON_PIN,
-            tip: "Highlight Martinique and Guadeloupe (Index 100 baseline)",
+            isActive: marketFilter === "benchmarks",
+            tip: "Highlight Martinique and Guadeloupe (Index 100 baseline; tap again to show all)",
             onClick: () => applyMarketQuickFilter("benchmarks")
           }
         ];
@@ -5727,7 +5834,7 @@ function doPost(e) {
         const fiveStarCount = allPartners.filter((p) => parsePartnerMeta(p).stars === 5).length;
         const heartedCount = allPartners.filter((p) => parsePartnerMeta(p).hearts > 0).length;
         const activeOutreach = allPartners.filter((p) => ["Contacted", "In Talks", "Partnered"].includes(p.typeLabel)).length;
-        const wsPartners = allPartners.filter((p) => {
+        const untappedPartners = allPartners.filter((p) => {
           const m = matchMarketForTerritory(p.territory, scored);
           return !m || m.isWhiteSpace;
         }).length;
@@ -5738,9 +5845,10 @@ function doPost(e) {
             label: "5-Star Top Partner Picks",
             color: "var(--c-official)",
             bgIcon: KPI_BG_ICONS.star,
-            btnLabel: "Show 5★ picks",
+            btnLabel: partnerRatingFilter === "5" ? "Showing 5★ picks" : "Show 5★ picks",
             btnIcon: BTN_ICON_FILTER,
-            tip: "Filter Target Partners to 5-star flagship fits",
+            isActive: partnerRatingFilter === "5",
+            tip: "Filter Target Partners to 5-star flagship fits (tap again to show all)",
             onClick: () => {
               partnerRatingFilter = partnerRatingFilter === "5" ? "all" : "5";
               syncPartnerRatingChips();
@@ -5754,9 +5862,10 @@ function doPost(e) {
             label: "My Hearted Favorites",
             color: "#e11d48",
             bgIcon: KPI_BG_ICONS.heart,
-            btnLabel: "Show favorites",
+            btnLabel: partnerHeartedOnly ? "Showing favorites" : "Show favorites",
             btnIcon: BTN_ICON_FILTER,
-            tip: "Show only partners you rated with at least 1 heart",
+            isActive: partnerHeartedOnly,
+            tip: "Show only partners you rated with at least 1 heart (tap again to show all)",
             onClick: () => {
               partnerHeartedOnly = !partnerHeartedOnly;
               const hBtn = document.getElementById("partnerHeartedToggle");
@@ -5771,25 +5880,28 @@ function doPost(e) {
             label: "Active Outreach Leads",
             color: "var(--c-dutyfree)",
             bgIcon: KPI_BG_ICONS.send,
-            btnLabel: "Sort by stage",
+            btnLabel: partnerSortBy === "stage" ? "Sorted by stage" : "Sort by stage",
             btnIcon: BTN_ICON_TREND,
-            tip: "Sort Target Partners so Partnered, In Talks, and Contacted leads appear first",
+            isActive: partnerSortBy === "stage",
+            tip: "Sort Target Partners so Partnered, In Talks, and Contacted leads appear first (tap again for Top Ranked)",
             onClick: () => {
-              partnerSortBy = "stage";
+              partnerSortBy = partnerSortBy === "stage" ? "rank" : "stage";
               const sel = document.getElementById("partnerSortSelect");
-              if (sel) sel.value = "stage";
+              if (sel) sel.value = partnerSortBy;
               renderPartners();
+              renderStatsStrip();
               document.getElementById("sec-partners").scrollIntoView({ behavior: "smooth", block: "start" });
             }
           },
           {
-            num: wsPartners,
-            label: "White Space Partners",
+            num: untappedPartners,
+            label: "Untapped Market Partners",
             color: "var(--c-retail)",
             bgIcon: KPI_BG_ICONS.target,
-            btnLabel: "White space only",
+            btnLabel: partnerWhiteSpaceOnly ? "Showing untapped" : "Untapped only",
             btnIcon: BTN_ICON_FILTER,
-            tip: "Show only target partners in zero-door untapped territories",
+            isActive: partnerWhiteSpaceOnly,
+            tip: "Show only target partners in zero-door untapped territories (tap again to show all)",
             onClick: () => {
               partnerWhiteSpaceOnly = !partnerWhiteSpaceOnly;
               const wsBtn = document.getElementById("partnerWhiteSpaceToggle");
@@ -5805,15 +5917,17 @@ function doPost(e) {
         places.filter(isStorePlace).forEach((p) => {
           if (byCat[p.category] !== undefined) byCat[p.category]++;
         });
+        const isOnly = (cat) => activeFilters.size === 1 && activeFilters.has(cat);
         cards = [
           {
             num: byCat.official,
             label: "Official Flagship & Spas",
             color: "var(--c-official)",
             bgIcon: KPI_BG_ICONS.sparkle,
-            btnLabel: "Filter map",
+            btnLabel: isOnly("official") ? "Filtered (tap all)" : "Filter map",
             btnIcon: BTN_ICON_PIN,
-            tip: "Show only official Sisley boutiques and spas on the Store Map",
+            isActive: isOnly("official"),
+            tip: "Show only official Sisley boutiques and spas on the Store Map (tap again to show all)",
             onClick: () => isolateStoreCategory("official")
           },
           {
@@ -5821,9 +5935,10 @@ function doPost(e) {
             label: "Confirmed Retail Hubs",
             color: "var(--c-retail)",
             bgIcon: KPI_BG_ICONS.bag,
-            btnLabel: "Filter map",
+            btnLabel: isOnly("retail") ? "Filtered (tap all)" : "Filter map",
             btnIcon: BTN_ICON_PIN,
-            tip: "Show only confirmed local perfumeries and department stores",
+            isActive: isOnly("retail"),
+            tip: "Show only confirmed local perfumeries and department stores (tap again to show all)",
             onClick: () => isolateStoreCategory("retail")
           },
           {
@@ -5831,9 +5946,10 @@ function doPost(e) {
             label: "Verified Airport Duty-Free",
             color: "var(--c-dutyfree)",
             bgIcon: KPI_BG_ICONS.plane,
-            btnLabel: "Filter map",
+            btnLabel: isOnly("dutyfree") ? "Filtered (tap all)" : "Filter map",
             btnIcon: BTN_ICON_PIN,
-            tip: "Show only verified airport duty-free shops",
+            isActive: isOnly("dutyfree"),
+            tip: "Show only verified airport duty-free shops (tap again to show all)",
             onClick: () => isolateStoreCategory("dutyfree")
           },
           {
@@ -5841,9 +5957,10 @@ function doPost(e) {
             label: "Mapped No-Store Markets",
             color: "var(--c-gap)",
             bgIcon: KPI_BG_ICONS.globe,
-            btnLabel: "Rank white space",
+            btnLabel: "Rank untapped",
             btnIcon: BTN_ICON_TREND,
-            tip: "Jump to Market Potential filtered to untapped White Space markets",
+            isActive: false,
+            tip: "Jump to Market Potential filtered to untapped markets with zero local Sisley doors",
             onClick: () => applyMarketQuickFilter("whitespace")
           }
         ];
@@ -5852,7 +5969,7 @@ function doPost(e) {
       strip.innerHTML = "";
       cards.forEach((c) => {
         const el = document.createElement("div");
-        el.className = "stat-card";
+        el.className = "stat-card" + (c.isActive ? " is-active" : "");
         el.innerHTML = `
           <div class="stat-card-bg-icon" style="color:${c.color}" aria-hidden="true">${c.bgIcon}</div>
           <div class="stat-card-top">
@@ -5885,7 +6002,15 @@ function doPost(e) {
     document.getElementById("modePartnersBtn").addEventListener("click", () => setMapMode("partners"));
     document.getElementById("modeStoresBtn").addEventListener("click", () => setMapMode("stores"));
 
-    // Wire Target Partners controls (Stage, Rating, Hearts, Territory, Channel Type, White Space, Search, Sort)
+    // Wire Target Partners controls (Stage, Rating, Hearts, Territory, Channel Type, Untapped Markets, Search, Sort)
+    const partnerFiltersToggleBtn = document.getElementById("partnerFiltersToggleBtn");
+    const partnerFiltersBody = document.getElementById("partnerFiltersBody");
+    if (partnerFiltersToggleBtn && partnerFiltersBody) {
+      partnerFiltersToggleBtn.addEventListener("click", () => {
+        const collapsed = partnerFiltersBody.classList.toggle("mobile-collapsed");
+        partnerFiltersToggleBtn.setAttribute("aria-expanded", String(!collapsed));
+      });
+    }
     document.getElementById("addPartnerBtn").addEventListener("click", () => openEntryModal(null, "prospect"));
     document.querySelectorAll(".chip-partner-filter").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -5933,6 +6058,7 @@ function doPost(e) {
     document.getElementById("partnerSortSelect").addEventListener("change", (e) => {
       partnerSortBy = e.target.value || "rank";
       renderPartners();
+      renderStatsStrip();
     });
     document.getElementById("partnerWhiteSpaceToggle").addEventListener("click", (e) => {
       partnerWhiteSpaceOnly = !partnerWhiteSpaceOnly;
