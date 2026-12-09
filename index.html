@@ -239,7 +239,7 @@
       flex-shrink: 0;
     }
 
-    /* Mobile top bar */
+    /* Mobile top bar (pinned Menu drawer button + horizontally scrollable TOC) */
     .mobile-toc {
       display: none;
       position: sticky;
@@ -247,14 +247,35 @@
       z-index: 50;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 8px 10px;
       gap: 8px;
+      align-items: center;
+    }
+    .mobile-menu-btn {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mobile-menu-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .mobile-toc-scroll {
+      display: flex;
+      gap: 7px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
+      flex: 1 1 auto;
+      min-width: 0;
     }
-    .mobile-toc::-webkit-scrollbar { display: none; }
-    .mobile-toc a {
+    .mobile-toc-scroll::-webkit-scrollbar { display: none; }
+    .mobile-toc-scroll a {
       flex: 0 0 auto;
       padding: 6px 11px;
       border-radius: 999px;
@@ -265,10 +286,41 @@
       background: var(--surface-alt);
       white-space: nowrap;
     }
-    .mobile-toc a.active {
+    .mobile-toc-scroll a.active {
       background: var(--accent);
       color: #ffffff;
     }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      z-index: 80;
+    }
+    .sidebar-backdrop.open { display: block; }
+    .brand-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sidebar-close-btn {
+      display: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 17px;
+      line-height: 1;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sidebar-close-btn:hover { border-color: var(--accent); color: var(--accent); }
 
     /* Main content */
     .main {
@@ -633,7 +685,7 @@
     .row-actions {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       white-space: nowrap;
     }
     .pin-btn {
@@ -647,8 +699,37 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .pin-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .pin-btn.del-btn:hover {
+    .icon-btn {
+      width: 31px;
+      height: 31px;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.14s, color 0.14s, background 0.14s;
+    }
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .icon-btn:hover, .pin-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .icon-btn.del-btn:hover, .pin-btn.del-btn:hover {
       border-color: var(--danger);
       color: var(--danger);
       background: var(--danger-soft);
@@ -973,9 +1054,20 @@
     }
 
     @media (max-width: 960px) {
-      .toc-sidebar { display: none; }
+      .toc-sidebar {
+        display: flex;
+        z-index: 90;
+        width: 278px;
+        max-width: 84vw;
+        transform: translateX(-105%);
+        transition: transform 0.2s ease;
+        box-shadow: 4px 0 28px rgba(0, 0, 0, 0.35);
+      }
+      .toc-sidebar.drawer-open {
+        transform: translateX(0);
+      }
+      .sidebar-close-btn { display: inline-flex; }
       .mobile-toc { display: flex; }
-      .mobile-adv { display: block; }
       .sync-pill { min-width: 118px; }
       .main { margin-left: 0; padding: 16px 14px 56px; }
       section.dir-section { scroll-margin-top: 64px; }
@@ -1006,11 +1098,18 @@
   </style>
 </head>
 <body>
-  <!-- Fixed Left Sidebar TOC (Desktop / Tablet) -->
-  <aside class="toc-sidebar" aria-label="Table of contents">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Fixed Left Sidebar TOC (Desktop / Tablet) & Slide-out Drawer (Mobile) -->
+  <aside class="toc-sidebar" id="tocSidebar" aria-label="Table of contents">
     <div class="brand">
-      <span class="brand-eyebrow">Regional Retail Atlas</span>
-      <h2 class="brand-title">Sisley Paris Locations</h2>
+      <div class="brand-row">
+        <div>
+          <span class="brand-eyebrow">Regional Retail Atlas</span>
+          <h2 class="brand-title">Sisley Paris Locations</h2>
+        </div>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" type="button" aria-label="Close menu" title="Close menu">&times;</button>
+      </div>
     </div>
 
     <nav class="toc-nav" id="desktopToc">
@@ -1058,15 +1157,24 @@
     </div>
   </aside>
 
-  <!-- Sticky Horizontal Top TOC (Mobile) -->
+  <!-- Sticky Horizontal Top TOC (Mobile) with Drawer Menu Button -->
   <nav class="mobile-toc" id="mobileToc" aria-label="Sections">
-    <a href="#sec-map" class="active">Map</a>
-    <a href="#sec-caribbean">Caribbean</a>
-    <a href="#sec-central">Central America</a>
-    <a href="#sec-south">N. South America</a>
-    <a href="#sec-gaps">Gaps &amp; Traps</a>
-    <a href="#help" id="mobileHelpLink">? Help</a>
-    <a href="#toggle-theme" id="mobileThemeLink">Theme</a>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open full sidebar menu" title="Open sidebar menu (legend, counts, actions, and Advanced tools)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <div class="mobile-toc-scroll">
+      <a href="#sec-map" class="active">Map</a>
+      <a href="#sec-caribbean">Caribbean</a>
+      <a href="#sec-central">Central America</a>
+      <a href="#sec-south">N. South America</a>
+      <a href="#sec-gaps">Gaps &amp; Traps</a>
+      <a href="#help" id="mobileHelpLink">? Help</a>
+      <a href="#toggle-theme" id="mobileThemeLink">Theme</a>
+    </div>
   </nav>
 
   <main class="main">
@@ -1083,20 +1191,6 @@
         <button class="btn-primary" id="headerAddBtn" type="button" title="Add a new store, spa, or duty-free location to the map">+ Add Entry</button>
       </div>
     </header>
-
-    <details class="adv-details mobile-adv">
-      <summary title="Show or hide Google Sheet sync, file exports, backup import, and reset">Advanced tools</summary>
-      <div class="adv-body">
-        <div class="mobile-adv-grid">
-          <button class="side-btn full" id="mobileSheetBtn" type="button" title="Connect a Google Sheet so edits save automatically across devices">Google Sheet Sync</button>
-          <button class="side-btn" id="mobileKmlBtn" type="button" title="Download a KML file to import into Google Maps">Export KML</button>
-          <button class="side-btn" id="mobileCsvBtn" type="button" title="Download all places as a spreadsheet CSV file">Export CSV</button>
-          <button class="side-btn" id="mobileJsonBtn" type="button" title="Save a backup file of all current places and edits">Export JSON</button>
-          <button class="side-btn" id="mobileImportBtn" type="button" title="Load or restore a JSON backup file saved earlier">Import JSON</button>
-          <button class="side-btn full danger" id="mobileResetBtn" type="button" title="Erase local changes and restore the original 44 entries">Reset Defaults</button>
-        </div>
-      </div>
-    </details>
 
     <div class="stats-strip">
       <div class="stat-card">
@@ -1979,6 +2073,10 @@ function doPost(e) {
       labelLayer = L.tileLayer(refUrl, { maxZoom: 16, opacity: 0.9 }).addTo(map);
     }
 
+    const ICON_EDIT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>`;
+    const ICON_LOCATE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
+    const ICON_DELETE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`;
+
     function makePopupNode(p) {
       const wrap = document.createElement("div");
       wrap.className = "popup-box";
@@ -2002,8 +2100,8 @@ function doPost(e) {
           ${siteLink}
         </div>
         <div class="popup-actions">
-          <button class="pin-btn" data-pop-edit="${esc(p.id)}" type="button" title="Edit this place's name, address, phone, notes, or pin location">Edit</button>
-          <button class="pin-btn del-btn" data-pop-del="${esc(p.id)}" type="button" title="Remove this place from the map (you can Undo right after)">Delete</button>
+          <button class="icon-btn" data-pop-edit="${esc(p.id)}" type="button" aria-label="Edit entry" title="Edit this place's name, address, phone, notes, or pin location">${ICON_EDIT}</button>
+          <button class="icon-btn del-btn" data-pop-del="${esc(p.id)}" type="button" aria-label="Delete entry" title="Remove this place from the map (you can Undo right after)">${ICON_DELETE}</button>
         </div>
       `;
 
@@ -2147,9 +2245,9 @@ function doPost(e) {
 
         const actionsHtml = `
           <div class="row-actions">
-            <button class="pin-btn" data-act="locate" type="button" title="Zoom the map to this place and open its details">Locate</button>
-            <button class="pin-btn" data-act="edit" type="button" title="Correct this place's details or pin location">Edit</button>
-            <button class="pin-btn del-btn" data-act="delete" type="button" title="Remove this entry from the map (Undo available)">Delete</button>
+            <button class="icon-btn" data-act="edit" type="button" aria-label="Edit entry" title="Edit: correct this place's details or pin location">${ICON_EDIT}</button>
+            <button class="icon-btn" data-act="locate" type="button" aria-label="Locate on map" title="Locate: zoom the map to this place and open its details">${ICON_LOCATE}</button>
+            <button class="icon-btn del-btn" data-act="delete" type="button" aria-label="Delete entry" title="Delete: remove this entry from the map (Undo available)">${ICON_DELETE}</button>
           </div>
         `;
 
@@ -2700,7 +2798,7 @@ function doPost(e) {
     function openHelpModal() { helpBackdrop.classList.add("open"); }
     function closeHelpModal() { helpBackdrop.classList.remove("open"); }
     document.getElementById("headerHelpBtn").addEventListener("click", openHelpModal);
-    document.getElementById("sideHelpBtn").addEventListener("click", openHelpModal);
+    document.getElementById("sideHelpBtn").addEventListener("click", () => { closeMobileDrawer(); openHelpModal(); });
     document.getElementById("mobileHelpLink").addEventListener("click", (e) => {
       e.preventDefault();
       openHelpModal();
@@ -2765,6 +2863,24 @@ function doPost(e) {
       window.addEventListener("scroll", hideTooltip, { passive: true });
     }
 
+    // Mobile sidebar drawer wiring
+    const tocSidebar = document.getElementById("tocSidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    function openMobileDrawer() {
+      tocSidebar.classList.add("drawer-open");
+      sidebarBackdrop.classList.add("open");
+    }
+    function closeMobileDrawer() {
+      tocSidebar.classList.remove("drawer-open");
+      sidebarBackdrop.classList.remove("open");
+    }
+    document.getElementById("mobileMenuBtn").addEventListener("click", openMobileDrawer);
+    document.getElementById("sidebarCloseBtn").addEventListener("click", closeMobileDrawer);
+    sidebarBackdrop.addEventListener("click", closeMobileDrawer);
+    document.querySelectorAll("#desktopToc .toc-link").forEach((link) => {
+      link.addEventListener("click", closeMobileDrawer);
+    });
+
     // Global Escape
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
@@ -2772,27 +2888,22 @@ function doPost(e) {
       else if (helpBackdrop.classList.contains("open")) closeHelpModal();
       else if (sheetBackdrop.classList.contains("open")) closeSheetModal();
       else if (entryBackdrop.classList.contains("open")) closeEntryModal();
+      else if (tocSidebar.classList.contains("drawer-open")) closeMobileDrawer();
       else if (pickingLocation) endPickMode(true);
     });
 
     // Wire buttons
     document.getElementById("headerAddBtn").addEventListener("click", () => openEntryModal(null));
-    document.getElementById("sideAddBtn").addEventListener("click", () => openEntryModal(null));
+    document.getElementById("sideAddBtn").addEventListener("click", () => { closeMobileDrawer(); openEntryModal(null); });
     document.getElementById("headerShareBtn").addEventListener("click", copyShareLink);
-    document.getElementById("sideShareBtn").addEventListener("click", copyShareLink);
-    document.getElementById("syncStatusPill").addEventListener("click", openSheetModal);
-    document.getElementById("sideSheetBtn").addEventListener("click", openSheetModal);
-    document.getElementById("mobileSheetBtn").addEventListener("click", openSheetModal);
-    document.getElementById("exportKmlBtn").addEventListener("click", exportKml);
-    document.getElementById("mobileKmlBtn").addEventListener("click", exportKml);
-    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("mobileCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
-    document.getElementById("mobileJsonBtn").addEventListener("click", exportJson);
-    document.getElementById("importJsonBtn").addEventListener("click", () => importInput.click());
-    document.getElementById("mobileImportBtn").addEventListener("click", () => importInput.click());
-    document.getElementById("resetBtn").addEventListener("click", askResetDefaults);
-    document.getElementById("mobileResetBtn").addEventListener("click", askResetDefaults);
+    document.getElementById("sideShareBtn").addEventListener("click", () => { closeMobileDrawer(); copyShareLink(); });
+    document.getElementById("syncStatusPill").addEventListener("click", () => { closeMobileDrawer(); openSheetModal(); });
+    document.getElementById("sideSheetBtn").addEventListener("click", () => { closeMobileDrawer(); openSheetModal(); });
+    document.getElementById("exportKmlBtn").addEventListener("click", () => { closeMobileDrawer(); exportKml(); });
+    document.getElementById("exportCsvBtn").addEventListener("click", () => { closeMobileDrawer(); exportCsv(); });
+    document.getElementById("exportJsonBtn").addEventListener("click", () => { closeMobileDrawer(); exportJson(); });
+    document.getElementById("importJsonBtn").addEventListener("click", () => { closeMobileDrawer(); importInput.click(); });
+    document.getElementById("resetBtn").addEventListener("click", () => { closeMobileDrawer(); askResetDefaults(); });
 
     // Filter chips
     document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
