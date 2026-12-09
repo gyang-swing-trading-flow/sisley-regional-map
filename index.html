@@ -1094,6 +1094,8 @@
     /* Map mode segmented toggle & Market Potential UI */
     .mode-switch {
       display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
       padding: 3px;
       border-radius: 10px;
       background: var(--surface-alt);
@@ -1342,6 +1344,124 @@
     .badge.tier-active { background: rgba(37, 99, 235, 0.15); color: var(--c-dutyfree); }
     .badge.tier-selective { background: rgba(124, 58, 237, 0.15); color: var(--c-verify); }
     .badge.tier-watch { background: rgba(100, 116, 139, 0.16); color: var(--c-gap); }
+
+    /* Option A: Target Partners card grid & badges */
+    .partners-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .partner-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s;
+    }
+    .partner-card:hover { border-color: var(--accent); }
+    .partner-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .partner-terr {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .partner-name {
+      margin: 2px 0 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .partner-addr {
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .partner-notes {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      flex: 1;
+    }
+    .partner-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .partner-url-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(180, 83, 9, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .partner-url-btn:hover { filter: brightness(0.92); text-decoration: none; }
+    .partner-sub-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .partner-sub-link:hover { color: var(--accent); text-decoration: underline; }
+    .partner-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .badge.p-research { background: rgba(13, 148, 136, 0.16); color: #0d9488; }
+    [data-theme="dark"] .badge.p-research { color: #2dd4bf; }
+    .badge.p-contacted { background: rgba(217, 119, 6, 0.16); color: var(--c-official); }
+    .badge.p-talks { background: rgba(37, 99, 235, 0.16); color: var(--c-dutyfree); }
+    .badge.p-partnered { background: rgba(5, 150, 105, 0.18); color: var(--c-retail); }
+
+    /* Option B: Editable Market Status & Field Notes */
+    .mkt-status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .mkt-status-tag.ms-priority { background: rgba(5, 150, 105, 0.18); color: var(--c-retail); }
+    .mkt-status-tag.ms-evaluating { background: rgba(37, 99, 235, 0.16); color: var(--c-dutyfree); }
+    .mkt-status-tag.ms-contacted { background: rgba(217, 119, 6, 0.18); color: var(--c-official); }
+    .mkt-status-tag.ms-pass { background: rgba(100, 116, 139, 0.2); color: var(--c-gap); }
+    .field-note-box {
+      margin-top: 5px;
+      padding: 5px 8px;
+      border-left: 2px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 6px 6px 0;
+      font-size: 12px;
+      color: var(--text);
+    }
     .source-foot {
       margin-top: 8px;
       font-size: 12px;
@@ -1372,6 +1492,8 @@
     }
 
     @media (max-width: 720px) {
+      .mode-switch { width: 100%; }
+      .mode-btn { flex: 1 1 auto; justify-content: center; padding: 6px 8px; font-size: 11.5px; gap: 4px; }
       .form-grid { grid-template-columns: 1fr; }
       .table-wrap { overflow-x: visible; background: transparent; border: none; box-shadow: none; }
       table { min-width: 0; display: block; }
@@ -1410,6 +1532,7 @@
     <nav class="toc-nav" id="desktopToc">
       <a class="toc-link active" href="#sec-map"><span>Interactive Map</span><span class="toc-count" id="tocCountAll">44</span></a>
       <a class="toc-link" href="#sec-markets"><span>Market Potential</span><span class="toc-count" id="tocCountMarkets">32</span></a>
+      <a class="toc-link" href="#sec-partners"><span>Target Partners</span><span class="toc-count" id="tocCountPartners">20</span></a>
       <a class="toc-link" href="#sec-caribbean"><span>Caribbean &amp; West Indies</span><span class="toc-count" id="tocCountCaribbean">19</span></a>
       <a class="toc-link" href="#sec-central"><span>Central America</span><span class="toc-count" id="tocCountCentral">2</span></a>
       <a class="toc-link" href="#sec-south"><span>Northern South America</span><span class="toc-count" id="tocCountSouth">10</span></a>
@@ -1458,6 +1581,12 @@
         <div class="legend-item"><span class="dot" style="background:var(--c-verify)"></span> Selective / Niche (75-99)</div>
         <div class="legend-item"><span class="dot" style="background:var(--c-gap)"></span> Watchlist (&lt;75)</div>
       </div>
+      <div id="legendPartnerItems" style="display:none">
+        <div class="legend-item"><span class="dot" style="background:#0d9488"></span> To Research</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c-official)"></span> Contacted</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> In Talks</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Partnered</div>
+      </div>
       <button class="side-btn full" id="themeToggle" type="button" style="margin-top:4px" title="Switch between light and dark map colors">Switch to Dark Mode</button>
     </div>
   </aside>
@@ -1474,6 +1603,7 @@
     <div class="mobile-toc-scroll">
       <a href="#sec-map" class="active">Map</a>
       <a href="#sec-markets">Markets</a>
+      <a href="#sec-partners">Partners</a>
       <a href="#sec-caribbean">Caribbean</a>
       <a href="#sec-central">Central America</a>
       <a href="#sec-south">N. South America</a>
@@ -1555,7 +1685,11 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
                 Market Potential
               </button>
-              <button class="mode-btn" id="modeStoresBtn" data-map-mode="stores" type="button" title="Show individual Sisley stores, spas, duty-free counters, and coverage gaps">
+              <button class="mode-btn" id="modePartnersBtn" data-map-mode="partners" type="button" title="Show prospective luxury perfumeries, malls, and 5-star hotel spas to pitch in untapped markets">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.5"></circle></svg>
+                Target Partners
+              </button>
+              <button class="mode-btn" id="modeStoresBtn" data-map-mode="stores" type="button" title="Show individual existing Sisley stores, spas, duty-free counters, and coverage gaps">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 Store Map
               </button>
@@ -1595,7 +1729,26 @@
             <button class="chip chip-mkt-filter" data-mkt-filter="all" aria-pressed="true" type="button" title="Show all 32 scored territories on the map">All Markets (32)</button>
             <button class="chip chip-mkt-filter" data-mkt-filter="whitespace" aria-pressed="false" type="button" title="Show only untapped markets with zero confirmed local Sisley walk-in stores">White Space Only</button>
             <button class="chip chip-mkt-filter" data-mkt-filter="top" aria-pressed="false" type="button" title="Show only territories indexing at or above the Martinique &amp; Guadeloupe benchmark (100+)">Above MQ/GP (100+)</button>
+            <button class="chip chip-mkt-filter" data-mkt-filter="priority" aria-pressed="false" type="button" title="Show only territories you tagged as Priority, Evaluating, or Contacted">My Shortlist</button>
             <button class="chip chip-mkt-filter" data-mkt-filter="benchmarks" aria-pressed="false" type="button" title="Highlight Martinique and Guadeloupe (Index 100 reference baseline)">Benchmarks (MQ/GP)</button>
+          </div>
+
+          <div class="control-row mode-panel-hidden" id="partnerMapFilterRow" role="group" aria-label="Filter target partners">
+            <span class="row-label">Stage</span>
+            <button class="chip chip-partner-filter" data-partner-filter="all" aria-pressed="true" type="button" title="Show all prospective luxury partners on the map">All Partners</button>
+            <button class="chip chip-partner-filter" data-partner-filter="To Research" aria-pressed="false" type="button" title="Show prospects not yet contacted">
+              <span class="dot" style="background:#0d9488"></span> To Research
+            </button>
+            <button class="chip chip-partner-filter" data-partner-filter="Contacted" aria-pressed="false" type="button" title="Show prospects you have already reached out to">
+              <span class="dot" style="background:var(--c-official)"></span> Contacted
+            </button>
+            <button class="chip chip-partner-filter" data-partner-filter="In Talks" aria-pressed="false" type="button" title="Show active partnership discussions">
+              <span class="dot" style="background:var(--c-dutyfree)"></span> In Talks
+            </button>
+            <button class="chip chip-partner-filter" data-partner-filter="Partnered" aria-pressed="false" type="button" title="Show closed partnerships">
+              <span class="dot" style="background:var(--c-retail)"></span> Partnered
+            </button>
+            <button class="chip" id="overlayStoresToggle" aria-pressed="false" type="button" title="Show existing Sisley stores as subtle reference dots alongside Target Partners">+ Overlay existing stores</button>
           </div>
 
           <div class="control-row" role="group" aria-label="Zoom to subregion">
@@ -1652,6 +1805,7 @@
           <button class="chip chip-mkt-filter" data-mkt-filter="all" aria-pressed="true" type="button" title="Show all 32 territories ranked from highest to lowest index">All Markets (32)</button>
           <button class="chip chip-mkt-filter" data-mkt-filter="whitespace" aria-pressed="false" type="button" title="Show only untapped markets with zero confirmed local Sisley walk-in stores">White Space Only</button>
           <button class="chip chip-mkt-filter" data-mkt-filter="top" aria-pressed="false" type="button" title="Show only territories indexing at or above the Martinique &amp; Guadeloupe benchmark (100+)">Above MQ/GP (100+)</button>
+          <button class="chip chip-mkt-filter" data-mkt-filter="priority" aria-pressed="false" type="button" title="Show only territories you tagged as Priority, Evaluating, or Contacted">My Shortlist</button>
           <button class="chip chip-mkt-filter" data-mkt-filter="benchmarks" aria-pressed="false" type="button" title="Show only Martinique and Guadeloupe (Index 100 reference baseline)">Benchmarks (MQ/GP)</button>
         </div>
 
@@ -1695,16 +1849,48 @@
               <th>Index (MQ/GP = 100)</th>
               <th>Wealth &amp; Stayover Tourism</th>
               <th>Peer Brands &amp; Live Sisley Doors</th>
-              <th>Commercial Takeaway</th>
-              <th>Map</th>
+              <th>Commercial Takeaway &amp; Field Notes</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="tbody-markets"></tbody>
         </table>
       </div>
       <div class="source-foot">
-        Baseline 2024-2025 indicators compiled from IMF WEO, World Bank, INSEE, and Caribbean Tourism Organization (CTO). Live Sisley door counts update automatically when you add, edit, or delete entries.
+        Baseline 2024-2025 indicators compiled from IMF WEO, World Bank, INSEE, and Caribbean Tourism Organization (CTO). Tap the Edit icon on any territory to save your status, field notes, or custom pillar scores live to your Google Sheet.
       </div>
+    </section>
+
+    <!-- Section 3: Target Partners (Option A) -->
+    <section id="sec-partners" class="dir-section">
+      <div class="section-head">
+        <div>
+          <h2>Target Partners (Perfumeries, Luxury Malls &amp; 5-Star Spas)</h2>
+          <span class="section-note">Prospective B2B partners in untapped markets. Click a website link to review the partner, or Edit to track outreach stage.</span>
+        </div>
+        <button class="btn-secondary" id="addPartnerBtn" type="button" title="Add a new prospective perfumery, luxury mall, or 5-star hotel spa to pitch">+ Add Partner</button>
+      </div>
+
+      <div class="market-controls">
+        <div class="control-row" role="group" aria-label="Filter partner cards by outreach stage">
+          <span class="row-label">Stage</span>
+          <button class="chip chip-partner-filter" data-partner-filter="all" aria-pressed="true" type="button" title="Show all prospective luxury partners">All Partners</button>
+          <button class="chip chip-partner-filter" data-partner-filter="To Research" aria-pressed="false" type="button" title="Show prospects not yet contacted">
+            <span class="dot" style="background:#0d9488"></span> To Research
+          </button>
+          <button class="chip chip-partner-filter" data-partner-filter="Contacted" aria-pressed="false" type="button" title="Show prospects you have reached out to">
+            <span class="dot" style="background:var(--c-official)"></span> Contacted
+          </button>
+          <button class="chip chip-partner-filter" data-partner-filter="In Talks" aria-pressed="false" type="button" title="Show active partnership talks">
+            <span class="dot" style="background:var(--c-dutyfree)"></span> In Talks
+          </button>
+          <button class="chip chip-partner-filter" data-partner-filter="Partnered" aria-pressed="false" type="button" title="Show closed partnerships">
+            <span class="dot" style="background:var(--c-retail)"></span> Partnered
+          </button>
+        </div>
+      </div>
+
+      <div class="partners-grid" id="partnersGrid"></div>
     </section>
 
     <!-- Section 2: Caribbean & West Indies -->
@@ -1833,6 +2019,7 @@
             <div class="field">
               <label for="fRegion">Directory Section *</label>
               <select id="fRegion" name="region" required>
+                <option value="prospect">Target Partners (Prospects)</option>
                 <option value="caribbean">Caribbean &amp; West Indies</option>
                 <option value="central">Central America</option>
                 <option value="south">Northern South America</option>
@@ -1842,6 +2029,7 @@
             <div class="field">
               <label for="fCategory">Pin Category *</label>
               <select id="fCategory" name="category" required>
+                <option value="prospect">Target Partner (Prospect)</option>
                 <option value="official">Official Boutique / Spa</option>
                 <option value="retail" selected>Confirmed Retailer</option>
                 <option value="dutyfree">Airport Duty-Free</option>
@@ -1850,8 +2038,19 @@
               </select>
             </div>
             <div class="field">
-              <label for="fTypeLabel">Badge Label *</label>
-              <input id="fTypeLabel" name="typeLabel" type="text" required placeholder="e.g. Confirmed Retail" />
+              <label for="fTypeLabel">Badge / Stage Label *</label>
+              <input id="fTypeLabel" name="typeLabel" type="text" list="stageSuggestions" required placeholder="e.g. To Research / Confirmed Retail" />
+              <datalist id="stageSuggestions">
+                <option value="To Research"></option>
+                <option value="Contacted"></option>
+                <option value="In Talks"></option>
+                <option value="Partnered"></option>
+                <option value="Official Boutique"></option>
+                <option value="Official Spa"></option>
+                <option value="Confirmed Retail"></option>
+                <option value="Airport Duty-Free"></option>
+                <option value="Call Ahead"></option>
+              </datalist>
             </div>
             <div class="field">
               <label for="fPhone">Phone / WhatsApp (optional)</label>
@@ -1898,6 +2097,61 @@
           <button class="btn-secondary spacer" id="modalDeleteBtn" type="button" style="display:none;color:var(--danger);border-color:var(--danger-soft)" title="Remove this location from the map">Delete</button>
           <button class="btn-secondary" id="cancelEntryBtn" type="button" title="Discard changes and close this window">Cancel</button>
           <button class="btn-primary" id="saveEntryBtn" type="submit" title="Save this location and update the map">Add Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Option B: Edit Market Status, Field Notes & Pillar Score Overrides Modal -->
+  <div class="modal-backdrop" id="marketModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="marketModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="marketModalTitle">Edit Market</h3>
+      </div>
+      <form id="marketForm" novalidate>
+        <div class="modal-body">
+          <div class="field">
+            <label for="mStatus">Territory Status (syncs live to your Google Sheet)</label>
+            <select id="mStatus" name="status">
+              <option value="">None (Unassigned)</option>
+              <option value="Priority">Priority</option>
+              <option value="Evaluating">Evaluating</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Pass">Pass</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mNotes">Your Field Notes (distributor intel, contacts, customs notes)</label>
+            <textarea id="mNotes" name="fieldNotes" placeholder="e.g. Checked with local agent: no active Sisley exclusivity; strong luxury hotel demand in winter."></textarea>
+          </div>
+          <details class="adv-details" id="marketScoreOverridesDetails">
+            <summary title="Optional: override the 4 baseline wealth and access pillar scores with your own local knowledge">Override pillar scores (optional)</summary>
+            <div class="adv-body">
+              <div class="weights-grid">
+                <label class="weight-item">
+                  <div class="weight-head"><span>Local Wealth</span><span id="mValLocal">70</span></div>
+                  <input id="mLocal" type="range" min="10" max="100" step="2" value="70" />
+                </label>
+                <label class="weight-item">
+                  <div class="weight-head"><span>Luxury Tourism</span><span id="mValTourism">70</span></div>
+                  <input id="mTourism" type="range" min="10" max="100" step="2" value="70" />
+                </label>
+                <label class="weight-item">
+                  <div class="weight-head"><span>Peer Brands</span><span id="mValPeers">70</span></div>
+                  <input id="mPeers" type="range" min="10" max="100" step="2" value="70" />
+                </label>
+                <label class="weight-item">
+                  <div class="weight-head"><span>Access MQ / GP</span><span id="mValAccess">70</span></div>
+                  <input id="mAccess" type="range" min="10" max="100" step="2" value="70" />
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary spacer" id="resetMarketBtn" type="button" style="display:none;color:var(--danger);border-color:var(--danger-soft)" title="Clear your custom status, notes, and score overrides for this territory">Reset Market</button>
+          <button class="btn-secondary" id="cancelMarketBtn" type="button" title="Discard changes and close this window">Cancel</button>
+          <button class="btn-primary" id="saveMarketBtn" type="submit" title="Save status, field notes, and custom scores live to your Google Sheet">Save Market</button>
         </div>
       </form>
     </div>
@@ -1951,21 +2205,20 @@
       </div>
       <div class="modal-body">
         <div class="help-sec">
-          <h4>1. How to discover new markets (Market Potential)</h4>
-          <p>The app opens directly in <strong>Market Potential</strong> view so you can compare all 32 territories against <strong>Martinique and Guadeloupe (Index 100 baseline)</strong> and spot wealthy markets where Sisley Paris is missing.</p>
+          <h4>1. How to discover new markets &amp; target partners</h4>
+          <p>The app has 3 map views right at the top: <strong>Market Potential</strong> (which islands to pick), <strong>Target Partners</strong> (which specific perfumeries, malls, and 5-star spas to pitch), and <strong>Store Map</strong> (where Sisley already sells today).</p>
           <ul>
-            <li><strong>Read the Index (MQ/GP = 100):</strong> Martinique and Guadeloupe average to <strong>100</strong> (your known home baseline). A territory at <strong>125</strong> (+25%) has stronger combined luxury signals than MQ/GP; a territory at <strong>80</strong> (-20%) is smaller. The amber tick line on each bar marks the <strong>100</strong> baseline.</li>
-            <li><strong>Try the 4 Focus buttons:</strong> Tap <em>Balanced</em>, <em>5-Star Spas &amp; Resorts</em>, <em>Local Perfumeries</em>, or <em>Easy from MQ / GP</em> to re-rank territories based on the partner type you want to target next.</li>
-            <li><strong>Filter to White Space Only:</strong> One tap hides territories that already have local Sisley walk-in stores so you focus strictly on untapped opportunities.</li>
-            <li><strong>Switch to Store Map anytime:</strong> Tap <strong>Store Map</strong> right beside <strong>Market Potential</strong> (or click the <em>Filter map</em> button on any top KPI card) to inspect individual shops, spas, and duty-free counters.</li>
-            <li><strong>Look past raw GDP:</strong> Territories marked <strong>Oil-skewed</strong> (like Guyana) look rich on paper from offshore oil, though luxury beauty retail is still small. Always check the <strong>Peer Brands</strong> column (Chanel, Dior, La Mer, Penha, John Bull) to confirm buyers already spend on luxury cosmetics there.</li>
-            <li><strong>Live updates:</strong> Whenever you add or delete a Sisley store on the map, that territory's live door count and White Space score update automatically.</li>
+            <li><strong>Market Potential (MQ/GP = 100):</strong> Martinique and Guadeloupe average to <strong>100</strong>. A territory at <strong>125</strong> (+25%) has stronger combined luxury signals than MQ/GP; below 100 is smaller. The amber tick on each bar marks the <strong>100</strong> baseline.</li>
+            <li><strong>Save your own territory status &amp; field notes:</strong> Tap the <strong>Edit</strong> (pencil) icon on any territory in the Market Potential table or popup to tag it (<em>Priority</em>, <em>Evaluating</em>, <em>Contacted</em>, <em>Pass</em>), add local notes, or adjust scores. Everything saves straight to your Google Sheet.</li>
+            <li><strong>Try the 4 Focus buttons &amp; White Space filter:</strong> Switch between <em>Balanced</em>, <em>5-Star Spas &amp; Resorts</em>, <em>Local Perfumeries</em>, or <em>Easy from MQ / GP</em>, and tap <strong>White Space Only</strong> to focus on territories with zero local Sisley walk-in stores.</li>
+            <li><strong>Target Partners (middle tab):</strong> Browse curated luxury perfumeries, malls, and 5-star spas in top untapped markets. Tap the website link on any partner card to inspect them, tap <strong>Edit</strong> to update outreach stage (<em>To Research &rarr; Contacted &rarr; In Talks &rarr; Partnered</em>), or tap <strong>+ Add Partner</strong> to add your own leads.</li>
+            <li><strong>Look past raw GDP:</strong> Territories marked <strong>Oil-skewed</strong> (like Guyana) look rich on paper from offshore oil, though luxury beauty retail is still small. Always check the <strong>Peer Brands</strong> column to confirm buyers already spend on luxury cosmetics there.</li>
           </ul>
           <div class="help-key">
             <div class="help-key-item"><span class="dot" style="background:var(--c-retail)"></span> Top White Space (100+ &amp; 0 Sisley)</div>
             <div class="help-key-item"><span class="dot" style="background:var(--c-official)"></span> Benchmark (MQ / GP Avg = 100)</div>
             <div class="help-key-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Market (100+ &amp; Has Sisley)</div>
-            <div class="help-key-item"><span class="dot" style="background:var(--c-verify)"></span> Selective / Niche (75-99)</div>
+            <div class="help-key-item"><span class="dot" style="background:#0d9488"></span> Target Partner (To Research)</div>
             <div class="help-key-item"><span class="dot" style="background:var(--c-gap)"></span> Watchlist / Friction (&lt;75)</div>
           </div>
         </div>
@@ -2112,7 +2365,29 @@
       { id: "gap-sv", region: "gap", territory: "El Salvador", name: "No confirmed store (San Salvador)", category: "gap", typeLabel: "No Store", lat: 13.6929, lng: -89.2182, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Panama (Félix B. Maduro) or US shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
       { id: "gap-hn", region: "gap", territory: "Honduras", name: "No confirmed store (Tegucigalpa)", category: "gap", typeLabel: "No Store", lat: 14.0723, lng: -87.1921, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Panama (Félix B. Maduro) or US shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
       { id: "gap-ni", region: "gap", territory: "Nicaragua", name: "No confirmed store (Managua)", category: "gap", typeLabel: "No Store", lat: 12.1150, lng: -86.2362, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Panama (Félix B. Maduro) or Costa Rica (verify stock).", url: "", lastVerified: DEFAULT_VERIFIED },
-      { id: "gap-bz", region: "gap", territory: "Belize", name: "No confirmed store (Belize City)", category: "gap", typeLabel: "No Store", lat: 17.5046, lng: -88.1962, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Mexico, Grand Cayman, or US shipping.", url: "", lastVerified: DEFAULT_VERIFIED }
+      { id: "gap-bz", region: "gap", territory: "Belize", name: "No confirmed store (Belize City)", category: "gap", typeLabel: "No Store", lat: 17.5046, lng: -88.1962, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Mexico, Grand Cayman, or US shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
+
+      // Target Partners (Curated B2B Prospects in Untapped / Underserved Markets)
+      { id: "prospect-bs-johnbull", region: "prospect", territory: "Bahamas", name: "John Bull (Bay Street & Resort Boutiques)", category: "prospect", typeLabel: "To Research", lat: 25.0772, lng: -77.3431, address: "284 Bay Street, Nassau, Bahamas (plus Atlantis & Baha Mar)", phone: "", notes: "Leading Bahamian luxury beauty retailer (Chanel, Dior, La Mer, Guerlain) with zero Sisley listings today.", url: "https://www.johnbull.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bs-bahamar", region: "prospect", territory: "Bahamas", name: "Baha Mar Resort & ESPA", category: "prospect", typeLabel: "To Research", lat: 25.0725, lng: -77.3970, address: "1 Baha Mar Blvd, Cable Beach, Nassau, Bahamas", phone: "", notes: "Flagship luxury resort complex (Rosewood, SLS, Grand Hyatt) with high-spend 5-star spa and retail promenade.", url: "https://www.bahamar.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-pr-dorado", region: "prospect", territory: "Puerto Rico", name: "Dorado Beach, a Ritz-Carlton Reserve (Spa Botánico)", category: "prospect", typeLabel: "To Research", lat: 18.4730, lng: -66.2839, address: "100 Dorado Beach Dr, Dorado, 00646 Puerto Rico", phone: "", notes: "Ultra-luxury botanical spa ($1,500+/night clientele); strong natural fit for Sisley phyto-aromatic treatments.", url: "https://www.doradobeach.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-pr-mall", region: "prospect", territory: "Puerto Rico", name: "The Mall of San Juan", category: "prospect", typeLabel: "To Research", lat: 18.4267, lng: -66.0265, address: "1000 The Mall of San Juan Blvd, San Juan, 00924 Puerto Rico", phone: "", notes: "Premier luxury mall in Puerto Rico; major prestige beauty void left since Saks Fifth Avenue closed.", url: "https://www.simon.com/mall/the-mall-of-san-juan", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-do-bluemall", region: "prospect", territory: "Dominican Republic", name: "BlueMall Santo Domingo", category: "prospect", typeLabel: "To Research", lat: 18.4728, lng: -69.9410, address: "Av. Winston Churchill 95, Piantini, Santo Domingo", phone: "", notes: "Top luxury shopping center in DR (Louis Vuitton, Cartier, Carolina Herrera); ideal for first city Sisley door.", url: "https://www.bluemall.com.do/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-do-casadecampo", region: "prospect", territory: "Dominican Republic", name: "Casa de Campo Resort & Villas (The Spa)", category: "prospect", typeLabel: "To Research", lat: 18.4146, lng: -68.9122, address: "Carretera La Romana - Higuey, La Romana 22000, DR", phone: "", notes: "Ultra-affluent villa enclave and newly renovated destination spa; DR currently has airport duty-free only.", url: "https://www.casadecampo.com.do/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bb-caveshepherd", region: "prospect", territory: "Barbados", name: "Cave Shepherd & Duty Free Caribbean", category: "prospect", typeLabel: "To Research", lat: 13.0975, lng: -59.6152, address: "Broad Street, Bridgetown, Barbados", phone: "", notes: "Anchor Barbadian prestige perfumery and duty-free group just a short flight from Martinique; 0 Sisley counters.", url: "https://caveshepherd.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bb-limegrove", region: "prospect", territory: "Barbados", name: "Limegrove Lifestyle Centre", category: "prospect", typeLabel: "To Research", lat: 13.1856, lng: -59.6382, address: "Holetown, St. James, Platinum Coast, Barbados", phone: "", notes: "Luxury retail hub on Barbados' affluent West Coast (Louis Vuitton, Cartier, Breitling).", url: "https://limegrove.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bb-sandylane", region: "prospect", territory: "Barbados", name: "Sandy Lane Hotel & Spa", category: "prospect", typeLabel: "To Research", lat: 13.1714, lng: -59.6383, address: "Paynes Bay, St. James, Barbados", phone: "", notes: "Iconic 5-star hotel with a 47,000 sq ft destination spa serving ultra-high-net-worth UK/US guests.", url: "https://www.sandylane.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-tc-amanyara", region: "prospect", territory: "Turks & Caicos", name: "Amanyara Resort & Aman Spa", category: "prospect", typeLabel: "To Research", lat: 21.8257, lng: -72.4419, address: "Northwest Point, Providenciales, Turks & Caicos", phone: "", notes: "Ultra-luxury $2,000+/night resort spa; ideal pure 5-star resort partner in a zero-Sisley territory.", url: "https://www.aman.com/resorts/amanyara", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cw-penha", region: "prospect", territory: "Curaçao", name: "Penha Duty Free (Handelskade & Regional Group)", category: "prospect", typeLabel: "To Research", lat: 12.1052, lng: -68.9333, address: "Heerenstraat 1, Punda, Willemstad, Curaçao", phone: "", notes: "Historic ABC-islands prestige perfumery carrying Chanel, Dior, and Guerlain; currently zero Sisley listings.", url: "https://penhadutyfree.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cw-baoase", region: "prospect", territory: "Curaçao", name: "Baoase Luxury Resort", category: "prospect", typeLabel: "To Research", lat: 12.0942, lng: -68.9114, address: "Winterswijkstraat 2, Willemstad, Curaçao", phone: "", notes: "Top 5-star boutique resort in Curaçao with private villas and high-end spa clientele.", url: "https://baoase.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cr-multiplaza", region: "prospect", territory: "Costa Rica", name: "Multiplaza Escazú (Luxury Wing)", category: "prospect", typeLabel: "To Research", lat: 9.9442, lng: -84.1506, address: "Autopista Próspero Fernández, San Rafael de Escazú, San José", phone: "", notes: "Central America's premier luxury mall; verify Panabel distributor exclusivity before pitching.", url: "https://www.multiplaza.com/costa-rica-escazu", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cr-fourseasons", region: "prospect", territory: "Costa Rica", name: "Four Seasons Resort Peninsula Papagayo", category: "prospect", typeLabel: "To Research", lat: 10.6194, lng: -85.6897, address: "Peninsula Papagayo, Guanacaste, Costa Rica", phone: "", notes: "Flagship 5-star wellness resort serving North American luxury travelers in booming Guanacaste.", url: "https://www.fourseasons.com/costarica", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-vi-ahriise", region: "prospect", territory: "US Virgin Islands", name: "A.H. Riise Mall & Duty Free", category: "prospect", typeLabel: "To Research", lat: 18.3413, lng: -64.9333, address: "37 Main Street, Charlotte Amalie, St. Thomas, USVI", phone: "", notes: "Leading St. Thomas duty-free beauty & fragrance landmark; USVI currently has zero physical Sisley counters.", url: "https://ahriisemall.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-mf-lasamanna", region: "prospect", territory: "Saint-Martin (FR)", name: "La Samanna, A Belmond Hotel (Spa)", category: "prospect", typeLabel: "To Research", lat: 18.0628, lng: -63.1333, address: "Baie Longue, 97150 Saint-Martin", phone: "", notes: "5-star Belmond resort spa in French Saint-Martin; easy logistics extension from Martinique/Guadeloupe.", url: "https://www.belmond.com/hotels/caribbean/st-martin/la-samanna", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-lc-sugarbeach", region: "prospect", territory: "Saint Lucia", name: "Sugar Beach, A Viceroy Resort (Rainforest Spa)", category: "prospect", typeLabel: "To Research", lat: 13.8350, lng: -61.0616, address: "Val des Pitons, Soufrière, Saint Lucia", phone: "", notes: "Top 5-star resort spa right next door to Martinique (direct ferry/short hop); zero Sisley footprint in Saint Lucia.", url: "https://www.viceroyhotelsandresorts.com/sugar-beach", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ag-jumbybay", region: "prospect", territory: "Antigua & Barbuda", name: "Jumby Bay Island (Oetker Collection)", category: "prospect", typeLabel: "To Research", lat: 17.1636, lng: -61.7927, address: "Long Island, Antigua & Barbuda", phone: "", notes: "Ultra-exclusive Oetker Collection private island resort & spa just north of Guadeloupe.", url: "https://www.oetkercollection.com/hotels/jumby-bay-island", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-tt-westmall", region: "prospect", territory: "Trinidad & Tobago", name: "The Falls at Westmall", category: "prospect", typeLabel: "To Research", lat: 10.6788, lng: -61.5597, address: "Western Main Rd, Westmoorings, Port of Spain, Trinidad", phone: "", notes: "Upscale mall serving Trinidad's wealthiest residential district (Westmoorings); zero Sisley doors today.", url: "https://www.thefallsatwestmalltt.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gd-sixsenses", region: "prospect", territory: "Grenada", name: "Six Senses La Sagesse", category: "prospect", typeLabel: "To Research", lat: 12.0251, lng: -61.6739, address: "La Sagesse, St. David, Grenada", phone: "", notes: "New 5-star wellness flagship resort on the Windward chain, close to Martinique.", url: "https://www.sixsenses.com/en/resorts/la-sagesse-grenada", lastVerified: DEFAULT_VERIFIED }
     ];
 
     const APPS_SCRIPT_SOURCE = `const SHEET_NAME = "Places";
@@ -2188,7 +2463,9 @@ function doPost(e) {
       retail: "Confirmed Retail",
       dutyfree: "Airport Duty-Free",
       verify: "Call Ahead",
-      gap: "No Store"
+      gap: "No Store",
+      prospect: "To Research",
+      market_meta: ""
     };
 
     const VIEWS = {
@@ -2205,7 +2482,8 @@ function doPost(e) {
       retail: "#059669",
       dutyfree: "#2563eb",
       verify: "#7c3aed",
-      gap: "#64748b"
+      gap: "#64748b",
+      prospect: "#0d9488"
     };
 
     // KML colors are aabbggrr
@@ -2214,8 +2492,19 @@ function doPost(e) {
       retail: "ff699605",
       dutyfree: "ffeb6325",
       verify: "ffed3a7c",
-      gap: "ff8b7464"
+      gap: "ff8b7464",
+      prospect: "ff88940d"
     };
+
+    function isStorePlace(p) {
+      return p && p.category !== "prospect" && p.category !== "market_meta";
+    }
+    function isPartnerPlace(p) {
+      return p && p.category === "prospect";
+    }
+    function isMarketMeta(p) {
+      return p && p.category === "market_meta";
+    }
 
     const activeFilters = new Set(["official", "retail", "dutyfree", "verify", "gap"]);
     let searchQuery = "";
@@ -2258,17 +2547,28 @@ function doPost(e) {
     }
 
     function normalizePlace(p, fallbackIdx = 0) {
-      const category = ["official", "retail", "dutyfree", "verify", "gap"].includes(p.category) ? p.category : "retail";
-      const region = ["caribbean", "central", "south", "gap"].includes(p.region) ? p.region : (category === "gap" ? "gap" : "caribbean");
+      const validCats = ["official", "retail", "dutyfree", "verify", "gap", "prospect", "market_meta"];
+      const validRegs = ["caribbean", "central", "south", "gap", "prospect", "market_meta"];
+      const category = validCats.includes(p.category) ? p.category : "retail";
+      let region = validRegs.includes(p.region) ? p.region : "caribbean";
+      if (category === "prospect") region = "prospect";
+      else if (category === "market_meta") region = "market_meta";
+      else if (category === "gap") region = "gap";
+      else if (region === "prospect" || region === "market_meta") region = "caribbean";
+
+      const defaultLabel = DEFAULT_LABELS[category] !== undefined ? DEFAULT_LABELS[category] : "Confirmed Retail";
+      const latNum = Number(p.lat);
+      const lngNum = Number(p.lng);
+
       return {
         id: String(p.id || `entry-${Date.now()}-${fallbackIdx}`),
         region,
         territory: String(p.territory || "").trim(),
         name: String(p.name || "").trim(),
         category,
-        typeLabel: String(p.typeLabel || DEFAULT_LABELS[category]).trim(),
-        lat: Number(p.lat),
-        lng: Number(p.lng),
+        typeLabel: String(p.typeLabel != null && String(p.typeLabel).trim() !== "" ? p.typeLabel : defaultLabel).trim(),
+        lat: Number.isNaN(latNum) ? 0 : latNum,
+        lng: Number.isNaN(lngNum) ? 0 : lngNum,
         address: String(p.address || "").trim(),
         phone: String(p.phone || "").trim(),
         notes: String(p.notes || "").trim(),
@@ -2479,7 +2779,7 @@ function doPost(e) {
       let closest = null;
       let minDist = Infinity;
       places.forEach((p) => {
-        if (p.id === excludeId) return;
+        if (p.id === excludeId || isMarketMeta(p)) return;
         const d = distanceKm(lat, lng, Number(p.lat), Number(p.lng));
         if (d < 2.0 && d < minDist) {
           minDist = d;
@@ -2489,8 +2789,9 @@ function doPost(e) {
       return closest;
     }
 
-    // Matching helper (search + active category filters)
+    // Matching helper (search + active category filters for Store Map)
     function matchesFilters(p) {
+      if (!isStorePlace(p)) return false;
       if (!activeFilters.has(p.category)) return false;
       if (!searchQuery) return true;
       const hay = `${p.name} ${p.territory} ${p.address} ${p.phone} ${p.notes} ${p.typeLabel} ${p.lastVerified}`.toLowerCase();
@@ -2605,7 +2906,7 @@ function doPost(e) {
       });
       markersById.clear();
 
-      places.forEach((p) => {
+      places.filter(isStorePlace).forEach((p) => {
         const isGap = p.category === "gap";
         const marker = L.circleMarker([Number(p.lat), Number(p.lng)], {
           radius: p.category === "official" ? 9 : (isGap ? 6 : 7.5),
@@ -2620,14 +2921,20 @@ function doPost(e) {
         markersById.set(p.id, { marker, data: p });
       });
 
-      refreshVisibility();
+      if (mapMode === "stores") refreshVisibility();
     }
 
     function refreshVisibility() {
+      const storePlaces = places.filter(isStorePlace);
       let shown = 0;
       markersById.forEach(({ marker, data }) => {
+        const isGap = data.category === "gap";
+        marker.setStyle({
+          opacity: 1,
+          fillOpacity: isGap ? 0.18 : 0.92
+        });
         const visible = matchesFilters(data);
-        if (map) {
+        if (map && mapMode === "stores") {
           if (visible) {
             if (!map.hasLayer(marker)) marker.addTo(map);
             shown++;
@@ -2636,19 +2943,31 @@ function doPost(e) {
           }
         }
       });
-      if (!map) shown = places.filter(matchesFilters).length;
-      const readout = document.getElementById("visibleReadout");
-      if (readout) readout.textContent = `Showing ${shown} of ${places.length} pins`;
+      if (!map) shown = storePlaces.filter(matchesFilters).length;
+      if (mapMode === "stores") {
+        const readout = document.getElementById("visibleReadout");
+        if (readout) readout.textContent = `Showing ${shown} of ${storePlaces.length} store pins`;
+      }
     }
 
     function syncCounts() {
       const byCat = { official: 0, retail: 0, dutyfree: 0, verify: 0, gap: 0 };
       const byReg = { caribbean: 0, central: 0, south: 0, gap: 0 };
+      let storeTotal = 0;
+      let partnerTotal = 0;
       places.forEach((p) => {
+        if (isMarketMeta(p)) return;
+        if (isPartnerPlace(p)) {
+          partnerTotal++;
+          return;
+        }
+        storeTotal++;
         if (byCat[p.category] !== undefined) byCat[p.category]++;
         if (byReg[p.region] !== undefined) byReg[p.region]++;
       });
-      document.getElementById("tocCountAll").textContent = places.length;
+      document.getElementById("tocCountAll").textContent = storeTotal;
+      const partnerBadge = document.getElementById("tocCountPartners");
+      if (partnerBadge) partnerBadge.textContent = partnerTotal;
       document.getElementById("tocCountCaribbean").textContent = byReg.caribbean;
       document.getElementById("tocCountCentral").textContent = byReg.central;
       document.getElementById("tocCountSouth").textContent = byReg.south;
@@ -2762,6 +3081,9 @@ function doPost(e) {
       rebuildMarkers();
       renderMarkets();
       rebuildMarketMarkers();
+      renderPartners();
+      rebuildPartnerMarkers();
+      syncMapLayerMode();
     }
 
     // Toast with optional Undo
@@ -2791,6 +3113,7 @@ function doPost(e) {
     const entryBackdrop = document.getElementById("entryModalBackdrop");
     const entryForm = document.getElementById("entryForm");
     const fCategory = document.getElementById("fCategory");
+    const fRegion = document.getElementById("fRegion");
     const fTypeLabel = document.getElementById("fTypeLabel");
     let userEditedTypeLabel = false;
 
@@ -2799,8 +3122,24 @@ function doPost(e) {
       if (!userEditedTypeLabel && !editingId) {
         fTypeLabel.value = DEFAULT_LABELS[fCategory.value] || "Confirmed Retail";
       }
-      if (fCategory.value === "gap" && !editingId) {
-        document.getElementById("fRegion").value = "gap";
+      if (fCategory.value === "gap") {
+        fRegion.value = "gap";
+      } else if (fCategory.value === "prospect") {
+        fRegion.value = "prospect";
+      } else if (fRegion.value === "prospect" || fRegion.value === "gap") {
+        fRegion.value = "caribbean";
+      }
+    });
+    fRegion.addEventListener("change", () => {
+      if (fRegion.value === "prospect" && fCategory.value !== "prospect") {
+        fCategory.value = "prospect";
+        if (!userEditedTypeLabel) fTypeLabel.value = DEFAULT_LABELS.prospect;
+      } else if (fRegion.value === "gap" && fCategory.value !== "gap") {
+        fCategory.value = "gap";
+        if (!userEditedTypeLabel) fTypeLabel.value = DEFAULT_LABELS.gap;
+      } else if (fRegion.value !== "prospect" && fCategory.value === "prospect") {
+        fCategory.value = "retail";
+        if (!userEditedTypeLabel) fTypeLabel.value = DEFAULT_LABELS.retail;
       }
     });
 
@@ -2817,7 +3156,7 @@ function doPost(e) {
       dupAcknowledgedKey = "";
     }
 
-    function openEntryModal(id = null) {
+    function openEntryModal(id = null, presetCategory = null) {
       editingId = id;
       userEditedTypeLabel = false;
       setGeoStatus("", false);
@@ -2830,7 +3169,7 @@ function doPost(e) {
       if (id) {
         const p = places.find((x) => x.id === id);
         if (!p) return;
-        title.textContent = "Edit Entry";
+        title.textContent = isPartnerPlace(p) ? "Edit Target Partner" : "Edit Entry";
         saveBtn.textContent = "Save Changes";
         delBtn.style.display = "inline-flex";
         document.getElementById("fName").value = p.name || "";
@@ -2846,13 +3185,14 @@ function doPost(e) {
         document.getElementById("fLng").value = p.lng;
         document.getElementById("fNotes").value = p.notes || "";
       } else {
-        title.textContent = "Add Location Entry";
-        saveBtn.textContent = "Add Entry";
+        const isProspect = presetCategory === "prospect" || (!presetCategory && mapMode === "partners");
+        title.textContent = isProspect ? "Add Target Partner" : "Add Location Entry";
+        saveBtn.textContent = isProspect ? "Add Partner" : "Add Entry";
         delBtn.style.display = "none";
         entryForm.reset();
-        document.getElementById("fRegion").value = "caribbean";
-        document.getElementById("fCategory").value = "retail";
-        document.getElementById("fTypeLabel").value = DEFAULT_LABELS.retail;
+        document.getElementById("fRegion").value = isProspect ? "prospect" : "caribbean";
+        document.getElementById("fCategory").value = isProspect ? "prospect" : "retail";
+        document.getElementById("fTypeLabel").value = isProspect ? DEFAULT_LABELS.prospect : DEFAULT_LABELS.retail;
         document.getElementById("fVerified").value = todayIso();
       }
 
@@ -2870,7 +3210,8 @@ function doPost(e) {
         setGeoStatus("Map is unavailable offline; enter Latitude and Longitude manually.", true);
         return;
       }
-      if (mapMode !== "stores") setMapMode("stores");
+      const wantPartners = document.getElementById("fCategory").value === "prospect";
+      setMapMode(wantPartners ? "partners" : "stores");
       pickingLocation = true;
       entryBackdrop.classList.remove("open");
       document.getElementById("pickBanner").classList.add("active");
@@ -2971,7 +3312,8 @@ function doPost(e) {
         if (idx !== -1) places[idx] = item;
         showToast(`Updated "${name}"`, false);
       } else {
-        const newId = "custom-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+        const prefix = category === "prospect" ? "prospect-" : "custom-";
+        const newId = prefix + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
         item = normalizePlace({ id: newId, region, territory, name, category, typeLabel, lat, lng, address, phone, notes, url, lastVerified });
         places.unshift(item);
         showToast(`Added "${name}"`, false);
@@ -2981,7 +3323,10 @@ function doPost(e) {
       rerenderAll();
       closeEntryModal();
       pushToSheet({ action: "upsert", item });
-      if (map) focusPlace(item.id);
+      if (map) {
+        if (isPartnerPlace(item)) focusPartner(item.id);
+        else focusPlace(item.id);
+      }
     });
 
     document.getElementById("cancelEntryBtn").addEventListener("click", closeEntryModal);
@@ -3104,7 +3449,7 @@ function doPost(e) {
     function askResetDefaults() {
       openConfirm({
         title: "Reset to Default Dataset",
-        message: "Restore all 44 original entries and discard additions, edits, and deletions?",
+        message: `Restore all ${DEFAULT_PLACES.length} default stores and target partners and discard additions, edits, market notes, and deletions?`,
         confirmLabel: "Reset Defaults",
         onConfirm: () => {
           localStorage.removeItem(STORAGE_KEY_DELTAS);
@@ -3113,7 +3458,7 @@ function doPost(e) {
           if (window.location.hash.includes("edits=")) history.replaceState(null, "", window.location.pathname + window.location.search);
           rerenderAll();
           pushToSheet({ action: "replaceAll", places });
-          showToast("Restored default 44 entries", false);
+          showToast(`Restored ${DEFAULT_PLACES.length} default entries`, false);
         }
       });
     }
@@ -3172,7 +3517,8 @@ function doPost(e) {
         { key: "retail", label: "Confirmed Retailers" },
         { key: "dutyfree", label: "Airport Duty-Free" },
         { key: "verify", label: "Call Ahead / Online Only" },
-        { key: "gap", label: "No-Store Coverage Gaps" }
+        { key: "gap", label: "No-Store Coverage Gaps" },
+        { key: "prospect", label: "Target Partners (Prospects)" }
       ];
       const styles = folderOrder.map((f) => `
     <Style id="st-${f.key}">
@@ -3215,7 +3561,7 @@ function doPost(e) {
     function exportCsv() {
       const cols = ["id", "region", "territory", "name", "category", "typeLabel", "lat", "lng", "address", "phone", "notes", "url", "lastVerified"];
       const lines = [cols.join(",")];
-      places.forEach((p) => {
+      places.filter((p) => !isMarketMeta(p)).forEach((p) => {
         lines.push(cols.map((c) => csvCell(p[c])).join(","));
       });
       downloadBlob(lines.join("\n"), "sisley-paris-regional-map.csv", "text/csv;charset=utf-8");
@@ -3360,6 +3706,7 @@ function doPost(e) {
       if (confirmBackdrop.classList.contains("open")) closeConfirm();
       else if (helpBackdrop.classList.contains("open")) closeHelpModal();
       else if (sheetBackdrop.classList.contains("open")) closeSheetModal();
+      else if (marketBackdrop && marketBackdrop.classList.contains("open")) closeMarketModal();
       else if (entryBackdrop.classList.contains("open")) closeEntryModal();
       else if (tocSidebar.classList.contains("drawer-open")) closeMobileDrawer();
       else if (pickingLocation) endPickMode(true);
@@ -3475,17 +3822,169 @@ function doPost(e) {
       proximity: { local: 20, tourism: 20, peers: 15, access: 35, space: 10 }
     };
 
-    let mapMode = "markets"; // Default primary view: Market Potential
-    let marketFilter = "all"; // "all" | "whitespace" | "top" | "benchmarks"
+    let mapMode = "markets"; // Default primary view: Market Potential | "partners" | "stores"
+    let marketFilter = "all"; // "all" | "whitespace" | "top" | "priority" | "benchmarks"
+    let partnerFilter = "all"; // "all" | "To Research" | "Contacted" | "In Talks" | "Partnered"
+    let overlayStoresOnPartners = false;
     let marketWeights = { ...MARKET_PRESETS.balanced };
     const marketMarkersById = new Map();
+    const partnerMarkersById = new Map();
+
+    // ================= OPTION B: MARKET META (Status, Field Notes & Score Overrides) =================
+    const marketBackdrop = document.getElementById("marketModalBackdrop");
+    const marketForm = document.getElementById("marketForm");
+    let editingMarketId = null;
+
+    function getMarketMeta(marketId) {
+      const row = places.find((p) => p.id === `meta-${marketId}` && isMarketMeta(p));
+      if (!row) return { status: "", fieldNotes: "", overrides: {}, hasMeta: false, hasOverrides: false };
+      let overrides = {};
+      if (row.address) {
+        try {
+          const parsed = JSON.parse(row.address);
+          if (parsed && typeof parsed === "object") {
+            ["localWealth", "luxuryTourism", "peerProof", "access"].forEach((k) => {
+              const n = Number(parsed[k]);
+              if (!Number.isNaN(n) && n >= 10 && n <= 100) overrides[k] = Math.round(n);
+            });
+          }
+        } catch (_) {}
+      }
+      const status = ["Priority", "Evaluating", "Contacted", "Pass"].includes(row.typeLabel) ? row.typeLabel : "";
+      const fieldNotes = String(row.notes || "").trim();
+      const hasOverrides = Object.keys(overrides).length > 0;
+      return { status, fieldNotes, overrides, hasMeta: Boolean(status || fieldNotes || hasOverrides), hasOverrides };
+    }
+
+    function marketStatusBadgeHtml(status) {
+      if (!status) return "";
+      const cls = status === "Priority" ? "ms-priority"
+        : status === "Evaluating" ? "ms-evaluating"
+        : status === "Contacted" ? "ms-contacted"
+        : "ms-pass";
+      return `<span class="mkt-status-tag ${cls}">${esc(status)}</span>`;
+    }
+
+    function syncMarketOverrideReadouts() {
+      document.getElementById("mValLocal").textContent = document.getElementById("mLocal").value;
+      document.getElementById("mValTourism").textContent = document.getElementById("mTourism").value;
+      document.getElementById("mValPeers").textContent = document.getElementById("mPeers").value;
+      document.getElementById("mValAccess").textContent = document.getElementById("mAccess").value;
+    }
+
+    function openMarketModal(marketId) {
+      const m = MARKET_PROFILES.find((x) => x.id === marketId);
+      if (!m) return;
+      editingMarketId = marketId;
+      const meta = getMarketMeta(marketId);
+      document.getElementById("marketModalTitle").textContent = `Edit Market: ${m.name}`;
+      document.getElementById("mStatus").value = meta.status || "";
+      document.getElementById("mNotes").value = meta.fieldNotes || "";
+      document.getElementById("mLocal").value = meta.overrides.localWealth != null ? meta.overrides.localWealth : m.localWealth;
+      document.getElementById("mTourism").value = meta.overrides.luxuryTourism != null ? meta.overrides.luxuryTourism : m.luxuryTourism;
+      document.getElementById("mPeers").value = meta.overrides.peerProof != null ? meta.overrides.peerProof : m.peerProof;
+      document.getElementById("mAccess").value = meta.overrides.access != null ? meta.overrides.access : m.access;
+      syncMarketOverrideReadouts();
+      const detailsEl = document.getElementById("marketScoreOverridesDetails");
+      if (detailsEl) detailsEl.open = meta.hasOverrides;
+      document.getElementById("resetMarketBtn").style.display = meta.hasMeta ? "inline-flex" : "none";
+      marketBackdrop.classList.add("open");
+      setTimeout(() => document.getElementById("mStatus").focus(), 30);
+    }
+
+    function closeMarketModal() {
+      marketBackdrop.classList.remove("open");
+      editingMarketId = null;
+    }
+
+    ["mLocal", "mTourism", "mPeers", "mAccess"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", syncMarketOverrideReadouts);
+    });
+
+    marketForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!editingMarketId) return;
+      const m = MARKET_PROFILES.find((x) => x.id === editingMarketId);
+      if (!m) return;
+
+      const status = document.getElementById("mStatus").value.trim();
+      const fieldNotes = document.getElementById("mNotes").value.trim();
+      const vLocal = Number(document.getElementById("mLocal").value);
+      const vTourism = Number(document.getElementById("mTourism").value);
+      const vPeers = Number(document.getElementById("mPeers").value);
+      const vAccess = Number(document.getElementById("mAccess").value);
+
+      const overrides = {};
+      if (vLocal !== m.localWealth) overrides.localWealth = vLocal;
+      if (vTourism !== m.luxuryTourism) overrides.luxuryTourism = vTourism;
+      if (vPeers !== m.peerProof) overrides.peerProof = vPeers;
+      if (vAccess !== m.access) overrides.access = vAccess;
+
+      const metaId = `meta-${m.id}`;
+      const existingIdx = places.findIndex((p) => p.id === metaId);
+
+      if (!status && !fieldNotes && Object.keys(overrides).length === 0) {
+        if (existingIdx !== -1) {
+          places.splice(existingIdx, 1);
+          savePlacesLocal();
+          rerenderAll();
+          pushToSheet({ action: "delete", id: metaId });
+          showToast(`Cleared custom notes for ${m.name}`, false);
+        }
+        closeMarketModal();
+        return;
+      }
+
+      const item = normalizePlace({
+        id: metaId,
+        region: "market_meta",
+        territory: m.name,
+        name: `${m.name} (Market Notes)`,
+        category: "market_meta",
+        typeLabel: status,
+        lat: m.lat,
+        lng: m.lng,
+        address: Object.keys(overrides).length ? JSON.stringify(overrides) : "",
+        phone: "",
+        notes: fieldNotes,
+        url: "",
+        lastVerified: todayIso()
+      });
+
+      if (existingIdx !== -1) places[existingIdx] = item;
+      else places.push(item);
+
+      savePlacesLocal();
+      rerenderAll();
+      closeMarketModal();
+      pushToSheet({ action: "upsert", item });
+      showToast(`Saved market notes for ${m.name}`, false);
+    });
+
+    document.getElementById("resetMarketBtn").addEventListener("click", () => {
+      if (!editingMarketId) return;
+      const m = MARKET_PROFILES.find((x) => x.id === editingMarketId);
+      const metaId = `meta-${editingMarketId}`;
+      const idx = places.findIndex((p) => p.id === metaId);
+      if (idx !== -1) {
+        places.splice(idx, 1);
+        savePlacesLocal();
+        rerenderAll();
+        pushToSheet({ action: "delete", id: metaId });
+        showToast(`Reset ${m ? m.name : "territory"} to baseline`, false);
+      }
+      closeMarketModal();
+    });
+
+    document.getElementById("cancelMarketBtn").addEventListener("click", closeMarketModal);
+    marketBackdrop.addEventListener("click", (e) => { if (e.target === marketBackdrop) closeMarketModal(); });
 
     function countLiveDoorsForMarket(m) {
       let fullDoors = 0;
       let dutyFreeDoors = 0;
       let verifyDoors = 0;
       places.forEach((p) => {
-        if (p.category === "gap") return;
+        if (!isStorePlace(p) || p.category === "gap") return;
         const terr = String(p.territory || "").toLowerCase();
         const hit = m.matchTerms.some((term) => {
           if (term === "guyana") return terr === "guyana" || (terr.includes("guyana") && !terr.includes("french"));
@@ -3510,16 +4009,35 @@ function doPost(e) {
     function evaluateMarkets() {
       const wSum = (marketWeights.local + marketWeights.tourism + marketWeights.peers + marketWeights.access + marketWeights.space) || 1;
       const rawList = MARKET_PROFILES.map((m) => {
+        const meta = getMarketMeta(m.id);
+        const effLocal = meta.overrides.localWealth != null ? meta.overrides.localWealth : m.localWealth;
+        const effTourism = meta.overrides.luxuryTourism != null ? meta.overrides.luxuryTourism : m.luxuryTourism;
+        const effPeers = meta.overrides.peerProof != null ? meta.overrides.peerProof : m.peerProof;
+        const effAccess = meta.overrides.access != null ? meta.overrides.access : m.access;
+
         const doors = countLiveDoorsForMarket(m);
         const whiteSpace = computeWhiteSpaceScore(m, doors);
         const rawScore = (
-          m.localWealth * marketWeights.local +
-          m.luxuryTourism * marketWeights.tourism +
-          m.peerProof * marketWeights.peers +
-          m.access * marketWeights.access +
+          effLocal * marketWeights.local +
+          effTourism * marketWeights.tourism +
+          effPeers * marketWeights.peers +
+          effAccess * marketWeights.access +
           whiteSpace * marketWeights.space
         ) / wSum;
-        return { ...m, doors, whiteSpace, rawScore };
+        return {
+          ...m,
+          localWealth: effLocal,
+          luxuryTourism: effTourism,
+          peerProof: effPeers,
+          access: effAccess,
+          marketStatus: meta.status,
+          fieldNotes: meta.fieldNotes,
+          hasOverrides: meta.hasOverrides,
+          hasMeta: meta.hasMeta,
+          doors,
+          whiteSpace,
+          rawScore
+        };
       });
 
       // Re-index so Martinique & Guadeloupe average = 100
@@ -3551,6 +4069,7 @@ function doPost(e) {
     function marketMatchesFilter(item) {
       if (marketFilter === "whitespace") return item.isWhiteSpace;
       if (marketFilter === "top") return item.index >= 100;
+      if (marketFilter === "priority") return ["Priority", "Evaluating", "Contacted"].includes(item.marketStatus);
       if (marketFilter === "benchmarks") return item.isBenchmark;
       return true;
     }
@@ -3569,32 +4088,48 @@ function doPost(e) {
       return `0 Sisley doors`;
     }
 
-    function makeMarketPopupHtml(item) {
+    function makeMarketPopupNode(item) {
+      const wrap = document.createElement("div");
+      wrap.className = "popup-box";
       const deltaStr = formatDeltaText(item);
       const skewHtml = item.oilSkew ? `<span class="skew-tag">Oil-skewed GDP</span>` : "";
+      const statusHtml = item.marketStatus ? ` ${marketStatusBadgeHtml(item.marketStatus)}` : "";
+      const fieldNoteHtml = item.fieldNotes ? `<div class="field-note-box"><strong>Your note:</strong> ${esc(item.fieldNotes)}</div>` : "";
+      const customNote = item.hasOverrides ? `<div class="popup-sub" style="color:var(--accent);font-weight:600;margin-top:4px">Using your custom pillar scores</div>` : "";
       const bar = (label, val) => `
         <div class="pillar-row">
           <span>${label}</span>
           <div class="score-bar-track"><div class="score-bar-fill" style="width:${val}%;background:${item.color}"></div></div>
           <span>${val}</span>
         </div>`;
-      return `
-        <div class="popup-box">
-          <span class="badge tier-${item.tier}">${esc(item.tierLabel)}</span>${skewHtml}
-          <div class="popup-title">${esc(item.name)} &middot; Index ${item.index}</div>
-          <div class="popup-sub">${esc(deltaStr)} &middot; ${esc(formatDoorsBadge(item.doors))}</div>
-          <div class="popup-sub">Pop: <strong>${esc(item.popLabel)}</strong> &middot; GDP/cap: <strong>${esc(item.gdpLabel)}</strong> &middot; Stayovers: <strong>${esc(item.stayoverLabel)}</strong></div>
-          <div class="pillar-bars">
-            ${bar("Local Wealth", item.localWealth)}
-            ${bar("Luxury Tourism", item.luxuryTourism)}
-            ${bar("Peer Brands", item.peerProof)}
-            ${bar("Access MQ/GP", item.access)}
-            ${bar("White Space", item.whiteSpace)}
-          </div>
-          <div class="popup-addr" style="font-size:12px"><strong>Peer proof:</strong> ${esc(item.peers)}</div>
-          <div class="popup-sub" style="margin-bottom:0">${esc(item.note)}</div>
+
+      wrap.innerHTML = `
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <span class="badge tier-${item.tier}">${esc(item.tierLabel)}</span>${statusHtml}${skewHtml}
+        </div>
+        <div class="popup-title">${esc(item.name)} &middot; Index ${item.index}</div>
+        <div class="popup-sub">${esc(deltaStr)} &middot; ${esc(formatDoorsBadge(item.doors))}</div>
+        <div class="popup-sub">Pop: <strong>${esc(item.popLabel)}</strong> &middot; GDP/cap: <strong>${esc(item.gdpLabel)}</strong> &middot; Stayovers: <strong>${esc(item.stayoverLabel)}</strong></div>
+        <div class="pillar-bars">
+          ${bar("Local Wealth", item.localWealth)}
+          ${bar("Luxury Tourism", item.luxuryTourism)}
+          ${bar("Peer Brands", item.peerProof)}
+          ${bar("Access MQ/GP", item.access)}
+          ${bar("White Space", item.whiteSpace)}
+        </div>
+        <div class="popup-addr" style="font-size:12px"><strong>Peer proof:</strong> ${esc(item.peers)}</div>
+        <div class="popup-sub" style="margin-bottom:4px">${esc(item.note)}</div>
+        ${fieldNoteHtml}
+        ${customNote}
+        <div class="popup-actions" style="margin-top:8px">
+          <button class="icon-btn" data-mkt-edit="${esc(item.id)}" type="button" aria-label="Edit market notes and status" title="Set status (Priority / Evaluating / Contacted / Pass), add field notes, or adjust scores">${ICON_EDIT}</button>
         </div>
       `;
+      wrap.querySelector("[data-mkt-edit]").addEventListener("click", () => {
+        if (map) map.closePopup();
+        openMarketModal(item.id);
+      });
+      return wrap;
     }
 
     function rebuildMarketMarkers() {
@@ -3614,14 +4149,204 @@ function doPost(e) {
           fillColor: item.color,
           fillOpacity: item.tier === "watch" ? 0.35 : 0.74
         });
-        marker.bindPopup(makeMarketPopupHtml(item), { maxWidth: 310 });
-        marker.bindTooltip(`${item.name}: Index ${item.index} (${formatDeltaText(item)})`, { direction: "top", offset: [0, -6] });
+        marker.bindPopup(() => makeMarketPopupNode(item), { maxWidth: 320 });
+        const stSuffix = item.marketStatus ? ` · ${item.marketStatus}` : "";
+        marker.bindTooltip(`${item.name}: Index ${item.index} (${formatDeltaText(item)})${stSuffix}`, { direction: "top", offset: [0, -6] });
         marketMarkersById.set(item.id, { marker, data: item });
       });
-
-      syncMapLayerMode();
     }
 
+    // ================= OPTION A: TARGET PARTNERS ENGINE =================
+    const ICON_GLOBE = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`;
+
+    function partnerStageColor(stage) {
+      const s = String(stage || "").trim().toLowerCase();
+      if (s === "partnered") return "#059669";
+      if (s === "in talks") return "#2563eb";
+      if (s === "contacted") return "#d97706";
+      return "#0d9488";
+    }
+
+    function partnerStageBadgeClass(stage) {
+      const s = String(stage || "").trim().toLowerCase();
+      if (s === "partnered") return "p-partnered";
+      if (s === "in talks") return "p-talks";
+      if (s === "contacted") return "p-contacted";
+      return "p-research";
+    }
+
+    function partnerMatchesFilter(p) {
+      if (!isPartnerPlace(p)) return false;
+      if (partnerFilter === "all") return true;
+      const s = String(p.typeLabel || "To Research").trim().toLowerCase();
+      return s === partnerFilter.toLowerCase();
+    }
+
+    function domainOf(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        return u.hostname.replace(/^www\./, "");
+      } catch (_) {
+        return "Website";
+      }
+    }
+
+    function matchMarketIndexForTerritory(territory, scoredMarkets) {
+      const terr = String(territory || "").toLowerCase();
+      const found = scoredMarkets.find((m) => m.matchTerms.some((term) => {
+        if (term === "guyana") return terr === "guyana" || (terr.includes("guyana") && !terr.includes("french"));
+        return terr.includes(term);
+      }));
+      return found ? found.index : null;
+    }
+
+    function makePartnerPopupNode(p) {
+      const wrap = document.createElement("div");
+      wrap.className = "popup-box";
+      const stage = p.typeLabel || "To Research";
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
+      const href = safeUrl(p.url);
+      const siteLink = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(domainOf(href))} &nearr;</a>` : "";
+      const telHref = p.phone ? `tel:${p.phone.replace(/[^+\d]/g, "")}` : "";
+      const phoneLink = p.phone ? `<a href="${esc(telHref)}">${esc(p.phone)}</a>` : "";
+
+      wrap.innerHTML = `
+        <span class="badge ${partnerStageBadgeClass(stage)}">${esc(stage)}</span>
+        <div class="popup-title">${esc(p.name)}</div>
+        <div class="popup-sub">${esc(p.territory)} &middot; Target Partner</div>
+        <div class="popup-addr">${esc(p.address)}</div>
+        <div class="popup-sub">${esc(p.notes || "")}</div>
+        <div class="popup-links">
+          ${siteLink}
+          <a href="${esc(mapsUrl)}" target="_blank" rel="noopener">Google Maps &nearr;</a>
+          ${phoneLink}
+        </div>
+        <div class="popup-actions">
+          <button class="icon-btn" data-pop-edit="${esc(p.id)}" type="button" aria-label="Edit partner" title="Edit partner details, website URL, or outreach stage">${ICON_EDIT}</button>
+          <button class="icon-btn del-btn" data-pop-del="${esc(p.id)}" type="button" aria-label="Delete partner" title="Remove this target partner (Undo available)">${ICON_DELETE}</button>
+        </div>
+      `;
+      wrap.querySelector("[data-pop-edit]").addEventListener("click", () => {
+        if (map) map.closePopup();
+        openEntryModal(p.id);
+      });
+      wrap.querySelector("[data-pop-del]").addEventListener("click", () => {
+        if (map) map.closePopup();
+        askDeleteEntry(p.id);
+      });
+      return wrap;
+    }
+
+    function rebuildPartnerMarkers() {
+      if (!map || typeof L === "undefined") return;
+      partnerMarkersById.forEach(({ marker }) => {
+        if (map.hasLayer(marker)) map.removeLayer(marker);
+      });
+      partnerMarkersById.clear();
+
+      places.filter(isPartnerPlace).forEach((p) => {
+        const col = partnerStageColor(p.typeLabel);
+        const marker = L.circleMarker([Number(p.lat), Number(p.lng)], {
+          radius: 8,
+          color: "#ffffff",
+          weight: 2.2,
+          fillColor: col,
+          fillOpacity: 0.92
+        });
+        marker.bindPopup(() => makePartnerPopupNode(p), { maxWidth: 310 });
+        marker.bindTooltip(`${p.name} (${p.territory}) · ${p.typeLabel || "To Research"}`, { direction: "top", offset: [0, -6] });
+        partnerMarkersById.set(p.id, { marker, data: p });
+      });
+    }
+
+    function focusPartner(id) {
+      setMapMode("partners");
+      const entry = partnerMarkersById.get(id);
+      if (!entry || !map) return;
+      if (!partnerMatchesFilter(entry.data)) {
+        partnerFilter = "all";
+        syncPartnerFilterChips();
+        renderPartners();
+        syncMapLayerMode();
+      }
+      document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
+      map.flyTo([Number(entry.data.lat), Number(entry.data.lng)], 10, { duration: 0.7 });
+      setTimeout(() => entry.marker.openPopup(), 450);
+    }
+
+    function renderPartners() {
+      const grid = document.getElementById("partnersGrid");
+      if (!grid) return;
+      const { scored } = evaluateMarkets();
+      const allPartners = places.filter(isPartnerPlace);
+      const filtered = allPartners.filter(partnerMatchesFilter).sort((a, b) => {
+        const ia = matchMarketIndexForTerritory(a.territory, scored) || 0;
+        const ib = matchMarketIndexForTerritory(b.territory, scored) || 0;
+        if (ib !== ia) return ib - ia;
+        return a.name.localeCompare(b.name);
+      });
+
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="partner-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px">No target partners in this outreach stage yet. Click "+ Add Partner" or Edit an existing partner to move it here.</div>`;
+        return;
+      }
+
+      filtered.forEach((p) => {
+        const stage = p.typeLabel || "To Research";
+        const mktIdx = matchMarketIndexForTerritory(p.territory, scored);
+        const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Index ${mktIdx}</span>` : "";
+        const href = safeUrl(p.url);
+        const siteBtn = href
+          ? `<a class="partner-url-btn" href="${esc(href)}" target="_blank" rel="noopener" title="Open ${esc(p.name)}'s official website in a new tab">${ICON_GLOBE}<span>${esc(domainOf(href))} &nearr;</span></a>`
+          : `<span class="partner-sub-link" style="opacity:0.7">No website URL yet</span>`;
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
+        const telHref = p.phone ? `tel:${p.phone.replace(/[^+\d]/g, "")}` : "";
+        const phoneHtml = p.phone ? `<a class="partner-sub-link" href="${esc(telHref)}">${esc(p.phone)}</a>` : "";
+
+        const card = document.createElement("article");
+        card.className = "partner-card";
+        card.innerHTML = `
+          <div class="partner-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span class="partner-terr">${esc(p.territory)}</span>
+                ${idxPill}
+              </div>
+              <h3 class="partner-name">${esc(p.name)}</h3>
+            </div>
+            <span class="badge ${partnerStageBadgeClass(stage)}">${esc(stage)}</span>
+          </div>
+          <div class="partner-addr">${esc(p.address)}</div>
+          <div class="partner-notes">${esc(p.notes || "")}</div>
+          <div class="partner-links">
+            ${siteBtn}
+            <a class="partner-sub-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener" title="Open this partner's location in Google Maps">Google Maps &nearr;</a>
+            ${phoneHtml}
+          </div>
+          <div class="partner-footer">
+            <span style="font-size:11.5px;color:var(--text-muted)">${p.lastVerified ? `Updated ${esc(p.lastVerified)}` : ""}</span>
+            <div class="row-actions">
+              <button class="icon-btn" data-act="edit" type="button" aria-label="Edit partner" title="Edit: update outreach stage, website link, notes, or pin location">${ICON_EDIT}</button>
+              <button class="icon-btn" data-act="locate" type="button" aria-label="Locate partner on map" title="Locate: show ${esc(p.name)} on the Target Partners map">${ICON_LOCATE}</button>
+              <button class="icon-btn del-btn" data-act="delete" type="button" aria-label="Delete partner" title="Delete: remove this target partner (Undo available)">${ICON_DELETE}</button>
+            </div>
+          </div>
+        `;
+        card.querySelector('[data-act="edit"]').addEventListener("click", () => openEntryModal(p.id));
+        card.querySelector('[data-act="locate"]').addEventListener("click", () => focusPartner(p.id));
+        card.querySelector('[data-act="delete"]').addEventListener("click", () => askDeleteEntry(p.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function syncPartnerFilterChips() {
+      document.querySelectorAll(".chip-partner-filter").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-partner-filter") === partnerFilter));
+      });
+    }
+
+    // ================= ON-MAP LEGEND & 3-MODE MAP SWITCHER =================
     function renderOnMapLegend() {
       const titleEl = document.getElementById("mapLegendTitle");
       const itemsEl = document.getElementById("mapLegendItems");
@@ -3634,6 +4359,14 @@ function doPost(e) {
           <div class="map-legend-row"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Market (100+)</div>
           <div class="map-legend-row"><span class="dot" style="background:var(--c-verify)"></span> Selective / Niche (75-99)</div>
           <div class="map-legend-row"><span class="dot" style="background:var(--c-gap)"></span> Watchlist (&lt;75)</div>
+        `;
+      } else if (mapMode === "partners") {
+        titleEl.textContent = "Partner Stage";
+        itemsEl.innerHTML = `
+          <div class="map-legend-row"><span class="dot" style="background:#0d9488"></span> To Research</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-official)"></span> Contacted</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-dutyfree)"></span> In Talks</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Partnered</div>
         `;
       } else {
         titleEl.textContent = "Store Pins";
@@ -3649,19 +4382,30 @@ function doPost(e) {
 
     function syncMapLayerMode() {
       const isMarkets = mapMode === "markets";
-      document.getElementById("modeStoresBtn").classList.toggle("active", !isMarkets);
+      const isPartners = mapMode === "partners";
+      const isStores = mapMode === "stores";
+
       document.getElementById("modeMarketsBtn").classList.toggle("active", isMarkets);
-      document.getElementById("storeSearchRow").classList.toggle("mode-panel-hidden", isMarkets);
-      document.getElementById("storeFilterRow").classList.toggle("mode-panel-hidden", isMarkets);
+      document.getElementById("modePartnersBtn").classList.toggle("active", isPartners);
+      document.getElementById("modeStoresBtn").classList.toggle("active", isStores);
+
+      document.getElementById("storeSearchRow").classList.toggle("mode-panel-hidden", !isStores);
+      document.getElementById("storeFilterRow").classList.toggle("mode-panel-hidden", !isStores);
       document.getElementById("marketMapFilterRow").classList.toggle("mode-panel-hidden", !isMarkets);
-      document.getElementById("sidebarLegendTitle").textContent = isMarkets ? "Market Potential Legend" : "Pin Legend";
-      document.getElementById("legendStoreItems").style.display = isMarkets ? "none" : "block";
+      document.getElementById("partnerMapFilterRow").classList.toggle("mode-panel-hidden", !isPartners);
+
+      document.getElementById("sidebarLegendTitle").textContent = isMarkets
+        ? "Market Potential Legend"
+        : (isPartners ? "Partner Stage Legend" : "Pin Legend");
+      document.getElementById("legendStoreItems").style.display = isStores ? "block" : "none";
       document.getElementById("legendMarketItems").style.display = isMarkets ? "block" : "none";
+      document.getElementById("legendPartnerItems").style.display = isPartners ? "block" : "none";
       renderOnMapLegend();
 
       if (map) {
         if (isMarkets) {
           markersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+          partnerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           let shown = 0;
           marketMarkersById.forEach(({ marker, data }) => {
             if (marketMatchesFilter(data)) {
@@ -3672,8 +4416,31 @@ function doPost(e) {
             }
           });
           document.getElementById("visibleReadout").textContent = `Showing ${shown} of ${MARKET_PROFILES.length} markets`;
+        } else if (isPartners) {
+          marketMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+          // Optional subtle existing-store reference overlay
+          markersById.forEach(({ marker, data }) => {
+            if (overlayStoresOnPartners && data.category !== "gap") {
+              marker.setStyle({ opacity: 0.45, fillOpacity: 0.32 });
+              if (!map.hasLayer(marker)) marker.addTo(map);
+            } else if (map.hasLayer(marker)) {
+              map.removeLayer(marker);
+            }
+          });
+          let shown = 0;
+          const totalPartners = places.filter(isPartnerPlace).length;
+          partnerMarkersById.forEach(({ marker, data }) => {
+            if (partnerMatchesFilter(data)) {
+              if (!map.hasLayer(marker)) marker.addTo(map);
+              shown++;
+            } else if (map.hasLayer(marker)) {
+              map.removeLayer(marker);
+            }
+          });
+          document.getElementById("visibleReadout").textContent = `Showing ${shown} of ${totalPartners} target partners`;
         } else {
           marketMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+          partnerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           refreshVisibility();
         }
       }
@@ -3722,7 +4489,10 @@ function doPost(e) {
       tbody.innerHTML = "";
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="6">No territories match this filter.</td></tr>`;
+        const emptyMsg = marketFilter === "priority"
+          ? 'No shortlisted territories yet. Tap the Edit (pencil) icon on any territory to tag it Priority, Evaluating, or Contacted.'
+          : 'No territories match this filter.';
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="6">${emptyMsg}</td></tr>`;
         return;
       }
 
@@ -3738,6 +4508,9 @@ function doPost(e) {
         const deltaText = formatDeltaText(item);
         const barPct = Math.min(100, Math.round((item.index / maxIndex) * 100));
         const skewHtml = item.oilSkew ? `<span class="skew-tag" title="Headline GDP is inflated by offshore oil rather than household luxury retail">Oil-skewed</span>` : "";
+        const statusHtml = item.marketStatus ? ` ${marketStatusBadgeHtml(item.marketStatus)}` : "";
+        const fieldNoteHtml = item.fieldNotes ? `<div class="field-note-box"><strong>Your note:</strong> ${esc(item.fieldNotes)}</div>` : "";
+        const customBadge = item.hasOverrides ? `<div style="font-size:11px;color:var(--accent);font-weight:600;margin-top:3px">Custom pillar scores</div>` : "";
 
         tr.innerHTML = `
           <td>
@@ -3745,7 +4518,9 @@ function doPost(e) {
               <strong style="color:var(--text-muted);font-variant-numeric:tabular-nums">#${idx + 1}</strong>
               <strong>${esc(item.name)}</strong>${skewHtml}
             </div>
-            <div style="margin-top:4px"><span class="badge tier-${item.tier}">${esc(item.tierLabel)}</span></div>
+            <div style="margin-top:4px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+              <span class="badge tier-${item.tier}">${esc(item.tierLabel)}</span>${statusHtml}
+            </div>
           </td>
           <td>
             <div class="score-cell">
@@ -3757,6 +4532,7 @@ function doPost(e) {
                 <div class="score-bar-fill" style="width:${barPct}%;background:${item.color}"></div>
                 <span class="bench-tick" style="left:${tickPct}%"></span>
               </div>
+              ${customBadge}
             </div>
           </td>
           <td>
@@ -3767,12 +4543,19 @@ function doPost(e) {
             <div><strong>${esc(formatDoorsBadge(item.doors))}</strong></div>
             <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(item.peers)}</div>
           </td>
-          <td style="font-size:12.5px;color:var(--text-muted)">${esc(item.note)}</td>
+          <td style="font-size:12.5px;color:var(--text-muted)">
+            <div>${esc(item.note)}</div>
+            ${fieldNoteHtml}
+          </td>
           <td>
-            <button class="icon-btn" type="button" aria-label="Locate territory on market map" title="Show ${esc(item.name)} on the Market Potential map">${ICON_LOCATE}</button>
+            <div class="row-actions">
+              <button class="icon-btn" data-mkt-act="edit" type="button" aria-label="Edit market status and notes" title="Edit: set status (Priority / Evaluating / Contacted / Pass), add field notes, or adjust scores">${ICON_EDIT}</button>
+              <button class="icon-btn" data-mkt-act="locate" type="button" aria-label="Locate territory on market map" title="Locate: show ${esc(item.name)} on the Market Potential map">${ICON_LOCATE}</button>
+            </div>
           </td>
         `;
-        tr.querySelector("button").addEventListener("click", () => focusMarket(item.id));
+        tr.querySelector('[data-mkt-act="edit"]').addEventListener("click", () => openMarketModal(item.id));
+        tr.querySelector('[data-mkt-act="locate"]').addEventListener("click", () => focusMarket(item.id));
         tbody.appendChild(tr);
       });
     }
@@ -3821,10 +4604,28 @@ function doPost(e) {
       mapLegendToggle.textContent = "+";
     }
 
-    // Wire Market Potential controls
-    document.getElementById("modeStoresBtn").addEventListener("click", () => setMapMode("stores"));
+    // Wire View switcher (Market Potential | Target Partners | Store Map)
     document.getElementById("modeMarketsBtn").addEventListener("click", () => setMapMode("markets"));
+    document.getElementById("modePartnersBtn").addEventListener("click", () => setMapMode("partners"));
+    document.getElementById("modeStoresBtn").addEventListener("click", () => setMapMode("stores"));
 
+    // Wire Target Partners controls
+    document.getElementById("addPartnerBtn").addEventListener("click", () => openEntryModal(null, "prospect"));
+    document.querySelectorAll(".chip-partner-filter").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        partnerFilter = btn.getAttribute("data-partner-filter") || "all";
+        syncPartnerFilterChips();
+        renderPartners();
+        syncMapLayerMode();
+      });
+    });
+    document.getElementById("overlayStoresToggle").addEventListener("click", (e) => {
+      overlayStoresOnPartners = !overlayStoresOnPartners;
+      e.currentTarget.setAttribute("aria-pressed", String(overlayStoresOnPartners));
+      syncMapLayerMode();
+    });
+
+    // Wire Market Potential controls
     document.querySelectorAll(".chip-preset").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.getAttribute("data-preset");
@@ -3834,6 +4635,8 @@ function doPost(e) {
         syncWeightUI();
         renderMarkets();
         rebuildMarketMarkers();
+        renderPartners();
+        syncMapLayerMode();
       });
     });
 
@@ -3859,6 +4662,8 @@ function doPost(e) {
         syncWeightUI();
         renderMarkets();
         rebuildMarketMarkers();
+        renderPartners();
+        syncMapLayerMode();
       });
     });
 
@@ -3868,6 +4673,8 @@ function doPost(e) {
       syncWeightUI();
       renderMarkets();
       rebuildMarketMarkers();
+      renderPartners();
+      syncMapLayerMode();
     });
 
     // Boot
@@ -3878,8 +4685,11 @@ function doPost(e) {
     renderTables();
     syncWeightUI();
     renderMarkets();
+    renderPartners();
     initMap();
     rebuildMarketMarkers();
+    rebuildPartnerMarkers();
+    syncMapLayerMode();
     updateScrollSpy();
 
     if (init.fromShareLink) {
