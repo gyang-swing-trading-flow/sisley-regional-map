@@ -1942,7 +1942,7 @@
     </div>
 
     <nav class="toc-nav" id="desktopToc">
-      <a class="toc-link active" href="#sec-map"><span>Interactive Map</span><span class="toc-count" id="tocCountAll">44</span></a>
+      <a class="toc-link active" href="#sec-map"><span id="tocMapLabel">Market Map</span><span class="toc-count" id="tocCountAll">32</span></a>
       <a class="toc-link" href="#sec-markets"><span>Market Potential</span><span class="toc-count" id="tocCountMarkets">32</span></a>
       <a class="toc-link" href="#sec-partners"><span>Target Partners</span><span class="toc-count" id="tocCountPartners">150</span></a>
       <a class="toc-link" href="#sec-caribbean"><span>Caribbean &amp; West Indies</span><span class="toc-count" id="tocCountCaribbean">19</span></a>
@@ -3623,6 +3623,8 @@ function doPost(e) {
       if (mapMode === "stores") {
         const readout = document.getElementById("visibleReadout");
         if (readout) readout.textContent = `Showing ${shown} of ${storePlaces.length} store pins`;
+        const tocAll = document.getElementById("tocCountAll");
+        if (tocAll) tocAll.textContent = shown;
       }
     }
 
@@ -3641,7 +3643,9 @@ function doPost(e) {
         if (byCat[p.category] !== undefined) byCat[p.category]++;
         if (byReg[p.region] !== undefined) byReg[p.region]++;
       });
-      document.getElementById("tocCountAll").textContent = storeTotal;
+      if (mapMode === "stores") {
+        document.getElementById("tocCountAll").textContent = storeTotal;
+      }
       const partnerBadge = document.getElementById("tocCountPartners");
       if (partnerBadge) partnerBadge.textContent = partnerTotal;
       document.getElementById("tocCountCaribbean").textContent = byReg.caribbean;
@@ -5835,11 +5839,16 @@ function doPost(e) {
       document.getElementById("sidebarLegendTitle").textContent = isMarkets
         ? "Market Potential Legend"
         : (isPartners ? "Partner Stage Legend" : "Pin Legend");
+      const tocMapLabel = document.getElementById("tocMapLabel");
+      if (tocMapLabel) {
+        tocMapLabel.textContent = isMarkets ? "Market Map" : (isPartners ? "Partner Map" : "Store Map");
+      }
       document.getElementById("legendStoreItems").style.display = isStores ? "block" : "none";
       document.getElementById("legendMarketItems").style.display = isMarkets ? "block" : "none";
       document.getElementById("legendPartnerItems").style.display = isPartners ? "block" : "none";
       renderOnMapLegend();
 
+      const tocCountAllEl = document.getElementById("tocCountAll");
       if (map) {
         if (isMarkets) {
           markersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
@@ -5854,6 +5863,7 @@ function doPost(e) {
             }
           });
           document.getElementById("visibleReadout").textContent = `Showing ${shown} of ${MARKET_PROFILES.length} markets`;
+          if (tocCountAllEl) tocCountAllEl.textContent = shown;
         } else if (isPartners) {
           marketMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           markersById.forEach(({ marker, data }) => {
@@ -5876,11 +5886,16 @@ function doPost(e) {
             }
           });
           document.getElementById("visibleReadout").textContent = `Showing ${shown} of ${totalPartners} target partners`;
+          if (tocCountAllEl) tocCountAllEl.textContent = shown;
         } else {
           marketMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           partnerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           refreshVisibility();
         }
+      } else if (tocCountAllEl) {
+        if (isMarkets) tocCountAllEl.textContent = evaluateMarkets().scored.filter(marketMatchesFilter).length;
+        else if (isPartners) tocCountAllEl.textContent = places.filter(isPartnerPlace).filter((p) => partnerMatchesAllFilters(p, evaluateMarkets().scored)).length;
+        else tocCountAllEl.textContent = places.filter(isStorePlace).filter(matchesFilters).length;
       }
       renderStatsStrip();
       updateScrollSpy();
