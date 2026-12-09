@@ -1438,6 +1438,54 @@
     .badge.p-contacted { background: rgba(217, 119, 6, 0.16); color: var(--c-official); }
     .badge.p-talks { background: rgba(37, 99, 235, 0.16); color: var(--c-dutyfree); }
     .badge.p-partnered { background: rgba(5, 150, 105, 0.18); color: var(--c-retail); }
+    .partner-channel-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .partner-filter-grid {
+      display: grid;
+      grid-template-columns: minmax(190px, 1.3fr) minmax(190px, 1fr) minmax(185px, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+    .partner-select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .partner-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .partner-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .partner-summary-bar strong { color: var(--text); font-variant-numeric: tabular-nums; }
+    @media (max-width: 820px) {
+      .partner-filter-grid { grid-template-columns: 1fr; }
+    }
 
     /* Option B: Editable Market Status & Field Notes */
     .mkt-status-tag {
@@ -1532,7 +1580,7 @@
     <nav class="toc-nav" id="desktopToc">
       <a class="toc-link active" href="#sec-map"><span>Interactive Map</span><span class="toc-count" id="tocCountAll">44</span></a>
       <a class="toc-link" href="#sec-markets"><span>Market Potential</span><span class="toc-count" id="tocCountMarkets">32</span></a>
-      <a class="toc-link" href="#sec-partners"><span>Target Partners</span><span class="toc-count" id="tocCountPartners">20</span></a>
+      <a class="toc-link" href="#sec-partners"><span>Target Partners</span><span class="toc-count" id="tocCountPartners">150</span></a>
       <a class="toc-link" href="#sec-caribbean"><span>Caribbean &amp; West Indies</span><span class="toc-count" id="tocCountCaribbean">19</span></a>
       <a class="toc-link" href="#sec-central"><span>Central America</span><span class="toc-count" id="tocCountCentral">2</span></a>
       <a class="toc-link" href="#sec-south"><span>Northern South America</span><span class="toc-count" id="tocCountSouth">10</span></a>
@@ -1865,20 +1913,47 @@
     <section id="sec-partners" class="dir-section">
       <div class="section-head">
         <div>
-          <h2>Target Partners (Perfumeries, Luxury Malls &amp; 5-Star Spas)</h2>
-          <span class="section-note">Prospective B2B partners in untapped markets. Click a website link to review the partner, or Edit to track outreach stage.</span>
+          <h2>Target Partners (5+ per Territory: Perfumeries, Malls &amp; 5-Star Spas)</h2>
+          <span class="section-note">Curated B2B partners across all 30 expansion territories. Filter by territory, channel type, or outreach stage; click any website to inspect the partner.</span>
         </div>
         <button class="btn-secondary" id="addPartnerBtn" type="button" title="Add a new prospective perfumery, luxury mall, or 5-star hotel spa to pitch">+ Add Partner</button>
       </div>
 
       <div class="market-controls">
+        <div class="partner-filter-grid">
+          <div class="search-wrap" style="max-width:none">
+            <input class="search-input" id="partnerSearchInput" type="search" placeholder="Search partner, island, spa, mall, or notes..." autocomplete="off" />
+            <button class="search-clear" id="partnerSearchClearBtn" type="button" aria-label="Clear partner search" title="Clear partner search">&times;</button>
+          </div>
+          <select class="partner-select" id="partnerTerritoryFilter" aria-label="Filter target partners by territory" title="Filter both the map and partner cards to a single territory">
+            <option value="all">All Territories (30)</option>
+          </select>
+          <select class="partner-select" id="partnerSortSelect" aria-label="Sort target partners" title="Change the order of partner cards">
+            <option value="index">Sort: Highest Market Potential</option>
+            <option value="territory">Sort: Territory (A to Z)</option>
+            <option value="name">Sort: Partner Name (A to Z)</option>
+            <option value="channel">Sort: Partner Type</option>
+            <option value="stage">Sort: Outreach Stage</option>
+          </select>
+        </div>
+
+        <div class="control-row" role="group" aria-label="Filter partner cards by channel type">
+          <span class="row-label">Type</span>
+          <button class="chip chip-partner-type" data-partner-type="all" aria-pressed="true" type="button" title="Show all partner venue types">All Types</button>
+          <button class="chip chip-partner-type" data-partner-type="5-Star Spa" aria-pressed="false" type="button" title="Show 5-star luxury hotels, resorts, and destination spas">5-Star Hotel / Spa</button>
+          <button class="chip chip-partner-type" data-partner-type="Luxury Mall" aria-pressed="false" type="button" title="Show upscale shopping centers and luxury lifestyle malls">Luxury Mall</button>
+          <button class="chip chip-partner-type" data-partner-type="Perfumery / Retail" aria-pressed="false" type="button" title="Show prestige perfumeries, department stores, and cosmetics chains">Perfumery / Dept. Store</button>
+          <button class="chip chip-partner-type" data-partner-type="Duty-Free" aria-pressed="false" type="button" title="Show luxury duty-free retailers and cruise/harbor malls">Duty-Free</button>
+          <button class="chip" id="partnerWhiteSpaceToggle" aria-pressed="false" type="button" title="Hide territories where Sisley already has local stores and show only zero-door white-space markets">White Space Markets Only</button>
+        </div>
+
         <div class="control-row" role="group" aria-label="Filter partner cards by outreach stage">
           <span class="row-label">Stage</span>
-          <button class="chip chip-partner-filter" data-partner-filter="all" aria-pressed="true" type="button" title="Show all prospective luxury partners">All Partners</button>
+          <button class="chip chip-partner-filter" data-partner-filter="all" aria-pressed="true" type="button" title="Show all prospective luxury partners">All Stages</button>
           <button class="chip chip-partner-filter" data-partner-filter="To Research" aria-pressed="false" type="button" title="Show prospects not yet contacted">
             <span class="dot" style="background:#0d9488"></span> To Research
           </button>
-          <button class="chip chip-partner-filter" data-partner-filter="Contacted" aria-pressed="false" type="button" title="Show prospects you have reached out to">
+          <button class="chip chip-partner-filter" data-partner-filter="Contacted" aria-pressed="false" type="button" title="Show prospects you have already reached out to">
             <span class="dot" style="background:var(--c-official)"></span> Contacted
           </button>
           <button class="chip chip-partner-filter" data-partner-filter="In Talks" aria-pressed="false" type="button" title="Show active partnership talks">
@@ -1887,6 +1962,11 @@
           <button class="chip chip-partner-filter" data-partner-filter="Partnered" aria-pressed="false" type="button" title="Show closed partnerships">
             <span class="dot" style="background:var(--c-retail)"></span> Partnered
           </button>
+        </div>
+
+        <div class="partner-summary-bar">
+          <span id="partnerListReadout">Showing 150 of 150 target partners across 30 territories</span>
+          <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, type, stage, and white-space filters">Clear Filters</button>
         </div>
       </div>
 
@@ -2224,7 +2304,19 @@
         </div>
 
         <div class="help-sec">
-          <h4>2. Finding existing stores &amp; getting directions</h4>
+          <h4>2. How Target Partners were selected (criteria &amp; why)</h4>
+          <p>Every expansion territory outside your home base (Martinique &amp; Guadeloupe) has <strong>5 curated target partners (150 total across 30 territories)</strong>. Already-active Sisley markets (like Colombia, Panama, Aruba, Cayman, St-Barth, Ecuador, Bermuda) are included for spa or second-door expansion and clearly flagged to verify existing distributor exclusivity first. Turn on <strong>White Space Markets Only</strong> to focus strictly on zero-door markets.</p>
+          <ul>
+            <li><strong>1. Brand prestige alignment (peer luxury fit):</strong> We selected venues that already carry peer houses (Chanel, Dior, Guerlain, La Mer, Valmont, Louis Vuitton, Cartier) or operate at true 5-star nightly rates ($600 to $2,500+). <em>Why:</em> Sisley Paris relies on selective luxury distribution; mid-tier chains or mass pharmacies erode brand equity and rarely convert $250+ skincare buyers.</li>
+            <li><strong>2. Channel mix matched to each territory:</strong> Where available, each territory's 5 targets blend multi-brand perfumeries/department stores, flagship luxury malls, duty-free hubs, and 5-star hotel spas. <em>Why:</em> Small luxury islands (Turks &amp; Caicos, Saint Lucia, Antigua, Belize) convert primarily through 5-star resort spas, whereas urban markets (Barbados, Puerto Rico, DR, Trinidad, Guatemala) scale through anchor perfumeries and luxury malls.</li>
+            <li><strong>3. Existing beauty &amp; spa infrastructure:</strong> Priority went to resorts with dedicated destination spas (such as ESPA, Aman Spa, Sense, Iridium, or botanical wellness sanctuaries) and retailers with staffed prestige beauty counters. <em>Why:</em> They already employ trained therapists or beauty advisors, maintain climate-controlled inventory, and serve repeat high-spend clients.</li>
+            <li><strong>4. Commercial white-space impact:</strong> In untapped markets, anchor retailers that carry Sisley's peers without carrying Sisley (for example John Bull in Bahamas, Cave Shepherd in Barbados, Penha in Cura&ccedil;ao, Perfumer&iacute;as Fetiche in Guatemala) are prioritized first. <em>Why:</em> Signing the local prestige anchor captures unmet demand fastest with minimal channel conflict.</li>
+            <li><strong>5. Verified official website link:</strong> Every target partner includes a live, verified official website URL so you can review their current brand list, spa menu, and corporate contact details in one tap before making outreach.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h4>3. Finding existing stores &amp; getting directions</h4>
           <ul>
             <li><strong>Tap any dot on the map</strong> (or any store in the tables below) to open its address, phone number, notes, and a direct <strong>Google Maps</strong> button for directions.</li>
             <li><strong>Search box:</strong> Type any island, city, mall, store name, or phone number to narrow down both the map and the list right away.</li>
@@ -2241,7 +2333,7 @@
         </div>
 
         <div class="help-sec">
-          <h4>3. Ways to update the map</h4>
+          <h4>4. Ways to update the map</h4>
           <ul>
             <li><strong>Correct an existing store:</strong> Tap the <strong>Edit</strong> (pencil) icon on any row or inside its map popup to fix the address, phone number, notes, or pin location.</li>
             <li><strong>Add a new place:</strong> Tap <strong>+ Add Entry</strong> at the top. Fill in the name, territory, and address, then set the pin location either by tapping <strong>Find Coords</strong> (automatic lookup) or <strong>Pick on Map</strong> (tap the exact spot yourself).</li>
@@ -2250,7 +2342,7 @@
         </div>
 
         <div class="help-sec">
-          <h4>4. How saving &amp; sharing work</h4>
+          <h4>5. How saving &amp; sharing work</h4>
           <ul>
             <li><strong>Live Google Sheet Sync is ON:</strong> Every add, edit, or delete you make automatically saves to the shared <em>Sisley locations</em> Google Sheet within a second. You both share the exact same live list on this single link.</li>
             <li><strong>Sharing on WhatsApp:</strong> Tap <strong>Share</strong> anytime to open your phone's share menu (or copy the link on a computer). Because changes save automatically to the shared sheet, you do not need to re-share after every edit.</li>
@@ -2261,7 +2353,7 @@
         </div>
 
         <div class="help-sec">
-          <h4>5. Helpful tips for smooth everyday use</h4>
+          <h4>6. Helpful tips for smooth everyday use</h4>
           <ul>
             <li><strong>Opening from WhatsApp:</strong> If the map feels cramped inside WhatsApp's built-in viewer, tap the <strong>Safari</strong> or <strong>Chrome</strong> icon in the corner to open it in your full browser.</li>
             <li><strong>Check newly added pins:</strong> Automatic address lookup (<strong>Find Coords</strong>) can occasionally place a street on the wrong island if two places share a name. Glance at where the pin lands and use <strong>Edit &rarr; Pick on Map</strong> to fine-tune it.</li>
@@ -2367,27 +2459,216 @@
       { id: "gap-ni", region: "gap", territory: "Nicaragua", name: "No confirmed store (Managua)", category: "gap", typeLabel: "No Store", lat: 12.1150, lng: -86.2362, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Panama (Félix B. Maduro) or Costa Rica (verify stock).", url: "", lastVerified: DEFAULT_VERIFIED },
       { id: "gap-bz", region: "gap", territory: "Belize", name: "No confirmed store (Belize City)", category: "gap", typeLabel: "No Store", lat: 17.5046, lng: -88.1962, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Mexico, Grand Cayman, or US shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
 
-      // Target Partners (Curated B2B Prospects in Untapped / Underserved Markets)
-      { id: "prospect-bs-johnbull", region: "prospect", territory: "Bahamas", name: "John Bull (Bay Street & Resort Boutiques)", category: "prospect", typeLabel: "To Research", lat: 25.0772, lng: -77.3431, address: "284 Bay Street, Nassau, Bahamas (plus Atlantis & Baha Mar)", phone: "", notes: "Leading Bahamian luxury beauty retailer (Chanel, Dior, La Mer, Guerlain) with zero Sisley listings today.", url: "https://www.johnbull.com/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-bs-bahamar", region: "prospect", territory: "Bahamas", name: "Baha Mar Resort & ESPA", category: "prospect", typeLabel: "To Research", lat: 25.0725, lng: -77.3970, address: "1 Baha Mar Blvd, Cable Beach, Nassau, Bahamas", phone: "", notes: "Flagship luxury resort complex (Rosewood, SLS, Grand Hyatt) with high-spend 5-star spa and retail promenade.", url: "https://www.bahamar.com/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-pr-dorado", region: "prospect", territory: "Puerto Rico", name: "Dorado Beach, a Ritz-Carlton Reserve (Spa Botánico)", category: "prospect", typeLabel: "To Research", lat: 18.4730, lng: -66.2839, address: "100 Dorado Beach Dr, Dorado, 00646 Puerto Rico", phone: "", notes: "Ultra-luxury botanical spa ($1,500+/night clientele); strong natural fit for Sisley phyto-aromatic treatments.", url: "https://www.doradobeach.com/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-pr-mall", region: "prospect", territory: "Puerto Rico", name: "The Mall of San Juan", category: "prospect", typeLabel: "To Research", lat: 18.4267, lng: -66.0265, address: "1000 The Mall of San Juan Blvd, San Juan, 00924 Puerto Rico", phone: "", notes: "Premier luxury mall in Puerto Rico; major prestige beauty void left since Saks Fifth Avenue closed.", url: "https://www.simon.com/mall/the-mall-of-san-juan", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-do-bluemall", region: "prospect", territory: "Dominican Republic", name: "BlueMall Santo Domingo", category: "prospect", typeLabel: "To Research", lat: 18.4728, lng: -69.9410, address: "Av. Winston Churchill 95, Piantini, Santo Domingo", phone: "", notes: "Top luxury shopping center in DR (Louis Vuitton, Cartier, Carolina Herrera); ideal for first city Sisley door.", url: "https://www.bluemall.com.do/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-do-casadecampo", region: "prospect", territory: "Dominican Republic", name: "Casa de Campo Resort & Villas (The Spa)", category: "prospect", typeLabel: "To Research", lat: 18.4146, lng: -68.9122, address: "Carretera La Romana - Higuey, La Romana 22000, DR", phone: "", notes: "Ultra-affluent villa enclave and newly renovated destination spa; DR currently has airport duty-free only.", url: "https://www.casadecampo.com.do/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-bb-caveshepherd", region: "prospect", territory: "Barbados", name: "Cave Shepherd & Duty Free Caribbean", category: "prospect", typeLabel: "To Research", lat: 13.0975, lng: -59.6152, address: "Broad Street, Bridgetown, Barbados", phone: "", notes: "Anchor Barbadian prestige perfumery and duty-free group just a short flight from Martinique; 0 Sisley counters.", url: "https://caveshepherd.com/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-bb-limegrove", region: "prospect", territory: "Barbados", name: "Limegrove Lifestyle Centre", category: "prospect", typeLabel: "To Research", lat: 13.1856, lng: -59.6382, address: "Holetown, St. James, Platinum Coast, Barbados", phone: "", notes: "Luxury retail hub on Barbados' affluent West Coast (Louis Vuitton, Cartier, Breitling).", url: "https://limegrove.com/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-bb-sandylane", region: "prospect", territory: "Barbados", name: "Sandy Lane Hotel & Spa", category: "prospect", typeLabel: "To Research", lat: 13.1714, lng: -59.6383, address: "Paynes Bay, St. James, Barbados", phone: "", notes: "Iconic 5-star hotel with a 47,000 sq ft destination spa serving ultra-high-net-worth UK/US guests.", url: "https://www.sandylane.com/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-tc-amanyara", region: "prospect", territory: "Turks & Caicos", name: "Amanyara Resort & Aman Spa", category: "prospect", typeLabel: "To Research", lat: 21.8257, lng: -72.4419, address: "Northwest Point, Providenciales, Turks & Caicos", phone: "", notes: "Ultra-luxury $2,000+/night resort spa; ideal pure 5-star resort partner in a zero-Sisley territory.", url: "https://www.aman.com/resorts/amanyara", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-cw-penha", region: "prospect", territory: "Curaçao", name: "Penha Duty Free (Handelskade & Regional Group)", category: "prospect", typeLabel: "To Research", lat: 12.1052, lng: -68.9333, address: "Heerenstraat 1, Punda, Willemstad, Curaçao", phone: "", notes: "Historic ABC-islands prestige perfumery carrying Chanel, Dior, and Guerlain; currently zero Sisley listings.", url: "https://penhadutyfree.com/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-cw-baoase", region: "prospect", territory: "Curaçao", name: "Baoase Luxury Resort", category: "prospect", typeLabel: "To Research", lat: 12.0942, lng: -68.9114, address: "Winterswijkstraat 2, Willemstad, Curaçao", phone: "", notes: "Top 5-star boutique resort in Curaçao with private villas and high-end spa clientele.", url: "https://baoase.com/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-cr-multiplaza", region: "prospect", territory: "Costa Rica", name: "Multiplaza Escazú (Luxury Wing)", category: "prospect", typeLabel: "To Research", lat: 9.9442, lng: -84.1506, address: "Autopista Próspero Fernández, San Rafael de Escazú, San José", phone: "", notes: "Central America's premier luxury mall; verify Panabel distributor exclusivity before pitching.", url: "https://www.multiplaza.com/costa-rica-escazu", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-cr-fourseasons", region: "prospect", territory: "Costa Rica", name: "Four Seasons Resort Peninsula Papagayo", category: "prospect", typeLabel: "To Research", lat: 10.6194, lng: -85.6897, address: "Peninsula Papagayo, Guanacaste, Costa Rica", phone: "", notes: "Flagship 5-star wellness resort serving North American luxury travelers in booming Guanacaste.", url: "https://www.fourseasons.com/costarica", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-vi-ahriise", region: "prospect", territory: "US Virgin Islands", name: "A.H. Riise Mall & Duty Free", category: "prospect", typeLabel: "To Research", lat: 18.3413, lng: -64.9333, address: "37 Main Street, Charlotte Amalie, St. Thomas, USVI", phone: "", notes: "Leading St. Thomas duty-free beauty & fragrance landmark; USVI currently has zero physical Sisley counters.", url: "https://ahriisemall.com/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-mf-lasamanna", region: "prospect", territory: "Saint-Martin (FR)", name: "La Samanna, A Belmond Hotel (Spa)", category: "prospect", typeLabel: "To Research", lat: 18.0628, lng: -63.1333, address: "Baie Longue, 97150 Saint-Martin", phone: "", notes: "5-star Belmond resort spa in French Saint-Martin; easy logistics extension from Martinique/Guadeloupe.", url: "https://www.belmond.com/hotels/caribbean/st-martin/la-samanna", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-lc-sugarbeach", region: "prospect", territory: "Saint Lucia", name: "Sugar Beach, A Viceroy Resort (Rainforest Spa)", category: "prospect", typeLabel: "To Research", lat: 13.8350, lng: -61.0616, address: "Val des Pitons, Soufrière, Saint Lucia", phone: "", notes: "Top 5-star resort spa right next door to Martinique (direct ferry/short hop); zero Sisley footprint in Saint Lucia.", url: "https://www.viceroyhotelsandresorts.com/sugar-beach", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-ag-jumbybay", region: "prospect", territory: "Antigua & Barbuda", name: "Jumby Bay Island (Oetker Collection)", category: "prospect", typeLabel: "To Research", lat: 17.1636, lng: -61.7927, address: "Long Island, Antigua & Barbuda", phone: "", notes: "Ultra-exclusive Oetker Collection private island resort & spa just north of Guadeloupe.", url: "https://www.oetkercollection.com/hotels/jumby-bay-island", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-tt-westmall", region: "prospect", territory: "Trinidad & Tobago", name: "The Falls at Westmall", category: "prospect", typeLabel: "To Research", lat: 10.6788, lng: -61.5597, address: "Western Main Rd, Westmoorings, Port of Spain, Trinidad", phone: "", notes: "Upscale mall serving Trinidad's wealthiest residential district (Westmoorings); zero Sisley doors today.", url: "https://www.thefallsatwestmalltt.com/", lastVerified: DEFAULT_VERIFIED },
-      { id: "prospect-gd-sixsenses", region: "prospect", territory: "Grenada", name: "Six Senses La Sagesse", category: "prospect", typeLabel: "To Research", lat: 12.0251, lng: -61.6739, address: "La Sagesse, St. David, Grenada", phone: "", notes: "New 5-star wellness flagship resort on the Windward chain, close to Martinique.", url: "https://www.sixsenses.com/en/resorts/la-sagesse-grenada", lastVerified: DEFAULT_VERIFIED }
+      // Target Partners (150 Curated B2B Prospects: 5 per Territory across all 30 non-home territories)
+      // 1. Bahamas (5)
+      { id: "prospect-bs-johnbull", region: "prospect", territory: "Bahamas", name: "John Bull (Bay Street & Resort Boutiques)", category: "prospect", typeLabel: "To Research", lat: 25.0772, lng: -77.3431, address: "284 Bay Street, Nassau, Bahamas (plus Atlantis & Baha Mar)", phone: "", notes: "[Perfumery / Retail] Leading Bahamian luxury beauty retailer (Chanel, Dior, La Mer, Guerlain) with zero Sisley listings today.", url: "https://www.johnbull.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bs-bahamar", region: "prospect", territory: "Bahamas", name: "Baha Mar Resort & ESPA", category: "prospect", typeLabel: "To Research", lat: 25.0725, lng: -77.3970, address: "1 Baha Mar Blvd, Cable Beach, Nassau, Bahamas", phone: "", notes: "[5-Star Spa] Flagship luxury resort complex (Rosewood, SLS, Grand Hyatt) with high-spend 5-star spa and retail promenade.", url: "https://www.bahamar.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bs-oceanclub", region: "prospect", territory: "Bahamas", name: "The Ocean Club, A Four Seasons Resort", category: "prospect", typeLabel: "To Research", lat: 25.0846, lng: -77.3119, address: "One Ocean Dr, Paradise Island, Bahamas", phone: "", notes: "[5-Star Spa] Ultra-luxury Balinese-style garden spa serving ultra-high-net-worth Paradise Island guests.", url: "https://www.fourseasons.com/oceanclub/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bs-rosewood", region: "prospect", territory: "Bahamas", name: "Rosewood Baha Mar (Sense Spa)", category: "prospect", typeLabel: "To Research", lat: 25.0729, lng: -77.3951, address: "One Baha Mar Blvd, Nassau, Bahamas", phone: "", notes: "[5-Star Spa] Sense, A Rosewood Spa inside Baha Mar's most exclusive wing; ideal phyto-skincare spa fit.", url: "https://www.rosewoodhotels.com/en/baha-mar", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bs-albany", region: "prospect", territory: "Bahamas", name: "Albany Bahamas Luxury Resort & Spa", category: "prospect", typeLabel: "To Research", lat: 25.0020, lng: -77.5032, address: "Adelaide Rd, New Providence, Bahamas", phone: "", notes: "[5-Star Spa] Ultra-exclusive private marina community and destination spa serving resident billionaires and yacht owners.", url: "https://www.albanybahamas.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 2. Puerto Rico (5)
+      { id: "prospect-pr-dorado", region: "prospect", territory: "Puerto Rico", name: "Dorado Beach, a Ritz-Carlton Reserve (Spa Botánico)", category: "prospect", typeLabel: "To Research", lat: 18.4730, lng: -66.2839, address: "100 Dorado Beach Dr, Dorado, 00646 Puerto Rico", phone: "", notes: "[5-Star Spa] Ultra-luxury botanical spa ($1,500+/night clientele); strong natural fit for Sisley phyto-aromatic treatments.", url: "https://www.doradobeach.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-pr-mall", region: "prospect", territory: "Puerto Rico", name: "The Mall of San Juan", category: "prospect", typeLabel: "To Research", lat: 18.4267, lng: -66.0265, address: "1000 The Mall of San Juan Blvd, San Juan, 00924 Puerto Rico", phone: "", notes: "[Luxury Mall] Premier luxury mall in Puerto Rico; major prestige beauty void left since Saks Fifth Avenue closed.", url: "https://www.simon.com/mall/the-mall-of-san-juan", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-pr-plaza", region: "prospect", territory: "Puerto Rico", name: "Plaza Las Américas", category: "prospect", typeLabel: "To Research", lat: 18.4222, lng: -66.0734, address: "525 Ave Franklin Delano Roosevelt, San Juan, 00918 Puerto Rico", phone: "", notes: "[Luxury Mall] Largest shopping center in the Caribbean with high-volume affluent local traffic and prestige beauty anchors.", url: "https://www.plazalasamericas.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-pr-stregis", region: "prospect", territory: "Puerto Rico", name: "The St. Regis Bahia Beach Resort (Iridium Spa)", category: "prospect", typeLabel: "To Research", lat: 18.4234, lng: -65.8087, address: "State Road 187 Km 4.2, Río Grande, 00745 Puerto Rico", phone: "", notes: "[5-Star Spa] Five-diamond coastal sanctuary with full-service Iridium Spa and affluent US East Coast repeat guests.", url: "https://www.marriott.com/hotels/travel/sjuis-the-st-regis-bahia-beach-resort-puerto-rico/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-pr-condado", region: "prospect", territory: "Puerto Rico", name: "Condado Vanderbilt Hotel & Spa", category: "prospect", typeLabel: "To Research", lat: 18.4589, lng: -66.0772, address: "1055 Ashford Ave, San Juan, 00907 Puerto Rico", phone: "", notes: "[5-Star Spa] Landmark 5-star beachfront hotel in San Juan's wealthiest district with Puerto Rico's only hammam spa.", url: "https://www.condadovanderbilt.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 3. Dominican Republic (5)
+      { id: "prospect-do-bluemall", region: "prospect", territory: "Dominican Republic", name: "BlueMall Santo Domingo", category: "prospect", typeLabel: "To Research", lat: 18.4728, lng: -69.9410, address: "Av. Winston Churchill 95, Piantini, Santo Domingo", phone: "", notes: "[Luxury Mall] Top luxury shopping center in DR (Louis Vuitton, Cartier, Carolina Herrera); ideal for first city Sisley door.", url: "https://www.bluemall.com.do/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-do-casadecampo", region: "prospect", territory: "Dominican Republic", name: "Casa de Campo Resort & Villas (The Spa)", category: "prospect", typeLabel: "To Research", lat: 18.4146, lng: -68.9122, address: "Carretera La Romana - Higuey, La Romana 22000, DR", phone: "", notes: "[5-Star Spa] Ultra-affluent villa enclave and newly renovated destination spa; DR currently has airport duty-free only.", url: "https://www.casadecampo.com.do/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-do-edenroc", region: "prospect", territory: "Dominican Republic", name: "Eden Roc Cap Cana (Solaya Spa)", category: "prospect", typeLabel: "To Research", lat: 18.4508, lng: -68.4041, address: "Cap Cana, Juanillo, Punta Cana 23000, DR", phone: "", notes: "[5-Star Spa] Only Relais & Châteaux property in the Dominican Republic with a 30,000 sq ft Solaya Spa.", url: "https://www.edenroccapcana.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-do-amanera", region: "prospect", territory: "Dominican Republic", name: "Amanera Resort & Aman Spa", category: "prospect", typeLabel: "To Research", lat: 19.6376, lng: -70.0028, address: "Playa Grande, Río San Juan 33300, DR", phone: "", notes: "[5-Star Spa] Ultra-luxury Aman cliffside resort and wellness sanctuary ($2,000+/night clientele).", url: "https://www.aman.com/resorts/amanera", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-do-bluemallpuj", region: "prospect", territory: "Dominican Republic", name: "BlueMall Puntacana", category: "prospect", typeLabel: "To Research", lat: 18.5670, lng: -68.3845, address: "Blvd. Turístico del Este, Punta Cana 23000, DR", phone: "", notes: "[Luxury Mall] Premier open-air luxury retail mall right outside PUJ airport serving Cap Cana and Puntacana Resort.", url: "https://bluemallpuntacana.com.do/", lastVerified: DEFAULT_VERIFIED },
+
+      // 4. Barbados (5)
+      { id: "prospect-bb-caveshepherd", region: "prospect", territory: "Barbados", name: "Cave Shepherd & Duty Free Caribbean", category: "prospect", typeLabel: "To Research", lat: 13.0975, lng: -59.6152, address: "Broad Street, Bridgetown, Barbados", phone: "", notes: "[Duty-Free] Anchor Barbadian prestige perfumery and duty-free group just a short flight from Martinique; 0 Sisley counters.", url: "https://caveshepherd.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bb-limegrove", region: "prospect", territory: "Barbados", name: "Limegrove Lifestyle Centre", category: "prospect", typeLabel: "To Research", lat: 13.1856, lng: -59.6382, address: "Holetown, St. James, Platinum Coast, Barbados", phone: "", notes: "[Luxury Mall] Luxury retail hub on Barbados' affluent West Coast (Louis Vuitton, Cartier, Breitling).", url: "https://limegrove.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bb-sandylane", region: "prospect", territory: "Barbados", name: "Sandy Lane Hotel & Spa", category: "prospect", typeLabel: "To Research", lat: 13.1714, lng: -59.6383, address: "Paynes Bay, St. James, Barbados", phone: "", notes: "[5-Star Spa] Iconic 5-star hotel with a 47,000 sq ft destination spa serving ultra-high-net-worth UK/US guests.", url: "https://www.sandylane.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bb-coralreef", region: "prospect", territory: "Barbados", name: "Coral Reef Club (The Spa)", category: "prospect", typeLabel: "To Research", lat: 13.1951, lng: -59.6401, address: "Holetown, St. James, Barbados", phone: "", notes: "[5-Star Spa] Family-owned 5-star Platinum Coast resort with dedicated botanical garden spa and loyal European clientele.", url: "https://coralreefbarbados.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bb-cobblers", region: "prospect", territory: "Barbados", name: "Cobblers Cove (Sea Moon Spa)", category: "prospect", typeLabel: "To Research", lat: 13.2414, lng: -59.6442, address: "Road View, Speightstown, St. Peter, Barbados", phone: "", notes: "[5-Star Spa] Relais & Châteaux boutique luxury hotel on the West Coast with upscale wellness spa and UK luxury repeat base.", url: "https://cobblerscove.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 5. Costa Rica (5)
+      { id: "prospect-cr-multiplaza", region: "prospect", territory: "Costa Rica", name: "Multiplaza Escazú (Luxury Wing)", category: "prospect", typeLabel: "To Research", lat: 9.9442, lng: -84.1506, address: "Autopista Próspero Fernández, San Rafael de Escazú, San José", phone: "", notes: "[Luxury Mall] Central America's premier luxury mall; verify Panabel distributor exclusivity before pitching.", url: "https://www.multiplaza.com/costa-rica-escazu", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cr-fourseasons", region: "prospect", territory: "Costa Rica", name: "Four Seasons Resort Peninsula Papagayo", category: "prospect", typeLabel: "To Research", lat: 10.6194, lng: -85.6897, address: "Peninsula Papagayo, Guanacaste, Costa Rica", phone: "", notes: "[5-Star Spa] Flagship 5-star wellness resort serving North American luxury travelers in booming Guanacaste.", url: "https://www.fourseasons.com/costarica", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cr-nekajui", region: "prospect", territory: "Costa Rica", name: "Nekajui, a Ritz-Carlton Reserve (Nimbu Spa)", category: "prospect", typeLabel: "To Research", lat: 10.6112, lng: -85.6960, address: "Peninsula Papagayo, Guanacaste, Costa Rica", phone: "", notes: "[5-Star Spa] Ultra-luxury Ritz-Carlton Reserve with treetop Nimbu Spa targeting $1,800+/night travelers.", url: "https://www.ritzcarlton.com/en/hotels/lirrz-nekajui-peninsula-papagayo-a-ritz-carlton-reserve/overview/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cr-altagracia", region: "prospect", territory: "Costa Rica", name: "Hacienda AltaGracia, Auberge Resorts (Casa de Agua)", category: "prospect", typeLabel: "To Research", lat: 9.3364, lng: -83.5882, address: "Pérez Zeledón, San José Province, Costa Rica", phone: "", notes: "[5-Star Spa] Top wellness-focused luxury mountain sanctuary featuring Casa de Agua holistic spa.", url: "https://aubergeresorts.com/altagracia/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cr-avenida", region: "prospect", territory: "Costa Rica", name: "Avenida Escazú", category: "prospect", typeLabel: "To Research", lat: 9.9403, lng: -84.1426, address: "Escazú, San José, Costa Rica", phone: "", notes: "[Luxury Mall] Open-air luxury lifestyle district anchored by affluent expat and local executive shoppers.", url: "https://www.avenidaescazu.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 6. Turks & Caicos (5)
+      { id: "prospect-tc-amanyara", region: "prospect", territory: "Turks & Caicos", name: "Amanyara Resort & Aman Spa", category: "prospect", typeLabel: "To Research", lat: 21.8257, lng: -72.4419, address: "Northwest Point, Providenciales, Turks & Caicos", phone: "", notes: "[5-Star Spa] Ultra-luxury $2,000+/night resort spa; ideal pure 5-star resort partner in a zero-Sisley territory.", url: "https://www.aman.com/resorts/amanyara", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-tc-parrotcay", region: "prospect", territory: "Turks & Caicos", name: "COMO Parrot Cay (COMO Shambhala Retreat)", category: "prospect", typeLabel: "To Research", lat: 21.9225, lng: -72.0628, address: "Parrot Cay, Turks & Caicos Islands", phone: "", notes: "[5-Star Spa] Celebrated private-island wellness retreat frequented by international A-list and high-spend spa buyers.", url: "https://www.comohotels.com/en/parrotcay", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-tc-gracebay", region: "prospect", territory: "Turks & Caicos", name: "Grace Bay Club (Anani Spa)", category: "prospect", typeLabel: "To Research", lat: 21.7972, lng: -72.1768, address: "Grace Bay Circle Dr, Providenciales, Turks & Caicos", phone: "", notes: "[5-Star Spa] Original luxury all-oceanfront resort on Grace Bay with Anani Spa and private villa estate.", url: "https://gracebayresorts.com/grace-bay-club/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-tc-palms", region: "prospect", territory: "Turks & Caicos", name: "The Palms Turks and Caicos (The Spa at The Palms)", category: "prospect", typeLabel: "To Research", lat: 21.7939, lng: -72.1862, address: "Princess Dr, Grace Bay, Providenciales, Turks & Caicos", phone: "", notes: "[5-Star Spa] Home to a 25,000 sq ft world-ranked resort spa with large treatment and retail skincare footprint.", url: "https://thepalmstc.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-tc-wymara", region: "prospect", territory: "Turks & Caicos", name: "Wymara Resort + Villas (The Spa)", category: "prospect", typeLabel: "To Research", lat: 21.7875, lng: -72.2121, address: "Lower Bight Rd, Providenciales, Turks & Caicos", phone: "", notes: "[5-Star Spa] Design-forward 5-star beachfront resort and luxury villas with organic-focused spa menu.", url: "https://wymararesortandvillas.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 7. US Virgin Islands (5)
+      { id: "prospect-vi-ahriise", region: "prospect", territory: "US Virgin Islands", name: "A.H. Riise Mall & Duty Free", category: "prospect", typeLabel: "To Research", lat: 18.3413, lng: -64.9333, address: "37 Main Street, Charlotte Amalie, St. Thomas, USVI", phone: "", notes: "[Duty-Free] Leading St. Thomas duty-free beauty & fragrance landmark; USVI currently has zero physical Sisley counters.", url: "https://ahriisemall.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-vi-ritz", region: "prospect", territory: "US Virgin Islands", name: "The Ritz-Carlton, St. Thomas (The Spa)", category: "prospect", typeLabel: "To Research", lat: 18.3204, lng: -64.8488, address: "6900 Great Bay, St. Thomas 00802, USVI", phone: "", notes: "[5-Star Spa] Premier 5-star oceanfront resort spa in USVI with affluent US East Coast clientele.", url: "https://www.ritzcarlton.com/en/hotels/sttrz-the-ritz-carlton-st-thomas/overview/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-vi-yhg", region: "prospect", territory: "US Virgin Islands", name: "The Shops at Yacht Haven Grande", category: "prospect", typeLabel: "To Research", lat: 18.3347, lng: -64.9225, address: "5304 Yacht Haven Grande, Charlotte Amalie, St. Thomas, USVI", phone: "", notes: "[Luxury Mall] Superyacht marina and duty-free luxury promenade (Louis Vuitton, Gucci, Bvlgari).", url: "https://www.shopsatyhg.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-vi-frenchmans", region: "prospect", territory: "US Virgin Islands", name: "Frenchman's Reef (Westin Beach Resort & Heavenly Spa)", category: "prospect", typeLabel: "To Research", lat: 18.3227, lng: -64.9182, address: "5 Estate Bakkeroe, St. Thomas 00801, USVI", phone: "", notes: "[5-Star Spa] Newly redeveloped flagship St. Thomas cliffside resort complex with full-service luxury spa.", url: "https://www.frenchmansreefstthomas.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-vi-lovango", region: "prospect", territory: "US Virgin Islands", name: "Lovango Resort & Beach Club", category: "prospect", typeLabel: "To Research", lat: 18.3614, lng: -64.8037, address: "Lovango Cay (between St. Thomas & St. John), USVI", phone: "", notes: "[5-Star Spa] Private-island boutique luxury resort and curated shopping village attracting yacht and villa guests.", url: "https://www.lovangovi.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 8. Curaçao (5)
+      { id: "prospect-cw-penha", region: "prospect", territory: "Curaçao", name: "Penha Duty Free (Handelskade & Regional Group)", category: "prospect", typeLabel: "To Research", lat: 12.1052, lng: -68.9333, address: "Heerenstraat 1, Punda, Willemstad, Curaçao", phone: "", notes: "[Duty-Free] Historic ABC-islands prestige perfumery carrying Chanel, Dior, and Guerlain; currently zero Sisley listings.", url: "https://penhadutyfree.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cw-baoase", region: "prospect", territory: "Curaçao", name: "Baoase Luxury Resort", category: "prospect", typeLabel: "To Research", lat: 12.0942, lng: -68.9114, address: "Winterswijkstraat 2, Willemstad, Curaçao", phone: "", notes: "[5-Star Spa] Top 5-star boutique resort in Curaçao with private villas and high-end spa clientele.", url: "https://baoase.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cw-renaissance", region: "prospect", territory: "Curaçao", name: "Renaissance Mall & Rif Fort", category: "prospect", typeLabel: "To Research", lat: 12.1051, lng: -68.9372, address: "Baden Powellweg 1, Otrobanda, Willemstad, Curaçao", phone: "", notes: "[Luxury Mall] Premier open-air upscale shopping complex in Willemstad with high-spend Dutch and US tourist footfall.", url: "https://www.shoprenaissancecuracao.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cw-avila", region: "prospect", territory: "Curaçao", name: "Avila Beach Hotel (Cloud Nine Spa)", category: "prospect", typeLabel: "To Research", lat: 12.0996, lng: -68.9225, address: "Penstraat 130, Willemstad, Curaçao", phone: "", notes: "[5-Star Spa] Historic upscale beachfront hotel favored by Dutch royal family and European executives, with Cloud Nine Spa.", url: "https://www.avilabeachhotel.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-cw-sandals", region: "prospect", territory: "Curaçao", name: "Sandals Royal Curaçao (Red Lane Spa)", category: "prospect", typeLabel: "To Research", lat: 12.0691, lng: -68.8427, address: "Santa Barbara Plantation, Nieuwpoort, Curaçao", phone: "", notes: "[5-Star Spa] 3,000-acre adults-only luxury estate with top-tier bungalow suites and large destination spa.", url: "https://www.sandals.com/curacao/", lastVerified: DEFAULT_VERIFIED },
+
+      // 9. Saint-Martin / Sint Maarten (5)
+      { id: "prospect-mf-lasamanna", region: "prospect", territory: "Saint-Martin (FR)", name: "La Samanna, A Belmond Hotel (Spa)", category: "prospect", typeLabel: "To Research", lat: 18.0628, lng: -63.1333, address: "Baie Longue, 97150 Saint-Martin", phone: "", notes: "[5-Star Spa] 5-star Belmond resort spa in French Saint-Martin; easy logistics extension from Martinique/Guadeloupe.", url: "https://www.belmond.com/hotels/caribbean/st-martin/la-samanna", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-mf-penha", region: "prospect", territory: "Saint-Martin / Sint Maarten", name: "Penha Duty Free – Philipsburg", category: "prospect", typeLabel: "To Research", lat: 18.0238, lng: -63.0458, address: "Front Street, Philipsburg, Sint Maarten", phone: "", notes: "[Duty-Free] Leading Dutch-side prestige cosmetics retailer (Chanel, Dior, Guerlain); currently zero Sisley on Dutch side.", url: "https://penhadutyfree.com/sxm/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-mf-jwmarriott", region: "prospect", territory: "Saint-Martin / Sint Maarten", name: "JW Marriott St. Maarten Beach Resort & Spa", category: "prospect", typeLabel: "To Research", lat: 18.0558, lng: -63.0161, address: "144 Oyster Pond Rd, Dawn Beach, Sint Maarten", phone: "", notes: "[5-Star Spa] Newly opened flagship 5-star resort with full-service Hibiscus Spa on the Dutch/French border.", url: "https://www.marriott.com/hotels/travel/sxmdb-jw-marriott-st-maarten-beach-resort-and-spa/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-mf-sonesta", region: "prospect", territory: "Saint-Martin / Sint Maarten", name: "Sonesta Ocean Point Resort", category: "prospect", typeLabel: "To Research", lat: 18.0378, lng: -63.1211, address: "1 Rhine Rd, Maho Bay, Sint Maarten", phone: "", notes: "[5-Star Spa] 5-star adults-only cliffside resort in Maho with high-spend North American spa clientele.", url: "https://www.sonesta.com/st-maarten/ocean-point-resort", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-mf-lesplanade", region: "prospect", territory: "Saint-Martin (FR)", name: "Hôtel L'Esplanade (Ti Spa Grand Case)", category: "prospect", typeLabel: "To Research", lat: 18.1051, lng: -63.0537, address: "Grand Case, 97150 Saint-Martin", phone: "", notes: "[5-Star Spa] Upscale hillside boutique hotel in gastronomic Grand Case featuring Ti Spa; smooth French EU customs.", url: "https://www.lesplanade.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 10. Antigua & Barbuda (5)
+      { id: "prospect-ag-jumbybay", region: "prospect", territory: "Antigua & Barbuda", name: "Jumby Bay Island (Oetker Collection)", category: "prospect", typeLabel: "To Research", lat: 17.1636, lng: -61.7927, address: "Long Island, Antigua & Barbuda", phone: "", notes: "[5-Star Spa] Ultra-exclusive Oetker Collection private island resort & spa just north of Guadeloupe.", url: "https://www.oetkercollection.com/hotels/jumby-bay-island", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ag-hermitage", region: "prospect", territory: "Antigua & Barbuda", name: "Hermitage Bay (Garden Spa)", category: "prospect", typeLabel: "To Research", lat: 17.0751, lng: -61.8943, address: "Jennings New Extension, St. Mary's, Antigua", phone: "", notes: "[5-Star Spa] Newly upgraded ultra-luxury adults-only 5-star retreat with serene hillside garden spa.", url: "https://www.hermitagebay.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ag-carlisle", region: "prospect", territory: "Antigua & Barbuda", name: "Carlisle Bay Antigua (CARA Organic Beauty Spa)", category: "prospect", typeLabel: "To Research", lat: 17.0159, lng: -61.8384, address: "Old Road, St. Mary's, Antigua", phone: "", notes: "[5-Star Spa] Leading Hotels of the World coastal resort with 17,000 sq ft organic wellness spa; short hop from Guadeloupe.", url: "https://www.carlisle-bay.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ag-curtainbluff", region: "prospect", territory: "Antigua & Barbuda", name: "Curtain Bluff Resort & Spa", category: "prospect", typeLabel: "To Research", lat: 17.0124, lng: -61.8492, address: "Old Road, Antigua", phone: "", notes: "[5-Star Spa] Legendary 5-star family-owned resort with oceanfront cliffside spa and very high repeat affluent guest rate.", url: "https://www.curtainbluff.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ag-bluewaters", region: "prospect", territory: "Antigua & Barbuda", name: "Blue Waters Resort & Spa", category: "prospect", typeLabel: "To Research", lat: 17.1656, lng: -61.8390, address: "Soldier's Bay, St. John's, Antigua", phone: "", notes: "[5-Star Spa] Prestigious northwest-coast luxury resort with full-service spa catering to affluent UK and European visitors.", url: "https://bluewaters.net/", lastVerified: DEFAULT_VERIFIED },
+
+      // 11. Saint Lucia (5)
+      { id: "prospect-lc-sugarbeach", region: "prospect", territory: "Saint Lucia", name: "Sugar Beach, A Viceroy Resort (Rainforest Spa)", category: "prospect", typeLabel: "To Research", lat: 13.8350, lng: -61.0616, address: "Val des Pitons, Soufrière, Saint Lucia", phone: "", notes: "[5-Star Spa] Top 5-star resort spa right next door to Martinique (direct ferry/short hop); zero Sisley footprint in Saint Lucia.", url: "https://www.viceroyhotelsandresorts.com/sugar-beach", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-lc-jademountain", region: "prospect", territory: "Saint Lucia", name: "Jade Mountain Resort (Kai en Ciel Spa)", category: "prospect", typeLabel: "To Research", lat: 13.8648, lng: -61.0736, address: "Anse Chastanet Rd, Soufrière, Saint Lucia", phone: "", notes: "[5-Star Spa] World-famous ultra-luxury sanctuary ($1,500+/night) with bespoke in-suite and spa phyto-therapies.", url: "https://www.jademountain.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-lc-capmaison", region: "prospect", territory: "Saint Lucia", name: "Cap Maison Resort & Spa (Spa Maison)", category: "prospect", typeLabel: "To Research", lat: 14.1008, lng: -60.9462, address: "Smugglers Cove Dr, Cap Estate, Gros Islet, Saint Lucia", phone: "", notes: "[5-Star Spa] Relais & Châteaux clifftop luxury boutique hotel near Rodney Bay marina (25 min south of Martinique).", url: "https://www.capmaison.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-lc-bodyholiday", region: "prospect", territory: "Saint Lucia", name: "BodyHoliday Saint Lucia (Wellness Centre)", category: "prospect", typeLabel: "To Research", lat: 14.0958, lng: -60.9554, address: "Cariblue Beach, Cap Estate, Saint Lucia", phone: "", notes: "[5-Star Spa] One of the Caribbean's highest-volume luxury wellness resorts (every guest gets daily spa treatments).", url: "https://www.thebodyholiday.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-lc-ladera", region: "prospect", territory: "Saint Lucia", name: "Ladera Resort", category: "prospect", typeLabel: "To Research", lat: 13.8294, lng: -61.0533, address: "Soufrière, Saint Lucia", phone: "", notes: "[5-Star Spa] Iconic adults-only Pitons luxury eco-resort with botanical wellness sanctuary and high-spend clientele.", url: "https://www.ladera.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 12. Jamaica (5)
+      { id: "prospect-jm-halfmoon", region: "prospect", territory: "Jamaica", name: "Half Moon Montego Bay (Fern Tree Spa)", category: "prospect", typeLabel: "To Research", lat: 18.5227, lng: -77.8108, address: "Rose Hall, Montego Bay, Jamaica", phone: "", notes: "[5-Star Spa] Iconic 400-acre luxury estate with 68,000 sq ft Fern Tree botanical spa; ideal Sisley flagship spa candidate.", url: "https://www.halfmoon.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-jm-roundhill", region: "prospect", territory: "Jamaica", name: "Round Hill Hotel & Villas (The Spa)", category: "prospect", typeLabel: "To Research", lat: 18.4589, lng: -77.9973, address: "John Pringle Dr, Montego Bay, Jamaica", phone: "", notes: "[5-Star Spa] Historic ultra-prestige Ralph Lauren-styled oceanfront villa resort with lush plantation-house spa.", url: "https://www.roundhill.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-jm-tryall", region: "prospect", territory: "Jamaica", name: "The Tryall Club", category: "prospect", typeLabel: "To Research", lat: 18.4455, lng: -78.0604, address: "Sandy Bay, Hanover, Montego Bay, Jamaica", phone: "", notes: "[5-Star Spa] Ultra-exclusive private villa club on 2,200 acres with dedicated wellness spa and UHNW resident owners.", url: "https://tryallclub.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-jm-goldeneye", region: "prospect", territory: "Jamaica", name: "GoldenEye (FieldSpa)", category: "prospect", typeLabel: "To Research", lat: 18.4094, lng: -76.9438, address: "Oracabessa, St. Mary, Jamaica", phone: "", notes: "[5-Star Spa] Boutique luxury lagoon retreat with botanical FieldSpa attracting fashion and media clientele.", url: "https://www.goldeneye.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-jm-rosehall", region: "prospect", territory: "Jamaica", name: "Main Street Rose Hall (formerly Shoppes at Rose Hall)", category: "prospect", typeLabel: "To Research", lat: 18.5186, lng: -77.8012, address: "Rose Hall Main Rd, Montego Bay, Jamaica", phone: "", notes: "[Duty-Free] Leading duty-free luxury shopping village serving Montego Bay's 5-star resort corridor.", url: "https://www.mainstreetjamaica.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 13. Trinidad & Tobago (5)
+      { id: "prospect-tt-westmall", region: "prospect", territory: "Trinidad & Tobago", name: "The Falls at Westmall", category: "prospect", typeLabel: "To Research", lat: 10.6788, lng: -61.5597, address: "Western Main Rd, Westmoorings, Port of Spain, Trinidad", phone: "", notes: "[Luxury Mall] Upscale mall serving Trinidad's wealthiest residential district (Westmoorings); zero Sisley doors today.", url: "https://www.thefallsatwestmalltt.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-tt-pennywise", region: "prospect", territory: "Trinidad & Tobago", name: "Pennywise Cosmetics Ltd.", category: "prospect", typeLabel: "To Research", lat: 10.6531, lng: -61.5122, address: "Charlotte St & Flagship Malls, Port of Spain / Chaguanas, Trinidad", phone: "", notes: "[Perfumery / Retail] Largest dedicated beauty and cosmetics retail group in Trinidad & Tobago; assess prestige-corner fit.", url: "https://www.pennywisecosmetics.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-tt-hyatt", region: "prospect", territory: "Trinidad & Tobago", name: "Hyatt Regency Trinidad (Spa Esencia)", category: "prospect", typeLabel: "To Research", lat: 10.6484, lng: -61.5150, address: "1 Wrightson Rd, Port of Spain, Trinidad", phone: "", notes: "[5-Star Spa] Premier waterfront 5-star business hotel featuring Spa Esencia serving regional executives and local elites.", url: "https://www.hyatt.com/hyatt-regency/en-US/trigh-hyatt-regency-trinidad", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-tt-brix", region: "prospect", territory: "Trinidad & Tobago", name: "The BRIX, Autograph Collection", category: "prospect", typeLabel: "To Research", lat: 10.6725, lng: -61.5094, address: "2-4 Coblentz Ave, Cascade, Port of Spain, Trinidad", phone: "", notes: "[5-Star Spa] Modern upscale Marriott Autograph Collection hotel in affluent Cascade overlooking Queen's Park Savannah.", url: "https://www.marriott.com/hotels/travel/posak-the-brix-autograph-collection/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-tt-longcircular", region: "prospect", territory: "Trinidad & Tobago", name: "Long Circular Mall (HCL)", category: "prospect", typeLabel: "To Research", lat: 10.6763, lng: -61.5318, address: "51-53 Long Circular Rd, St. James, Port of Spain, Trinidad", phone: "", notes: "[Luxury Mall] Established upscale Port of Spain shopping center near affluent St. Clair and Maraval neighborhoods.", url: "https://hcltt.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 14. Guatemala (5)
+      { id: "prospect-gt-fetiche", region: "prospect", territory: "Guatemala", name: "Perfumerías Fetiche", category: "prospect", typeLabel: "To Research", lat: 14.6020, lng: -90.5145, address: "Oakland Place, Cayalá & Zona 10, Guatemala City", phone: "", notes: "[Perfumery / Retail] Guatemala's premier luxury perfumery (Chanel, Dior, Lancôme) with zero Sisley counters today.", url: "https://www.soyfetiche.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gt-cayala", region: "prospect", territory: "Guatemala", name: "Paseo Cayalá", category: "prospect", typeLabel: "To Research", lat: 14.6119, lng: -90.4864, address: "Blvd. Rafael Landívar 10-05, Zona 16, Guatemala City", phone: "", notes: "[Luxury Mall] Exclusive open-air luxury lifestyle district serving Guatemala City's highest-income residents.", url: "https://www.cayala.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gt-oakland", region: "prospect", territory: "Guatemala", name: "Oakland Place (Spectrum)", category: "prospect", typeLabel: "To Research", lat: 14.5988, lng: -90.5078, address: "Diagonal 6, 13-01 Zona 10, Guatemala City", phone: "", notes: "[Luxury Mall] Flagship Zona 10 upscale mall with strong luxury beauty and fashion traffic.", url: "https://www.spectrum.com.gt/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gt-siman", region: "prospect", territory: "Guatemala", name: "Almacenes Simán Guatemala", category: "prospect", typeLabel: "To Research", lat: 14.5982, lng: -90.5072, address: "Oakland Place & Próceres, Zona 10, Guatemala City", phone: "", notes: "[Perfumery / Retail] Leading Central American luxury department store chain; strong regional distribution partner if unlocked.", url: "https://www.siman.com/guatemala", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gt-santodomingo", region: "prospect", territory: "Guatemala", name: "Hotel Museo Spa Casa Santo Domingo", category: "prospect", typeLabel: "To Research", lat: 14.5602, lng: -90.7282, address: "3a Calle Oriente 28A, La Antigua Guatemala", phone: "", notes: "[5-Star Spa] Iconic 5-star heritage hotel with renowned Spa Living wellness sanctuary in luxury tourist hub Antigua.", url: "https://www.casasantodomingo.com.gt/", lastVerified: DEFAULT_VERIFIED },
+
+      // 15. Grenada (5)
+      { id: "prospect-gd-sixsenses", region: "prospect", territory: "Grenada", name: "Six Senses La Sagesse", category: "prospect", typeLabel: "To Research", lat: 12.0251, lng: -61.6739, address: "La Sagesse, St. David, Grenada", phone: "", notes: "[5-Star Spa] New 5-star wellness flagship resort on the Windward chain, close to Martinique.", url: "https://www.sixsenses.com/en/resorts/la-sagesse-grenada", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gd-silversands", region: "prospect", territory: "Grenada", name: "Silversands Grenada (The Spa)", category: "prospect", typeLabel: "To Research", lat: 12.0235, lng: -61.7580, address: "Grand Anse Beach, St. George's, Grenada", phone: "", notes: "[5-Star Spa] Ultra-modern 5-star luxury hotel and villas on Grand Anse featuring an architectural destination spa.", url: "https://www.silversandsgrenada.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gd-spiceisland", region: "prospect", territory: "Grenada", name: "Spice Island Beach Resort (Janissa's Spa)", category: "prospect", typeLabel: "To Research", lat: 12.0205, lng: -61.7602, address: "Grand Anse Beach, St. George's, Grenada", phone: "", notes: "[5-Star Spa] AAA Five-Diamond family-owned luxury resort with dedicated Janissa's Spa and high repeat UK/US guests.", url: "https://www.spiceislandbeachresort.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gd-calabash", region: "prospect", territory: "Grenada", name: "Calabash Luxury Boutique Hotel (The Spa)", category: "prospect", typeLabel: "To Research", lat: 12.0029, lng: -61.7628, address: "L'Anse Aux Epines, St. George's, Grenada", phone: "", notes: "[5-Star Spa] Relais & Châteaux 5-star boutique resort with holistic wellness spa serving affluent European travelers.", url: "https://www.calabashgrenada.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gd-laluna", region: "prospect", territory: "Grenada", name: "Laluna Boutique Beach Hotel & Villas (Asian Spa)", category: "prospect", typeLabel: "To Research", lat: 12.0110, lng: -61.7717, address: "Portici Beach, Morne Rouge, St. George's, Grenada", phone: "", notes: "[5-Star Spa] Italian-owned luxury boutique villa resort with Balinese wellness spa and high-end lifestyle clientele.", url: "https://laluna.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 16. French Guiana (Guyane) (5)
+      { id: "prospect-gf-familyplaza", region: "prospect", territory: "French Guiana (Guyane)", name: "Centre Commercial Family Plaza", category: "prospect", typeLabel: "To Research", lat: 4.8962, lng: -52.3237, address: "ZI Terca, 97351 Matoury, French Guiana", phone: "", notes: "[Luxury Mall] Premier modern shopping center in French Guiana; same EU/French customs rules as Martinique & Guadeloupe.", url: "https://familyplaza.fr/guyane", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gf-beautysuccess", region: "prospect", territory: "French Guiana (Guyane)", name: "Beauty Success Institut – Matoury", category: "prospect", typeLabel: "To Research", lat: 4.8964, lng: -52.3234, address: "CC Family Plaza, 97351 Matoury, French Guiana", phone: "", notes: "[Perfumery / Retail] French national perfumery and treatment cabin chain; strong Sisley retail + cabin fit.", url: "https://www.beautysuccess.fr/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gf-montabo", region: "prospect", territory: "French Guiana (Guyane)", name: "Grand Hôtel Montabo", category: "prospect", typeLabel: "To Research", lat: 4.9467, lng: -52.3133, address: "Chemin Saint-Hilaire, Montabo, 97300 Cayenne", phone: "", notes: "[5-Star Spa] Top oceanfront upscale hotel in Cayenne hosting diplomats, aerospace executives, and VIP travelers.", url: "https://www.grand-hotel-montabo.fr/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gf-royalamazonia", region: "prospect", territory: "French Guiana (Guyane)", name: "Mercure Cayenne Royal Amazonia", category: "prospect", typeLabel: "To Research", lat: 4.9378, lng: -52.3095, address: "45 Rue de l'Ara Bleu, 97300 Cayenne", phone: "", notes: "[5-Star Spa] Leading 4-star resort-style hotel in Cayenne with wellness facilities and corporate/expat demand.", url: "https://www.royal-amazonia.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gf-ariatel", region: "prospect", territory: "French Guiana (Guyane)", name: "Mercure Kourou Ariatel", category: "prospect", typeLabel: "To Research", lat: 5.1588, lng: -52.6416, address: "Lac Bois Diable, 97310 Kourou, French Guiana", phone: "", notes: "[5-Star Spa] Upscale hotel serving the European Space Centre (CSG) international executive and engineering community.", url: "https://all.accor.com/hotel/1205/index.en.shtml", lastVerified: DEFAULT_VERIFIED },
+
+      // 17. Guyana (5)
+      { id: "prospect-gy-marriott", region: "prospect", territory: "Guyana", name: "Guyana Marriott Hotel Georgetown", category: "prospect", typeLabel: "To Research", lat: 6.8247, lng: -58.1656, address: "Block Alpha, Battery Rd, Kingston, Georgetown, Guyana", phone: "", notes: "[5-Star Spa] Primary 5-star hub for offshore oil executives and VIP visitors; best early entry point in oil-boom Guyana.", url: "https://www.marriott.com/hotels/travel/geomc-guyana-marriott-hotel-georgetown/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gy-pegasus", region: "prospect", territory: "Guyana", name: "Pegasus Hotel & Corporate Suites", category: "prospect", typeLabel: "To Research", lat: 6.8235, lng: -58.1628, address: "Seawall Rd, Kingston, Georgetown, Guyana", phone: "", notes: "[5-Star Spa] Landmark Georgetown luxury hotel and newly built corporate tower catering to international executives.", url: "https://www.pegasushotelguyana.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gy-ac", region: "prospect", territory: "Guyana", name: "AC Hotel Georgetown Guyana", category: "prospect", typeLabel: "To Research", lat: 6.8211, lng: -58.1055, address: "Ogle, East Coast Demerara, Georgetown, Guyana", phone: "", notes: "[5-Star Spa] New modern Marriott lifestyle hotel near Ogle Airport and oil-sector headquarters.", url: "https://www.marriott.com/hotels/travel/geoac-ac-hotel-georgetown-guyana/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gy-giftland", region: "prospect", territory: "Guyana", name: "Giftland Mall", category: "prospect", typeLabel: "To Research", lat: 6.8195, lng: -58.1118, address: "Plantation Pattensen, Turkeyen, Georgetown, Guyana", phone: "", notes: "[Luxury Mall] Largest modern shopping complex in Guyana; monitor prestige beauty tenant expansion (2027-2029).", url: "https://giftlandgroup.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-gy-movietowne", region: "prospect", territory: "Guyana", name: "MovieTowne Mall Guyana", category: "prospect", typeLabel: "To Research", lat: 6.8224, lng: -58.1165, address: "Rupert Craig Hwy, Turkeyen, Georgetown, Guyana", phone: "", notes: "[Luxury Mall] Upscale lifestyle retail and dining hub serving Georgetown's growing expat and affluent corridor.", url: "https://www.movietowne.gy/", lastVerified: DEFAULT_VERIFIED },
+
+      // 18. El Salvador (5)
+      { id: "prospect-sv-siman", region: "prospect", territory: "El Salvador", name: "Almacenes Simán El Salvador (La Gran Vía & Galerías)", category: "prospect", typeLabel: "To Research", lat: 13.6790, lng: -89.2568, address: "La Gran Vía & CC Galerías, San Salvador", phone: "", notes: "[Perfumery / Retail] Flagship home market of Central America's premier prestige department store group.", url: "https://www.siman.com/el-salvador", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-sv-multiplaza", region: "prospect", territory: "El Salvador", name: "Multiplaza Panamericana", category: "prospect", typeLabel: "To Research", lat: 13.6788, lng: -89.2498, address: "Carretera Panamericana, Antiguo Cuscatlán, San Salvador", phone: "", notes: "[Luxury Mall] Top upscale shopping center in El Salvador anchored by prestige international lifestyle brands.", url: "https://www.multiplaza.com/el-salvador", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-sv-granvia", region: "prospect", territory: "El Salvador", name: "La Gran Vía Lifestyle Center", category: "prospect", typeLabel: "To Research", lat: 13.6783, lng: -89.2562, address: "Carretera Panamericana y Calle Chiltiupán, Antiguo Cuscatlán", phone: "", notes: "[Luxury Mall] Open-air affluent lifestyle mall frequented by San Salvador's top-tier local and diaspora shoppers.", url: "https://lagranvia.com.sv/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-sv-intercon", region: "prospect", territory: "El Salvador", name: "Real InterContinental San Salvador", category: "prospect", typeLabel: "To Research", lat: 13.7068, lng: -89.2119, address: "Blvd. de los Héroes y Av. Sisimiles, San Salvador", phone: "", notes: "[5-Star Spa] Flagship 5-star business and diplomatic hotel with full-service wellness spa.", url: "https://www.ihg.com/intercontinental/hotels/us/en/san-salvador/salha/hoteldetail", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-sv-barcelo", region: "prospect", territory: "El Salvador", name: "Barceló San Salvador", category: "prospect", typeLabel: "To Research", lat: 13.6915, lng: -89.2367, address: "Blvd. del Hipódromo, Zona Rosa, San Salvador", phone: "", notes: "[5-Star Spa] 5-star hotel in upscale Zona Rosa with wellness center serving visiting executives and local elites.", url: "https://www.barcelo.com/en-us/barcelo-san-salvador/", lastVerified: DEFAULT_VERIFIED },
+
+      // 19. Belize (5)
+      { id: "prospect-bz-cayoespanto", region: "prospect", territory: "Belize", name: "Cayo Espanto Private Island", category: "prospect", typeLabel: "To Research", lat: 17.9214, lng: -87.9972, address: "San Pedro, Ambergris Caye, Belize", phone: "", notes: "[5-Star Spa] Ultra-exclusive private island ($2,000+/night) with bespoke in-villa spa treatments; zero-Sisley market.", url: "https://aprivateisland.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bz-turtleinn", region: "prospect", territory: "Belize", name: "Turtle Inn (Francis Ford Coppola Hideaway)", category: "prospect", typeLabel: "To Research", lat: 16.5303, lng: -88.3612, address: "Placencia Peninsula, Belize", phone: "", notes: "[5-Star Spa] Celebrated luxury beachfront retreat with Balinese Sunset Spa attracting affluent US travelers.", url: "https://thecoppolahideaways.com/turtle-inn", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bz-naia", region: "prospect", territory: "Belize", name: "Naia Resort and Spa", category: "prospect", typeLabel: "To Research", lat: 16.5653, lng: -88.3596, address: "Placencia Peninsula, Belize", phone: "", notes: "[5-Star Spa] Belize's premier dedicated wellness spa resort featuring overwater lagoon spa pavilions.", url: "https://www.naiaresortandspa.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bz-alaia", region: "prospect", territory: "Belize", name: "Alaia Belize, Autograph Collection (K'in Spa)", category: "prospect", typeLabel: "To Research", lat: 17.9073, lng: -87.9693, address: "Sea Grape Dr, San Pedro, Ambergris Caye, Belize", phone: "", notes: "[5-Star Spa] Modern Marriott Autograph Collection luxury resort featuring K'in Spa & Wellness Center.", url: "https://www.alaiabelize.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bz-victoria", region: "prospect", territory: "Belize", name: "Victoria House Resort & Spa", category: "prospect", typeLabel: "To Research", lat: 17.8965, lng: -87.9722, address: "Coconut Dr, San Pedro, Ambergris Caye, Belize", phone: "", notes: "[5-Star Spa] Classic upscale beachfront boutique resort with a 3,500 sq ft full-service spa.", url: "https://www.victoria-house.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 20. Honduras (5)
+      { id: "prospect-hn-roatan", region: "prospect", territory: "Honduras", name: "Kimpton Grand Roatán Resort & Spa (Kao Kamasa Spa)", category: "prospect", typeLabel: "To Research", lat: 16.2715, lng: -86.5993, address: "West Bay Beach, Roatán, Bay Islands, Honduras", phone: "", notes: "[5-Star Spa] Premier 5-star island resort in Honduras with Kao Kamasa luxury spa serving affluent North American guests.", url: "https://www.grandroatanresort.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-hn-multiplaza-tgu", region: "prospect", territory: "Honduras", name: "Multiplaza Tegucigalpa", category: "prospect", typeLabel: "To Research", lat: 14.0902, lng: -87.1856, address: "Blvd. Juan Pablo II, Tegucigalpa, Honduras", phone: "", notes: "[Luxury Mall] Leading upscale mall in Honduras' capital connected directly to Real InterContinental.", url: "https://www.multiplaza.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-hn-multiplaza-sps", region: "prospect", territory: "Honduras", name: "Multiplaza San Pedro Sula", category: "prospect", typeLabel: "To Research", lat: 15.4958, lng: -88.0402, address: "Blvd. del Sur, San Pedro Sula, Honduras", phone: "", notes: "[Luxury Mall] Primary upscale retail center in Honduras' industrial and business capital.", url: "https://www.multiplaza.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-hn-intercon", region: "prospect", territory: "Honduras", name: "Real InterContinental Tegucigalpa", category: "prospect", typeLabel: "To Research", lat: 14.0897, lng: -87.1848, address: "Ave. Roble frente a Multiplaza, Tegucigalpa, Honduras", phone: "", notes: "[5-Star Spa] Top 5-star diplomatic and executive hotel in Tegucigalpa with full-service spa.", url: "https://www.ihg.com/intercontinental/hotels/us/en/tegucigalpa/tguhal/hoteldetail", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-hn-indura", region: "prospect", territory: "Honduras", name: "Indura Beach & Golf Resort (Curio Collection)", category: "prospect", typeLabel: "To Research", lat: 15.7924, lng: -87.5231, address: "Bahía de Tela, Atlántida, Honduras", phone: "", notes: "[5-Star Spa] Luxury coastal golf resort with Maina Spa; niche wellness resort prospect.", url: "https://www.induraresort.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 21. Suriname (5)
+      { id: "prospect-sr-royaltorarica", region: "prospect", territory: "Suriname", name: "Royal Torarica Hotel", category: "prospect", typeLabel: "To Research", lat: 5.8260, lng: -55.1460, address: "Rietbergplein 1, Paramaribo, Suriname", phone: "", notes: "[5-Star Spa] Suriname's most prestigious luxury executive hotel hosting diplomats and offshore-energy leaders.", url: "https://royaltorarica.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-sr-ims", region: "prospect", territory: "Suriname", name: "International Mall of Suriname (IMS)", category: "prospect", typeLabel: "To Research", lat: 5.8141, lng: -55.1972, address: "Ringweg-Zuid, Paramaribo, Suriname", phone: "", notes: "[Luxury Mall] Paramaribo's newest modern lifestyle mall; monitor prestige beauty expansion as oil projects advance.", url: "https://ims.sr/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-sr-marriott", region: "prospect", territory: "Suriname", name: "Courtyard by Marriott Paramaribo", category: "prospect", typeLabel: "To Research", lat: 5.8473, lng: -55.1455, address: "Anton Dragtenweg 52-54, Paramaribo, Suriname", phone: "", notes: "[5-Star Spa] International waterfront hotel serving Dutch and international energy-sector expats.", url: "https://www.marriott.com/hotels/travel/pbmcy-courtyard-paramaribo/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-sr-hermitage", region: "prospect", territory: "Suriname", name: "Hermitage Mall", category: "prospect", typeLabel: "To Research", lat: 5.8132, lng: -55.2072, address: "Lalla Rookhweg 95, Paramaribo, Suriname", phone: "", notes: "[Luxury Mall] Established Paramaribo retail center carrying lifestyle and beauty outlets for local middle-upper class.", url: "https://hermitage-mall.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-sr-torarica", region: "prospect", territory: "Suriname", name: "Torarica Resort", category: "prospect", typeLabel: "To Research", lat: 5.8256, lng: -55.1474, address: "Mr. L.J. Rietbergplein 1, Paramaribo, Suriname", phone: "", notes: "[5-Star Spa] Flagship riverside resort complex with wellness facilities and high-traffic local affluent clientele.", url: "https://toraricaresort.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 22. Nicaragua (5)
+      { id: "prospect-ni-galerias", region: "prospect", territory: "Nicaragua", name: "Galerías Santo Domingo", category: "prospect", typeLabel: "To Research", lat: 12.1041, lng: -86.2496, address: "Km 7 Carretera a Masaya, Managua, Nicaragua", phone: "", notes: "[Luxury Mall] Nicaragua's premier upscale shopping mall serving Managua's highest-income shoppers.", url: "https://www.galerias.com.ni/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ni-ranchosantana", region: "prospect", territory: "Nicaragua", name: "Rancho Santana (The Spa in El Bosque)", category: "prospect", typeLabel: "To Research", lat: 11.4048, lng: -86.0507, address: "Tola, Emerald Coast, Rivas, Nicaragua", phone: "", notes: "[5-Star Spa] 2,700-acre 5-star coastal residential resort with botanical forest spa and affluent US homeowners.", url: "https://www.ranchosantana.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ni-nekupe", region: "prospect", territory: "Nicaragua", name: "Nekupe Sporting Resort and Retreat", category: "prospect", typeLabel: "To Research", lat: 11.7876, lng: -86.0389, address: "Nandaime, Granada Region, Nicaragua", phone: "", notes: "[5-Star Spa] Ultra-exclusive private reserve luxury resort with dedicated wellness spa.", url: "https://nekupe.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ni-intercon", region: "prospect", territory: "Nicaragua", name: "Real InterContinental Managua", category: "prospect", typeLabel: "To Research", lat: 12.1282, lng: -86.2654, address: "Frente a Metrocentro, Managua, Nicaragua", phone: "", notes: "[5-Star Spa] Flagship 5-star business hotel in central Managua with spa and executive lounge.", url: "https://www.ihg.com/intercontinental/hotels/us/en/managua/mgmha/hoteldetail", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ni-morgansrock", region: "prospect", territory: "Nicaragua", name: "Morgan's Rock Reserve & Ecolodge", category: "prospect", typeLabel: "To Research", lat: 11.2983, lng: -85.9128, address: "Playa Ocotal, San Juan del Sur, Nicaragua", phone: "", notes: "[5-Star Spa] Luxury eco-lodge on private nature reserve appealing to European and US boutique travelers.", url: "https://morgansrock.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 23. Venezuela (5)
+      { id: "prospect-ve-tolon", region: "prospect", territory: "Venezuela", name: "Tolón Fashion Mall", category: "prospect", typeLabel: "To Research", lat: 10.4810, lng: -66.8602, address: "Calle Jalisco, Las Mercedes, Caracas, Venezuela", phone: "", notes: "[Luxury Mall] Caracas' premier luxury fashion mall in Las Mercedes; watchlist due to high import/currency friction.", url: "https://cctolon.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ve-sanignacio", region: "prospect", territory: "Venezuela", name: "Centro San Ignacio", category: "prospect", typeLabel: "To Research", lat: 10.4969, lng: -66.8548, address: "Av. Blandín, La Castellana, Caracas, Venezuela", phone: "", notes: "[Luxury Mall] Exclusive open-air luxury retail and corporate hub in affluent La Castellana.", url: "https://centrosanignacio.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ve-cayena", region: "prospect", territory: "Venezuela", name: "Hotel Cayena Caracas", category: "prospect", typeLabel: "To Research", lat: 10.4982, lng: -66.8533, address: "Av. Don Eugenio Mendoza, La Castellana, Caracas", phone: "", notes: "[5-Star Spa] Leading Hotels of the World ultra-luxury boutique hotel serving Caracas' top elite pocket.", url: "https://www.cayenacaracas.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ve-lasvillas", region: "prospect", territory: "Venezuela", name: "Perfumerías Las Villas", category: "prospect", typeLabel: "To Research", lat: 10.4820, lng: -66.8615, address: "Las Mercedes / Tolón & Caracas Flagships, Venezuela", phone: "", notes: "[Perfumery / Retail] Historic Venezuelan prestige perfumery chain (currently carries zero Sisley listings).", url: "https://www.perfumerialasvillas.net/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ve-jwmarriott", region: "prospect", territory: "Venezuela", name: "JW Marriott Hotel Caracas", category: "prospect", typeLabel: "To Research", lat: 10.4906, lng: -66.8623, address: "Av. Venezuela con Calle Mohedano, El Rosal, Caracas", phone: "", notes: "[5-Star Spa] 5-star business hotel in El Rosal with upscale wellness center and executive clientele.", url: "https://www.marriott.com/en-us/hotels/ccsjw-jw-marriott-hotel-caracas/overview/", lastVerified: DEFAULT_VERIFIED },
+
+      // 24. Saint-Barthélemy (5 - Active Sisley market; spa expansion candidates)
+      { id: "prospect-bl-edenrock", region: "prospect", territory: "Saint-Barthélemy", name: "Eden Rock – St Barths (Eden Spa)", category: "prospect", typeLabel: "To Research", lat: 17.9022, lng: -62.8280, address: "Baie de St Jean, 97133 Saint-Barthélemy", phone: "", notes: "[5-Star Spa] Active Sisley market (Boutique Gustavia + Hôtel Christopher); verify brand exclusivity before pitching Oetker Collection spa.", url: "https://www.oetkercollection.com/hotels/eden-rock-st-barths/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bl-chevalblanc", region: "prospect", territory: "Saint-Barthélemy", name: "Cheval Blanc St-Barth Isle de France", category: "prospect", typeLabel: "To Research", lat: 17.9218, lng: -62.8568, address: "Baie des Flamands, 97133 Saint-Barthélemy", phone: "", notes: "[5-Star Spa] Active Sisley market; LVMH palace hotel (currently Guerlain spa, strong peer benchmark).", url: "https://www.chevalblanc.com/en/destination/st-barth/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bl-barthelemy", region: "prospect", territory: "Saint-Barthélemy", name: "Le Barthélemy Hotel & Spa", category: "prospect", typeLabel: "To Research", lat: 17.9114, lng: -62.8016, address: "Baie de Grand Cul de Sac, 97133 Saint-Barthélemy", phone: "", notes: "[5-Star Spa] Active Sisley market; 5-star waterfront luxury hotel with Le Spa (check Sisley St-Barth territory rules).", url: "https://lebarthelemyhotel.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bl-rosewood", region: "prospect", territory: "Saint-Barthélemy", name: "Rosewood Le Guanahani St. Barth (Sense Spa)", category: "prospect", typeLabel: "To Research", lat: 17.9125, lng: -62.8002, address: "Anse de Grand Cul de Sac, 97133 Saint-Barthélemy", phone: "", notes: "[5-Star Spa] Active Sisley market; expansive Rosewood lagoon resort with Sense Spa.", url: "https://www.rosewoodhotels.com/en/st-barth", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bl-sereno", region: "prospect", territory: "Saint-Barthélemy", name: "Le Sereno St. Barths (Spa Le Sereno)", category: "prospect", typeLabel: "To Research", lat: 17.9102, lng: -62.8027, address: "Grand Cul de Sac, 97133 Saint-Barthélemy", phone: "", notes: "[5-Star Spa] Active Sisley market; intimate ultra-luxury design hotel with waterfront spa pavilion.", url: "https://www.serenohotels.com/le-sereno-st-barths/", lastVerified: DEFAULT_VERIFIED },
+
+      // 25. Cayman Islands (5 - Active Sisley market via Kirk Freeport; spa/mall expansion)
+      { id: "prospect-ky-ritz", region: "prospect", territory: "Cayman Islands", name: "The Ritz-Carlton, Grand Cayman (The Spa)", category: "prospect", typeLabel: "To Research", lat: 19.3364, lng: -81.3802, address: "Seven Mile Beach, Grand Cayman, Cayman Islands", phone: "", notes: "[5-Star Spa] Active Sisley market (Kirk Freeport retail); Forbes Five-Star spa expansion opportunity; check Kirk exclusivity.", url: "https://www.ritzcarlton.com/en/hotels/gcmrz-the-ritz-carlton-grand-cayman/overview/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ky-seafire", region: "prospect", territory: "Cayman Islands", name: "Kimpton Seafire Resort + Spa", category: "prospect", typeLabel: "To Research", lat: 19.3662, lng: -81.3948, address: "60 Tanager Way, Seven Mile Beach, Grand Cayman", phone: "", notes: "[5-Star Spa] Active Sisley market; contemporary 5-star beachfront resort with garden hydrotherapy spa.", url: "https://www.seafireresortandspa.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ky-palmheights", region: "prospect", territory: "Cayman Islands", name: "Palm Heights (Garden Club Spa)", category: "prospect", typeLabel: "To Research", lat: 19.3315, lng: -81.3809, address: "747 West Bay Rd, Seven Mile Beach, Grand Cayman", phone: "", notes: "[5-Star Spa] Active Sisley market; cult-favorite ultra-luxury boutique hotel with high-tech facials and wellness club.", url: "https://www.palmheights.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ky-camanabay", region: "prospect", territory: "Cayman Islands", name: "Camana Bay Town Centre", category: "prospect", typeLabel: "To Research", lat: 19.3218, lng: -81.3778, address: "10 Market St, Camana Bay, Grand Cayman", phone: "", notes: "[Luxury Mall] Active Sisley market; premier waterfront luxury retail district on Grand Cayman.", url: "https://www.camanabay.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ky-indigo", region: "prospect", territory: "Cayman Islands", name: "Hotel Indigo Grand Cayman", category: "prospect", typeLabel: "To Research", lat: 19.3647, lng: -81.3924, address: "32 Seafire Way, Seven Mile Beach, Grand Cayman", phone: "", notes: "[5-Star Spa] Active Sisley market; modern upscale lifestyle hotel adjacent to Seafire on Seven Mile Beach.", url: "https://www.hotelindigograndcayman.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 26. Aruba (5 - Active Sisley market via Maggy's & AUA; spa/mall expansion)
+      { id: "prospect-aw-ritz", region: "prospect", territory: "Aruba", name: "The Ritz-Carlton, Aruba (The Spa)", category: "prospect", typeLabel: "To Research", lat: 12.5825, lng: -70.0445, address: "L.G. Smith Blvd 107, Palm Beach, Aruba", phone: "", notes: "[5-Star Spa] Active Sisley market (Maggy's retail); premier 15,000 sq ft hotel spa expansion candidate.", url: "https://www.ritzcarlton.com/en/hotels/caribbean/aruba/hotels-resorts/aruba", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-aw-stregis", region: "prospect", territory: "Aruba", name: "The St. Regis Aruba Resort (St. Regis Spa)", category: "prospect", typeLabel: "To Research", lat: 12.5699, lng: -70.0468, address: "J.E. Irausquin Blvd, Palm Beach, Aruba", phone: "", notes: "[5-Star Spa] Active Sisley market; brand-new 5-star Palm Beach luxury resort with signature St. Regis Spa.", url: "https://www.marriott.com/en-us/hotels/auaxr-the-st-regis-aruba-resort/overview/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-aw-renaissance", region: "prospect", territory: "Aruba", name: "Renaissance Mall Aruba", category: "prospect", typeLabel: "To Research", lat: 12.5174, lng: -70.0372, address: "L.G. Smith Blvd 82, Oranjestad, Aruba", phone: "", notes: "[Luxury Mall] Active Sisley market; Aruba's only ultra-luxury designer mall (Louis Vuitton, Cartier, Gucci, Prada).", url: "https://www.renaissancemallaruba.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-aw-bucuti", region: "prospect", territory: "Aruba", name: "Bucuti & Tara Beach Resort (Purun Spa)", category: "prospect", typeLabel: "To Research", lat: 12.5484, lng: -70.0566, address: "L.G. Smith Blvd 55B, Eagle Beach, Aruba", phone: "", notes: "[5-Star Spa] Active Sisley market; top-rated eco-luxury adults-only resort with botanical Purun Spa.", url: "https://www.bucuti.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-aw-manchebo", region: "prospect", territory: "Aruba", name: "Manchebo Beach Resort & Spa (Spa del Sol)", category: "prospect", typeLabel: "To Research", lat: 12.5453, lng: -70.0581, address: "J.E. Irausquin Blvd 55, Eagle Beach, Aruba", phone: "", notes: "[5-Star Spa] Active Sisley market; wellness-focused boutique resort featuring open-air beachfront Spa del Sol.", url: "https://www.manchebo.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 27. Bermuda (Adjacent) (5 - Active Sisley Spa at The Loren)
+      { id: "prospect-bm-rosewood", region: "prospect", territory: "Bermuda (Adjacent)", name: "Rosewood Bermuda (Sense Spa)", category: "prospect", typeLabel: "To Research", lat: 32.3338, lng: -64.6968, address: "60 Tucker's Point Dr, Hamilton Parish, Bermuda", phone: "", notes: "[5-Star Spa] Active Sisley market (The Loren Spa); flagship 5-star resort with 12,000 sq ft Sense Spa.", url: "https://www.rosewoodhotels.com/en/bermuda", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bm-hamilton", region: "prospect", territory: "Bermuda (Adjacent)", name: "Hamilton Princess & Beach Club (Exhale / Driftwood Spa)", category: "prospect", typeLabel: "To Research", lat: 32.2933, lng: -64.7924, address: "76 Pitts Bay Rd, Hamilton, Bermuda", phone: "", notes: "[5-Star Spa] Active Sisley market; Bermuda's iconic urban luxury resort with high-spend executive clientele.", url: "https://www.thehamiltonprincess.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bm-stregis", region: "prospect", territory: "Bermuda (Adjacent)", name: "The St. Regis Bermuda Resort (St. Regis Spa)", category: "prospect", typeLabel: "To Research", lat: 32.3905, lng: -64.6754, address: "34 Coot Pond Rd, St. George's, Bermuda", phone: "", notes: "[5-Star Spa] Active Sisley market; modern 5-star beachfront resort with full-service luxury spa.", url: "https://www.marriott.com/hotels/travel/bdaxr-the-st-regis-bermuda-resort/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bm-cambridge", region: "prospect", territory: "Bermuda (Adjacent)", name: "Cambridge Beaches Resort & Spa (Ocean Spa)", category: "prospect", typeLabel: "To Research", lat: 32.3045, lng: -64.8726, address: "30 Kings Point Rd, Sandys, Bermuda", phone: "", notes: "[5-Star Spa] Active Sisley market; adults-only luxury peninsula resort with full Ocean Spa wellness facility.", url: "https://www.cambridgebeaches.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-bm-shops", region: "prospect", territory: "Bermuda (Adjacent)", name: "The Shops at Hamilton Princess", category: "prospect", typeLabel: "To Research", lat: 32.2935, lng: -64.7920, address: "76 Pitts Bay Rd, Hamilton, Bermuda", phone: "", notes: "[Luxury Mall] Active Sisley market; curated luxury retail arcade inside Hamilton's premier hotel.", url: "https://hamiltonprincessshops.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 28. Panama (5 - Active Sisley market via Félix B. Maduro / Panabel)
+      { id: "prospect-pa-sofitel", region: "prospect", territory: "Panama", name: "Sofitel Legend Casco Viejo (Sofitel Spa)", category: "prospect", typeLabel: "To Research", lat: 8.9522, lng: -79.5326, address: "Calle Primera, Casco Viejo, Panama City", phone: "", notes: "[5-Star Spa] Active Sisley market (Panabel/Félix); French-heritage 5-star waterfront hotel spa; check Panabel exclusivity.", url: "https://www.sofitel-legend-panama.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-pa-multiplaza", region: "prospect", territory: "Panama", name: "Multiplaza Panama (Luxury Avenue)", category: "prospect", typeLabel: "To Research", lat: 8.9847, lng: -79.5096, address: "Vía Israel, Punta Pacífica, Panama City", phone: "", notes: "[Luxury Mall] Active Sisley market (Félix B. Maduro anchor); potential standalone boutique location on Luxury Avenue.", url: "https://multiplaza.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-pa-jwmarriott", region: "prospect", territory: "Panama", name: "JW Marriott Panama", category: "prospect", typeLabel: "To Research", lat: 8.9760, lng: -79.5067, address: "Calle Punta Colón, Punta Pacífica, Panama City", phone: "", notes: "[5-Star Spa] Active Sisley market; iconic waterfront 5-star hotel serving regional banking and diplomatic elites.", url: "https://www.marriott.com/hotels/travel/ptymj-jw-marriott-panama/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-pa-santamaria", region: "prospect", territory: "Panama", name: "The Santa Maria, a Luxury Collection Hotel & Golf Resort", category: "prospect", typeLabel: "To Research", lat: 9.0273, lng: -79.4744, address: "Santa María Golf & Country Club, Panama City", phone: "", notes: "[5-Star Spa] Active Sisley market; Panama's premier urban golf-resort spa serving wealthiest residential enclave.", url: "https://www.marriott.com/hotels/travel/ptylc-the-santa-maria-a-luxury-collection-hotel-and-golf-resort-panama-city/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-pa-buenaventura", region: "prospect", territory: "Panama", name: "The Buenaventura Golf & Beach Resort (Corotú Spa)", category: "prospect", typeLabel: "To Research", lat: 8.3526, lng: -80.1257, address: "Buenaventura, Río Hato, Coclé, Panama", phone: "", notes: "[5-Star Spa] Active Sisley market; top Pacific-coast 5-star weekend resort for affluent Panama City families.", url: "https://www.marriott.com/hotels/travel/ptykp-the-buenaventura-golf-and-beach-resort-panama-autograph-collection/", lastVerified: DEFAULT_VERIFIED },
+
+      // 29. Colombia (5 - Official Sisley es-CO market; 5-star spa / mall expansion)
+      { id: "prospect-co-casamedina", region: "prospect", territory: "Colombia", name: "Four Seasons Hotel Casa Medina Bogotá", category: "prospect", typeLabel: "To Research", lat: 4.6540, lng: -74.0558, address: "Carrera 7 #69A-22, Zona G, Bogotá, Colombia", phone: "", notes: "[5-Star Spa] Official Sisley es-CO market; premier 5-star architectural boutique hotel & spa in Bogotá's Zona G.", url: "https://www.fourseasons.com/casamedina/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-co-andino", region: "prospect", territory: "Colombia", name: "Centro Comercial Andino", category: "prospect", typeLabel: "To Research", lat: 4.6669, lng: -74.0528, address: "Carrera 11 #82-71, Zona T, Bogotá, Colombia", phone: "", notes: "[Luxury Mall] Official Sisley es-CO market (Faces counter); Colombia's flagship luxury mall for standalone boutique upside.", url: "https://centroandino.com.co/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-co-elretiro", region: "prospect", territory: "Colombia", name: "Centro Comercial El Retiro", category: "prospect", typeLabel: "To Research", lat: 4.6660, lng: -74.0543, address: "Calle 82 #11-75, Zona Rosa, Bogotá, Colombia", phone: "", notes: "[Luxury Mall] Official Sisley es-CO market (LaFlora); curated luxury boutique mall in northern Bogotá.", url: "https://elretirocentrocomercial.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-co-eltesoro", region: "prospect", territory: "Colombia", name: "El Tesoro Parque Comercial", category: "prospect", typeLabel: "To Research", lat: 6.1972, lng: -75.5594, address: "Carrera 25A #1A Sur-45, El Poblado, Medellín", phone: "", notes: "[Luxury Mall] Official Sisley es-CO market; Medellín's leading open-air luxury shopping and lifestyle destination.", url: "https://eltesoro.com.co/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-co-santateresa", region: "prospect", territory: "Colombia", name: "Hotel Charleston Santa Teresa Cartagena", category: "prospect", typeLabel: "To Research", lat: 10.4220, lng: -75.5535, address: "Carrera 3 #31-23, Centro Histórico, Cartagena", phone: "", notes: "[5-Star Spa] Official Sisley es-CO market (Santa Clara Spa active); second 5-star luxury heritage spa in Cartagena.", url: "https://www.charlestonsantateresa.com/", lastVerified: DEFAULT_VERIFIED },
+
+      // 30. Ecuador (Adjacent) (5 - Active Sisley market via Las Fragancias)
+      { id: "prospect-ec-gangotena", region: "prospect", territory: "Ecuador (Adjacent)", name: "Casa Gangotena Boutique Hotel", category: "prospect", typeLabel: "To Research", lat: -0.2202, lng: -78.5159, address: "Bolívar Oe6-41 y Cuenca, Plaza San Francisco, Quito", phone: "", notes: "[5-Star Spa] Active Sisley market (Las Fragancias retail); Relais & Châteaux 5-star landmark in Quito.", url: "https://www.casagangotena.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ec-delparque", region: "prospect", territory: "Ecuador (Adjacent)", name: "Hotel del Parque Guayaquil", category: "prospect", typeLabel: "To Research", lat: -2.1436, lng: -79.8698, address: "Parque Histórico, Samborondón, Guayaquil, Ecuador", phone: "", notes: "[5-Star Spa] Active Sisley market; Relais & Châteaux luxury boutique hotel in affluent Samborondón.", url: "https://www.hoteldelparquehistorico.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ec-mashpi", region: "prospect", territory: "Ecuador (Adjacent)", name: "Mashpi Lodge (Samay Wellness Center)", category: "prospect", typeLabel: "To Research", lat: 0.1656, lng: -78.8780, address: "Reserva Mashpi, Pichincha, Ecuador", phone: "", notes: "[5-Star Spa] Active Sisley market; National Geographic Unique Lodge with botanical wellness center ($1,500+/night).", url: "https://www.mashpilodge.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ec-finchbay", region: "prospect", territory: "Ecuador (Adjacent)", name: "Finch Bay Galapagos Hotel", category: "prospect", typeLabel: "To Research", lat: -0.7495, lng: -90.3147, address: "Barrio Punta Estrada, Puerto Ayora, Galápagos, Ecuador", phone: "", notes: "[5-Star Spa] Active Sisley market; premier eco-luxury beachfront hotel in the Galápagos serving affluent global travelers.", url: "https://www.finchbayhotel.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "prospect-ec-deprati", region: "prospect", territory: "Ecuador (Adjacent)", name: "Almacenes De Prati", category: "prospect", typeLabel: "To Research", lat: -2.1894, lng: -79.8832, address: "Guayaquil & Quito Flagship Stores, Ecuador", phone: "", notes: "[Perfumery / Retail] Active Sisley market (Las Fragancias); Ecuador's premier department store group (check exclusivity).", url: "https://www.deprati.com.ec/", lastVerified: DEFAULT_VERIFIED }
     ];
 
     const APPS_SCRIPT_SOURCE = `const SHEET_NAME = "Places";
@@ -3758,19 +4039,38 @@ function doPost(e) {
       applyTheme(currentTheme === "dark" ? "light" : "dark");
     });
 
-    // Scroll spy
+    // Scroll spy + Smart TOC view switching (clicking any TOC section switches the active view tab cleanly)
     const sections = Array.from(document.querySelectorAll("section.dir-section"));
     const desktopLinks = Array.from(document.querySelectorAll("#desktopToc .toc-link"));
     const mobileLinks = Array.from(document.querySelectorAll("#mobileToc a[href^='#sec-']"));
 
     function updateScrollSpy() {
+      const visibleSecs = sections.filter((s) => !s.classList.contains("mode-panel-hidden"));
+      if (!visibleSecs.length) return;
       const scrollPos = window.scrollY + 120;
-      let currentId = sections[0].id;
-      for (const sec of sections) if (sec.offsetTop <= scrollPos) currentId = sec.id;
+      let currentId = visibleSecs[0].id;
+      for (const sec of visibleSecs) if (sec.offsetTop <= scrollPos) currentId = sec.id;
       desktopLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${currentId}`));
       mobileLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${currentId}`));
     }
     window.addEventListener("scroll", updateScrollSpy, { passive: true });
+
+    [...desktopLinks, ...mobileLinks].forEach((a) => {
+      a.addEventListener("click", (e) => {
+        const href = a.getAttribute("href") || "";
+        if (!href.startsWith("#sec-")) return;
+        const targetId = href.slice(1);
+        if (targetId === "sec-markets" && mapMode !== "markets") setMapMode("markets");
+        else if (targetId === "sec-partners" && mapMode !== "partners") setMapMode("partners");
+        else if (["sec-caribbean", "sec-central", "sec-south", "sec-gaps"].includes(targetId) && mapMode !== "stores") setMapMode("stores");
+        const el = document.getElementById(targetId);
+        if (el) {
+          e.preventDefault();
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          setTimeout(updateScrollSpy, 120);
+        }
+      });
+    });
 
     // ================= MARKET POTENTIAL ENGINE (Option 1) =================
     const MARKET_PROFILES = [
@@ -4159,6 +4459,12 @@ function doPost(e) {
     // ================= OPTION A: TARGET PARTNERS ENGINE =================
     const ICON_GLOBE = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`;
 
+    let partnerTerritoryFilter = "all";
+    let partnerTypeFilter = "all";
+    let partnerWhiteSpaceOnly = false;
+    let partnerSearchQuery = "";
+    let partnerSortBy = "index";
+
     function partnerStageColor(stage) {
       const s = String(stage || "").trim().toLowerCase();
       if (s === "partnered") return "#059669";
@@ -4175,11 +4481,104 @@ function doPost(e) {
       return "p-research";
     }
 
-    function partnerMatchesFilter(p) {
+    function partnerStageRank(stage) {
+      const s = String(stage || "").trim().toLowerCase();
+      if (s === "partnered") return 1;
+      if (s === "in talks") return 2;
+      if (s === "contacted") return 3;
+      return 4;
+    }
+
+    function parsePartnerChannel(p) {
+      const raw = String(p.notes || "").trim();
+      const match = raw.match(/^\[(5-Star Spa|Luxury Mall|Perfumery \/ Retail|Duty-Free)\]\s*/i);
+      if (match) {
+        const tag = match[1];
+        const norm = tag.toLowerCase().includes("spa") ? "5-Star Spa"
+          : tag.toLowerCase().includes("mall") ? "Luxury Mall"
+          : tag.toLowerCase().includes("duty") ? "Duty-Free"
+          : "Perfumery / Retail";
+        return { channel: norm, cleanNotes: raw.slice(match[0].length) };
+      }
+      const hay = `${p.name || ""} ${raw}`.toLowerCase();
+      if (hay.includes("duty free") || hay.includes("duty-free") || hay.includes("riise") || hay.includes("cave shepherd") || hay.includes("penha")) {
+        return { channel: "Duty-Free", cleanNotes: raw };
+      }
+      if (hay.includes("mall") || hay.includes("plaza") || hay.includes("centre") || hay.includes("center") || hay.includes("galerías") || hay.includes("cayalá") || hay.includes("andino") || hay.includes("retiro") || hay.includes("tesoro") || hay.includes("shops")) {
+        return { channel: "Luxury Mall", cleanNotes: raw };
+      }
+      if (hay.includes("perfum") || hay.includes("parfum") || hay.includes("cosmetic") || hay.includes("simán") || hay.includes("siman") || hay.includes("john bull") || hay.includes("de prati") || hay.includes("beauty")) {
+        return { channel: "Perfumery / Retail", cleanNotes: raw };
+      }
+      return { channel: "5-Star Spa", cleanNotes: raw };
+    }
+
+    function matchMarketForTerritory(territory, scoredMarkets) {
+      const terr = String(territory || "").toLowerCase();
+      return scoredMarkets.find((m) => m.matchTerms.some((term) => {
+        if (term === "guyana") return terr === "guyana" || (terr.includes("guyana") && !terr.includes("french"));
+        return terr.includes(term);
+      })) || null;
+    }
+
+    function canonicalTerritoryName(territory, scoredMarkets) {
+      const m = matchMarketForTerritory(territory, scoredMarkets);
+      return m ? m.name : String(territory || "").trim();
+    }
+
+    function partnerMatchesAllFilters(p, scoredMarkets) {
       if (!isPartnerPlace(p)) return false;
-      if (partnerFilter === "all") return true;
-      const s = String(p.typeLabel || "To Research").trim().toLowerCase();
-      return s === partnerFilter.toLowerCase();
+      if (partnerFilter !== "all") {
+        const s = String(p.typeLabel || "To Research").trim().toLowerCase();
+        if (s !== partnerFilter.toLowerCase()) return false;
+      }
+      const mkt = matchMarketForTerritory(p.territory, scoredMarkets);
+      const canonTerr = mkt ? mkt.name : String(p.territory || "").trim();
+      if (partnerTerritoryFilter !== "all" && canonTerr !== partnerTerritoryFilter) return false;
+      if (partnerWhiteSpaceOnly && mkt && !mkt.isWhiteSpace) return false;
+      const { channel, cleanNotes } = parsePartnerChannel(p);
+      if (partnerTypeFilter !== "all" && channel !== partnerTypeFilter) return false;
+      if (partnerSearchQuery) {
+        const hay = `${p.name} ${p.territory} ${canonTerr} ${channel} ${p.address} ${cleanNotes} ${p.typeLabel} ${p.url}`.toLowerCase();
+        if (!hay.includes(partnerSearchQuery)) return false;
+      }
+      return true;
+    }
+
+    function hasActivePartnerFilters() {
+      return partnerFilter !== "all"
+        || partnerTerritoryFilter !== "all"
+        || partnerTypeFilter !== "all"
+        || partnerWhiteSpaceOnly
+        || partnerSearchQuery.length > 0;
+    }
+
+    function populatePartnerTerritorySelect(scoredMarkets) {
+      const sel = document.getElementById("partnerTerritoryFilter");
+      if (!sel) return;
+      const allPartners = places.filter(isPartnerPlace);
+      const countsByTerr = new Map();
+      allPartners.forEach((p) => {
+        const canon = canonicalTerritoryName(p.territory, scoredMarkets);
+        countsByTerr.set(canon, (countsByTerr.get(canon) || 0) + 1);
+      });
+
+      const terrList = Array.from(countsByTerr.entries()).map(([name, count]) => {
+        const mkt = scoredMarkets.find((m) => m.name === name);
+        return { name, count, index: mkt ? mkt.index : 0, isWhiteSpace: mkt ? mkt.isWhiteSpace : true };
+      }).sort((a, b) => (b.index - a.index) || a.name.localeCompare(b.name));
+
+      const prev = partnerTerritoryFilter;
+      sel.innerHTML = `<option value="all">All Territories (${terrList.length})</option>` + terrList.map((t) => {
+        const idxTxt = t.index ? ` · Index ${t.index}` : "";
+        const wsTxt = t.isWhiteSpace ? "" : " · Active";
+        return `<option value="${esc(t.name)}">${esc(t.name)} (${t.count}${idxTxt}${wsTxt})</option>`;
+      }).join("");
+      if (prev !== "all" && countsByTerr.has(prev)) sel.value = prev;
+      else {
+        sel.value = "all";
+        partnerTerritoryFilter = "all";
+      }
     }
 
     function domainOf(rawUrl) {
@@ -4191,19 +4590,11 @@ function doPost(e) {
       }
     }
 
-    function matchMarketIndexForTerritory(territory, scoredMarkets) {
-      const terr = String(territory || "").toLowerCase();
-      const found = scoredMarkets.find((m) => m.matchTerms.some((term) => {
-        if (term === "guyana") return terr === "guyana" || (terr.includes("guyana") && !terr.includes("french"));
-        return terr.includes(term);
-      }));
-      return found ? found.index : null;
-    }
-
     function makePartnerPopupNode(p) {
       const wrap = document.createElement("div");
       wrap.className = "popup-box";
       const stage = p.typeLabel || "To Research";
+      const { channel, cleanNotes } = parsePartnerChannel(p);
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
       const href = safeUrl(p.url);
       const siteLink = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(domainOf(href))} &nearr;</a>` : "";
@@ -4211,11 +4602,14 @@ function doPost(e) {
       const phoneLink = p.phone ? `<a href="${esc(telHref)}">${esc(p.phone)}</a>` : "";
 
       wrap.innerHTML = `
-        <span class="badge ${partnerStageBadgeClass(stage)}">${esc(stage)}</span>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <span class="badge ${partnerStageBadgeClass(stage)}">${esc(stage)}</span>
+          <span class="partner-channel-tag">${esc(channel)}</span>
+        </div>
         <div class="popup-title">${esc(p.name)}</div>
         <div class="popup-sub">${esc(p.territory)} &middot; Target Partner</div>
         <div class="popup-addr">${esc(p.address)}</div>
-        <div class="popup-sub">${esc(p.notes || "")}</div>
+        <div class="popup-sub">${esc(cleanNotes)}</div>
         <div class="popup-links">
           ${siteLink}
           <a href="${esc(mapsUrl)}" target="_blank" rel="noopener">Google Maps &nearr;</a>
@@ -4247,9 +4641,9 @@ function doPost(e) {
       places.filter(isPartnerPlace).forEach((p) => {
         const col = partnerStageColor(p.typeLabel);
         const marker = L.circleMarker([Number(p.lat), Number(p.lng)], {
-          radius: 8,
+          radius: 7.5,
           color: "#ffffff",
-          weight: 2.2,
+          weight: 2,
           fillColor: col,
           fillOpacity: 0.92
         });
@@ -4263,38 +4657,88 @@ function doPost(e) {
       setMapMode("partners");
       const entry = partnerMarkersById.get(id);
       if (!entry || !map) return;
-      if (!partnerMatchesFilter(entry.data)) {
-        partnerFilter = "all";
-        syncPartnerFilterChips();
-        renderPartners();
-        syncMapLayerMode();
+      const { scored } = evaluateMarkets();
+      if (!partnerMatchesAllFilters(entry.data, scored)) {
+        resetPartnerFilters();
       }
       document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
       map.flyTo([Number(entry.data.lat), Number(entry.data.lng)], 10, { duration: 0.7 });
       setTimeout(() => entry.marker.openPopup(), 450);
     }
 
+    function resetPartnerFilters() {
+      partnerFilter = "all";
+      partnerTerritoryFilter = "all";
+      partnerTypeFilter = "all";
+      partnerWhiteSpaceOnly = false;
+      partnerSearchQuery = "";
+      const inp = document.getElementById("partnerSearchInput");
+      if (inp) inp.value = "";
+      const clr = document.getElementById("partnerSearchClearBtn");
+      if (clr) clr.classList.remove("visible");
+      const sel = document.getElementById("partnerTerritoryFilter");
+      if (sel) sel.value = "all";
+      const wsBtn = document.getElementById("partnerWhiteSpaceToggle");
+      if (wsBtn) wsBtn.setAttribute("aria-pressed", "false");
+      syncPartnerFilterChips();
+      syncPartnerTypeChips();
+      renderPartners();
+      syncMapLayerMode();
+    }
+
     function renderPartners() {
       const grid = document.getElementById("partnersGrid");
       if (!grid) return;
       const { scored } = evaluateMarkets();
+      populatePartnerTerritorySelect(scored);
+
       const allPartners = places.filter(isPartnerPlace);
-      const filtered = allPartners.filter(partnerMatchesFilter).sort((a, b) => {
-        const ia = matchMarketIndexForTerritory(a.territory, scored) || 0;
-        const ib = matchMarketIndexForTerritory(b.territory, scored) || 0;
+      const filtered = allPartners.filter((p) => partnerMatchesAllFilters(p, scored)).sort((a, b) => {
+        const ma = matchMarketForTerritory(a.territory, scored);
+        const mb = matchMarketForTerritory(b.territory, scored);
+        const ia = ma ? ma.index : 0;
+        const ib = mb ? mb.index : 0;
+        const ta = ma ? ma.name : a.territory;
+        const tb = mb ? mb.name : b.territory;
+        if (partnerSortBy === "territory") {
+          return ta.localeCompare(tb) || a.name.localeCompare(b.name);
+        }
+        if (partnerSortBy === "name") {
+          return a.name.localeCompare(b.name);
+        }
+        if (partnerSortBy === "channel") {
+          const ca = parsePartnerChannel(a).channel;
+          const cb = parsePartnerChannel(b).channel;
+          return ca.localeCompare(cb) || (ib - ia) || a.name.localeCompare(b.name);
+        }
+        if (partnerSortBy === "stage") {
+          return (partnerStageRank(a.typeLabel) - partnerStageRank(b.typeLabel)) || (ib - ia) || a.name.localeCompare(b.name);
+        }
+        // Default: Highest Market Potential Index
         if (ib !== ia) return ib - ia;
+        if (ta !== tb) return ta.localeCompare(tb);
         return a.name.localeCompare(b.name);
       });
 
+      const shownTerrCount = new Set(filtered.map((p) => canonicalTerritoryName(p.territory, scored))).size;
+      const readout = document.getElementById("partnerListReadout");
+      if (readout) {
+        readout.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${allPartners.length}</strong> target partners across <strong>${shownTerrCount}</strong> territor${shownTerrCount === 1 ? "y" : "ies"}`;
+      }
+      const clearBtn = document.getElementById("partnerClearFiltersBtn");
+      if (clearBtn) clearBtn.style.display = hasActivePartnerFilters() ? "inline-flex" : "none";
+
       grid.innerHTML = "";
       if (!filtered.length) {
-        grid.innerHTML = `<div class="partner-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px">No target partners in this outreach stage yet. Click "+ Add Partner" or Edit an existing partner to move it here.</div>`;
+        grid.innerHTML = `<div class="partner-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px">No target partners match your current filters. Click "Clear Filters" or "+ Add Partner".</div>`;
         return;
       }
 
       filtered.forEach((p) => {
         const stage = p.typeLabel || "To Research";
-        const mktIdx = matchMarketIndexForTerritory(p.territory, scored);
+        const { channel, cleanNotes } = parsePartnerChannel(p);
+        const mkt = matchMarketForTerritory(p.territory, scored);
+        const mktIdx = mkt ? mkt.index : null;
         const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Index ${mktIdx}</span>` : "";
         const href = safeUrl(p.url);
         const siteBtn = href
@@ -4309,16 +4753,17 @@ function doPost(e) {
         card.innerHTML = `
           <div class="partner-head">
             <div>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
                 <span class="partner-terr">${esc(p.territory)}</span>
                 ${idxPill}
+                <span class="partner-channel-tag">${esc(channel)}</span>
               </div>
               <h3 class="partner-name">${esc(p.name)}</h3>
             </div>
             <span class="badge ${partnerStageBadgeClass(stage)}">${esc(stage)}</span>
           </div>
           <div class="partner-addr">${esc(p.address)}</div>
-          <div class="partner-notes">${esc(p.notes || "")}</div>
+          <div class="partner-notes">${esc(cleanNotes)}</div>
           <div class="partner-links">
             ${siteBtn}
             <a class="partner-sub-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener" title="Open this partner's location in Google Maps">Google Maps &nearr;</a>
@@ -4346,7 +4791,13 @@ function doPost(e) {
       });
     }
 
-    // ================= ON-MAP LEGEND & 3-MODE MAP SWITCHER =================
+    function syncPartnerTypeChips() {
+      document.querySelectorAll(".chip-partner-type").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-partner-type") === partnerTypeFilter));
+      });
+    }
+
+    // ================= ON-MAP LEGEND & 3-MODE VIEW SWITCHER (Map + Directory Synced) =================
     function renderOnMapLegend() {
       const titleEl = document.getElementById("mapLegendTitle");
       const itemsEl = document.getElementById("mapLegendItems");
@@ -4394,6 +4845,14 @@ function doPost(e) {
       document.getElementById("marketMapFilterRow").classList.toggle("mode-panel-hidden", !isMarkets);
       document.getElementById("partnerMapFilterRow").classList.toggle("mode-panel-hidden", !isPartners);
 
+      // Sync the directory section directly below the map with the active View tab
+      document.getElementById("sec-markets").classList.toggle("mode-panel-hidden", !isMarkets);
+      document.getElementById("sec-partners").classList.toggle("mode-panel-hidden", !isPartners);
+      ["sec-caribbean", "sec-central", "sec-south", "sec-gaps"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("mode-panel-hidden", !isStores);
+      });
+
       document.getElementById("sidebarLegendTitle").textContent = isMarkets
         ? "Market Potential Legend"
         : (isPartners ? "Partner Stage Legend" : "Pin Legend");
@@ -4428,9 +4887,10 @@ function doPost(e) {
             }
           });
           let shown = 0;
+          const { scored } = evaluateMarkets();
           const totalPartners = places.filter(isPartnerPlace).length;
           partnerMarkersById.forEach(({ marker, data }) => {
-            if (partnerMatchesFilter(data)) {
+            if (partnerMatchesAllFilters(data, scored)) {
               if (!map.hasLayer(marker)) marker.addTo(map);
               shown++;
             } else if (map.hasLayer(marker)) {
@@ -4444,6 +4904,7 @@ function doPost(e) {
           refreshVisibility();
         }
       }
+      updateScrollSpy();
     }
 
     function setMapMode(mode) {
@@ -4609,7 +5070,7 @@ function doPost(e) {
     document.getElementById("modePartnersBtn").addEventListener("click", () => setMapMode("partners"));
     document.getElementById("modeStoresBtn").addEventListener("click", () => setMapMode("stores"));
 
-    // Wire Target Partners controls
+    // Wire Target Partners controls (Stage, Territory, Channel Type, White Space, Search, Sort)
     document.getElementById("addPartnerBtn").addEventListener("click", () => openEntryModal(null, "prospect"));
     document.querySelectorAll(".chip-partner-filter").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -4619,6 +5080,54 @@ function doPost(e) {
         syncMapLayerMode();
       });
     });
+    document.querySelectorAll(".chip-partner-type").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        partnerTypeFilter = btn.getAttribute("data-partner-type") || "all";
+        syncPartnerTypeChips();
+        renderPartners();
+        syncMapLayerMode();
+      });
+    });
+    document.getElementById("partnerTerritoryFilter").addEventListener("change", (e) => {
+      partnerTerritoryFilter = e.target.value || "all";
+      renderPartners();
+      syncMapLayerMode();
+      if (map && mapMode === "partners") {
+        if (partnerTerritoryFilter === "all") {
+          map.flyTo(VIEWS.all.center, VIEWS.all.zoom, { duration: 0.6 });
+        } else {
+          const m = MARKET_PROFILES.find((x) => x.name === partnerTerritoryFilter);
+          if (m) map.flyTo([m.lat, m.lng], 8, { duration: 0.7 });
+        }
+      }
+    });
+    document.getElementById("partnerSortSelect").addEventListener("change", (e) => {
+      partnerSortBy = e.target.value || "index";
+      renderPartners();
+    });
+    document.getElementById("partnerWhiteSpaceToggle").addEventListener("click", (e) => {
+      partnerWhiteSpaceOnly = !partnerWhiteSpaceOnly;
+      e.currentTarget.setAttribute("aria-pressed", String(partnerWhiteSpaceOnly));
+      renderPartners();
+      syncMapLayerMode();
+    });
+    const partnerSearchInput = document.getElementById("partnerSearchInput");
+    const partnerSearchClearBtn = document.getElementById("partnerSearchClearBtn");
+    partnerSearchInput.addEventListener("input", () => {
+      partnerSearchQuery = partnerSearchInput.value.trim().toLowerCase();
+      partnerSearchClearBtn.classList.toggle("visible", partnerSearchQuery.length > 0);
+      renderPartners();
+      syncMapLayerMode();
+    });
+    partnerSearchClearBtn.addEventListener("click", () => {
+      partnerSearchInput.value = "";
+      partnerSearchQuery = "";
+      partnerSearchClearBtn.classList.remove("visible");
+      renderPartners();
+      syncMapLayerMode();
+      partnerSearchInput.focus();
+    });
+    document.getElementById("partnerClearFiltersBtn").addEventListener("click", resetPartnerFilters);
     document.getElementById("overlayStoresToggle").addEventListener("click", (e) => {
       overlayStoresOnPartners = !overlayStoresOnPartners;
       e.currentTarget.setAttribute("aria-pressed", String(overlayStoresOnPartners));
