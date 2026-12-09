@@ -1405,7 +1405,8 @@
     .weights-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 10px;
+      column-gap: 18px;
+      row-gap: 12px;
       padding-top: 6px;
     }
     .weight-item {
@@ -1417,7 +1418,7 @@
     }
     .weight-head {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
       gap: 6px;
       font-weight: 600;
@@ -1428,6 +1429,7 @@
       align-items: center;
       gap: 5px;
       min-width: 0;
+      white-space: nowrap;
     }
     .weight-info-btn {
       display: inline-flex;
@@ -1460,14 +1462,34 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .weight-head > span:last-child {
+    .weight-slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      width: 100%;
+    }
+    .weight-thumb-track {
+      position: relative;
+      height: 18px;
+      width: 100%;
+      margin-top: 1px;
+    }
+    .weight-thumb-val {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11.5px;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
-      min-width: 34px;
-      text-align: right;
       color: var(--accent);
+      white-space: nowrap;
+      line-height: 1.25;
+      pointer-events: none;
     }
     .weight-item input[type="range"] {
       width: 100%;
+      margin: 0;
       accent-color: var(--accent);
       cursor: pointer;
     }
@@ -2242,9 +2264,11 @@
                     <span>Local Wealth Pool</span>
                     <button class="weight-info-btn" type="button" aria-label="About Local Wealth Pool weight" title="Measures: Resident buying power (affluent local population and GDP per capita).&#10;Move UP (40-60%): Prioritize year-round local perfumeries, pharmacies, and malls (lifts Puerto Rico, DR, Trinidad, Colombia, Panama).&#10;Move DOWN (0-15%): Focus on visiting hotel guests rather than local residents.&#10;Leave at 30%: Balanced view alongside luxury tourism."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></button>
                   </span>
-                  <span id="wValLocal">30%</span>
                 </div>
-                <input id="wLocal" type="range" min="0" max="60" step="5" value="30" />
+                <div class="weight-slider-wrap">
+                  <input id="wLocal" type="range" min="0" max="60" step="5" value="30" />
+                  <div class="weight-thumb-track"><span class="weight-thumb-val" id="wValLocal">30%</span></div>
+                </div>
               </label>
               <label class="weight-item" title="Measures: High-spend stayover visitors, 5-star hotel rates, and destination spa traffic.&#10;Move UP (40-60%): Prioritize 5-star hotel spas and resort boutiques (lifts Bahamas, Turks &amp; Caicos, Barbados, St. Lucia, Antigua, DR resorts).&#10;Move DOWN (0-15%): Favor domestic city retail over seasonal resort islands.&#10;Leave at 30%: Balanced mix of resident and resort demand.">
                 <div class="weight-head">
@@ -2252,9 +2276,11 @@
                     <span>Luxury Tourism &amp; Spas</span>
                     <button class="weight-info-btn" type="button" aria-label="About Luxury Tourism and Spas weight" title="Measures: High-spend stayover visitors, 5-star hotel rates, and destination spa traffic.&#10;Move UP (40-60%): Prioritize 5-star hotel spas and resort boutiques (lifts Bahamas, Turks &amp; Caicos, Barbados, St. Lucia, Antigua, DR resorts).&#10;Move DOWN (0-15%): Favor domestic city retail over seasonal resort islands.&#10;Leave at 30%: Balanced mix of resident and resort demand."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></button>
                   </span>
-                  <span id="wValTourism">30%</span>
                 </div>
-                <input id="wTourism" type="range" min="0" max="60" step="5" value="30" />
+                <div class="weight-slider-wrap">
+                  <input id="wTourism" type="range" min="0" max="60" step="5" value="30" />
+                  <div class="weight-thumb-track"><span class="weight-thumb-val" id="wValTourism">30%</span></div>
+                </div>
               </label>
               <label class="weight-item" title="Measures: Proven presence of Sisley peers (Chanel, Dior, Guerlain, La Mer, Louis Vuitton, Cartier).&#10;Move UP (30-50%): Stick to proven prestige beauty markets with trained counters (filters out oil-skewed or unproven markets like Guyana).&#10;Move DOWN (0-10%): Explore earlier-stage emerging markets before peers arrive.&#10;Leave at 20%: Strong safeguard against raw GDP illusions.">
                 <div class="weight-head">
@@ -2262,9 +2288,11 @@
                     <span>Peer Luxury Brands</span>
                     <button class="weight-info-btn" type="button" aria-label="About Peer Luxury Brands weight" title="Measures: Proven presence of Sisley peers (Chanel, Dior, Guerlain, La Mer, Louis Vuitton, Cartier).&#10;Move UP (30-50%): Stick to proven prestige beauty markets with trained counters (filters out oil-skewed or unproven markets like Guyana).&#10;Move DOWN (0-10%): Explore earlier-stage emerging markets before peers arrive.&#10;Leave at 20%: Strong safeguard against raw GDP illusions."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></button>
                   </span>
-                  <span id="wValPeers">20%</span>
                 </div>
-                <input id="wPeers" type="range" min="0" max="60" step="5" value="20" />
+                <div class="weight-slider-wrap">
+                  <input id="wPeers" type="range" min="0" max="60" step="5" value="20" />
+                  <div class="weight-thumb-track"><span class="weight-thumb-val" id="wValPeers">20%</span></div>
+                </div>
               </label>
               <label class="weight-item" title="Measures: Flight/ferry proximity, supply ease, and operational fit from Martinique and Guadeloupe.&#10;Move UP (25-50%): Prioritize nearby islands you can visit and supply directly (lifts St. Lucia, Barbados, Antigua, Trinidad, St-Martin, French Guiana).&#10;Move DOWN (0-5%): Distance does not matter because you plan to use a local partner or direct shipment.&#10;Leave at 10%: Gentle tie-breaker favoring neighbor territories.">
                 <div class="weight-head">
@@ -2272,9 +2300,11 @@
                     <span>Access from MQ / GP</span>
                     <button class="weight-info-btn" type="button" aria-label="About Access from MQ and GP weight" title="Measures: Flight/ferry proximity, supply ease, and operational fit from Martinique and Guadeloupe.&#10;Move UP (25-50%): Prioritize nearby islands you can visit and supply directly (lifts St. Lucia, Barbados, Antigua, Trinidad, St-Martin, French Guiana).&#10;Move DOWN (0-5%): Distance does not matter because you plan to use a local partner or direct shipment.&#10;Leave at 10%: Gentle tie-breaker favoring neighbor territories."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></button>
                   </span>
-                  <span id="wValAccess">10%</span>
                 </div>
-                <input id="wAccess" type="range" min="0" max="60" step="5" value="10" />
+                <div class="weight-slider-wrap">
+                  <input id="wAccess" type="range" min="0" max="60" step="5" value="10" />
+                  <div class="weight-thumb-track"><span class="weight-thumb-val" id="wValAccess">10%</span></div>
+                </div>
               </label>
               <label class="weight-item" title="Measures: Bonus for territories with zero confirmed local Sisley walk-in stores today.&#10;Move UP (25-50%): Hunt strictly open territories with no existing Sisley distributor conflict (pushes Bahamas, Barbados, Turks &amp; Caicos, Curacao, Trinidad to the top).&#10;Move DOWN (0%): Rank purely by total luxury demand even where Sisley already sells (like Colombia, Panama, Aruba, Cayman).&#10;Leave at 10%: Mildly rewards untapped markets without hiding major hubs.">
                 <div class="weight-head">
@@ -2282,9 +2312,11 @@
                     <span>Untapped Market Bonus</span>
                     <button class="weight-info-btn" type="button" aria-label="About Untapped Market Bonus weight" title="Measures: Bonus for territories with zero confirmed local Sisley walk-in stores today.&#10;Move UP (25-50%): Hunt strictly open territories with no existing Sisley distributor conflict (pushes Bahamas, Barbados, Turks &amp; Caicos, Curacao, Trinidad to the top).&#10;Move DOWN (0%): Rank purely by total luxury demand even where Sisley already sells (like Colombia, Panama, Aruba, Cayman).&#10;Leave at 10%: Mildly rewards untapped markets without hiding major hubs."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></button>
                   </span>
-                  <span id="wValSpace">10%</span>
                 </div>
-                <input id="wSpace" type="range" min="0" max="60" step="5" value="10" />
+                <div class="weight-slider-wrap">
+                  <input id="wSpace" type="range" min="0" max="60" step="5" value="10" />
+                  <div class="weight-thumb-track"><span class="weight-thumb-val" id="wValSpace">10%</span></div>
+                </div>
               </label>
             </div>
             <div style="display:flex;justify-content:flex-end;margin-top:4px">
@@ -2655,20 +2687,32 @@
             <div class="adv-body">
               <div class="weights-grid">
                 <label class="weight-item" title="Override this territory's local resident wealth score (10-100). Raise if on-the-ground luxury spending is stronger than public GDP data shows; lower if wealth is concentrated in non-retail sectors.">
-                  <div class="weight-head"><span>Local Wealth</span><span id="mValLocal">70</span></div>
-                  <input id="mLocal" type="range" min="10" max="100" step="2" value="70" />
+                  <div class="weight-head"><span>Local Wealth</span></div>
+                  <div class="weight-slider-wrap">
+                    <input id="mLocal" type="range" min="10" max="100" step="2" value="70" />
+                    <div class="weight-thumb-track"><span class="weight-thumb-val" id="mValLocal">70</span></div>
+                  </div>
                 </label>
                 <label class="weight-item" title="Override this territory's luxury tourism and 5-star spa score (10-100). Raise if new 5-star resorts or high-spend flights opened recently; lower if hotel occupancy dropped.">
-                  <div class="weight-head"><span>Luxury Tourism</span><span id="mValTourism">70</span></div>
-                  <input id="mTourism" type="range" min="10" max="100" step="2" value="70" />
+                  <div class="weight-head"><span>Luxury Tourism</span></div>
+                  <div class="weight-slider-wrap">
+                    <input id="mTourism" type="range" min="10" max="100" step="2" value="70" />
+                    <div class="weight-thumb-track"><span class="weight-thumb-val" id="mValTourism">70</span></div>
+                  </div>
                 </label>
                 <label class="weight-item" title="Override this territory's peer luxury brand score (10-100). Raise if Chanel, Dior, Guerlain, or La Mer perform strongly locally; lower if prestige beauty retail is weak.">
-                  <div class="weight-head"><span>Peer Brands</span><span id="mValPeers">70</span></div>
-                  <input id="mPeers" type="range" min="10" max="100" step="2" value="70" />
+                  <div class="weight-head"><span>Peer Brands</span></div>
+                  <div class="weight-slider-wrap">
+                    <input id="mPeers" type="range" min="10" max="100" step="2" value="70" />
+                    <div class="weight-thumb-track"><span class="weight-thumb-val" id="mValPeers">70</span></div>
+                  </div>
                 </label>
                 <label class="weight-item" title="Override how easy this territory is to reach and supply from Martinique and Guadeloupe (10-100). Raise if you already have a reliable local agent or freight link; lower if customs are difficult.">
-                  <div class="weight-head"><span>Access MQ / GP</span><span id="mValAccess">70</span></div>
-                  <input id="mAccess" type="range" min="10" max="100" step="2" value="70" />
+                  <div class="weight-head"><span>Access MQ / GP</span></div>
+                  <div class="weight-slider-wrap">
+                    <input id="mAccess" type="range" min="10" max="100" step="2" value="70" />
+                    <div class="weight-thumb-track"><span class="weight-thumb-val" id="mValAccess">70</span></div>
+                  </div>
                 </label>
               </div>
             </div>
@@ -4677,11 +4721,25 @@ function doPost(e) {
       return `<span class="mkt-status-tag ${cls}">${esc(status)}</span>`;
     }
 
+    function positionSliderBadge(inputId, badgeId, text) {
+      const input = document.getElementById(inputId);
+      const badge = document.getElementById(badgeId);
+      if (!input || !badge) return;
+      badge.textContent = text;
+      const min = Number(input.min || 0);
+      const max = Number(input.max || 100);
+      const val = Number(input.value || 0);
+      const ratio = max > min ? (val - min) / (max - min) : 0;
+      const pct = (ratio * 100).toFixed(2);
+      const offset = (8 - ratio * 16).toFixed(2);
+      badge.style.left = `clamp(15px, calc(${pct}% + ${offset}px), calc(100% - 15px))`;
+    }
+
     function syncMarketOverrideReadouts() {
-      document.getElementById("mValLocal").textContent = document.getElementById("mLocal").value;
-      document.getElementById("mValTourism").textContent = document.getElementById("mTourism").value;
-      document.getElementById("mValPeers").textContent = document.getElementById("mPeers").value;
-      document.getElementById("mValAccess").textContent = document.getElementById("mAccess").value;
+      positionSliderBadge("mLocal", "mValLocal", document.getElementById("mLocal").value);
+      positionSliderBadge("mTourism", "mValTourism", document.getElementById("mTourism").value);
+      positionSliderBadge("mPeers", "mValPeers", document.getElementById("mPeers").value);
+      positionSliderBadge("mAccess", "mValAccess", document.getElementById("mAccess").value);
     }
 
     function openMarketModal(marketId) {
@@ -6140,11 +6198,11 @@ function doPost(e) {
       document.getElementById("wAccess").value = marketWeights.access;
       document.getElementById("wSpace").value = marketWeights.space;
       const sum = (marketWeights.local + marketWeights.tourism + marketWeights.peers + marketWeights.access + marketWeights.space) || 1;
-      document.getElementById("wValLocal").textContent = `${Math.round((marketWeights.local / sum) * 100)}%`;
-      document.getElementById("wValTourism").textContent = `${Math.round((marketWeights.tourism / sum) * 100)}%`;
-      document.getElementById("wValPeers").textContent = `${Math.round((marketWeights.peers / sum) * 100)}%`;
-      document.getElementById("wValAccess").textContent = `${Math.round((marketWeights.access / sum) * 100)}%`;
-      document.getElementById("wValSpace").textContent = `${Math.round((marketWeights.space / sum) * 100)}%`;
+      positionSliderBadge("wLocal", "wValLocal", `${Math.round((marketWeights.local / sum) * 100)}%`);
+      positionSliderBadge("wTourism", "wValTourism", `${Math.round((marketWeights.tourism / sum) * 100)}%`);
+      positionSliderBadge("wPeers", "wValPeers", `${Math.round((marketWeights.peers / sum) * 100)}%`);
+      positionSliderBadge("wAccess", "wValAccess", `${Math.round((marketWeights.access / sum) * 100)}%`);
+      positionSliderBadge("wSpace", "wValSpace", `${Math.round((marketWeights.space / sum) * 100)}%`);
     }
 
     function syncMarketFilterChips() {

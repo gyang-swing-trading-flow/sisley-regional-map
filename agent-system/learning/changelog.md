@@ -4,3 +4,4 @@ One line per approved change to the system: rules, roles, departments, tiers, ap
 
 - 2026-12-09: System created with system-forge v1.16.0.
 - 2026-12-09: P-001 approved → agent-system/checks.md C-001 (from initial system-forge setup)
+- 2026-12-09: P-002 approved → agent-system/director.md

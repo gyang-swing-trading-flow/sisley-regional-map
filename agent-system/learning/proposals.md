@@ -21,3 +21,12 @@ The director records each proposal here (see the learning loop in `director.md`)
 - Why here: Catch syntax, typography, terminology, and DOM regressions before pushing to GitHub Pages
 - Source: initial system-forge setup
 - Decision: approved by the user, 2026-12-09.
+
+### P-002 · approved
+- Date: 2026-12-09
+- Heard: "Add rule to git and push after every reply with a change in the app"
+- Proposed rule: After every reply that changes the app, run forge.py check, commit, push to origin main, and confirm the live GitHub Pages build so the online URL is always up to date.
+- Level: director
+- Target: agent-system/director.md
+- Why here: Ensures the live WhatsApp-shareable GitHub Pages URL reflects every app change immediately without stale versions.
+- Decision: approved by the user, 2026-12-09.

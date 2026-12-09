@@ -140,5 +140,6 @@ Sisley Atlas Alizés is a single-file interactive expansion atlas (`index.html`)
 - Never break or redeploy the live Google Apps Script `/exec` URL unnecessarily; merge live rows before writing so operator hearts, stages, and notes are never lost.
 
 ## Rules (learned)
+- (P-002, 2026-12-09) After every reply that changes the app, run forge.py check, commit, push to origin main, and confirm the live GitHub Pages build so the online URL is always up to date. Why: Ensures the live WhatsApp-shareable GitHub Pages URL reflects every app change immediately without stale versions.
 
 <!-- Approved rules are appended here by the director: - (P-###, YYYY-MM-DD) rule -->
