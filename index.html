@@ -7,7 +7,7 @@
   <meta name="description" content="Interactive map of verified Sisley Paris boutiques, official spas, authorized perfumeries, airport duty-free shops, and coverage gaps across the Caribbean, Central America, and Northern South America." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Sisley Paris Store &amp; Spa Map: Caribbean, Central America &amp; N. South America" />
-  <meta property="og:description" content="44 mapped locations: official boutiques &amp; spas, confirmed retail stores, airport duty-free shops, and no-store gaps." />
+  <meta property="og:description" content="Editable regional atlas: official boutiques &amp; spas, confirmed retail stores, airport duty-free shops, and no-store gaps." />
   <meta property="og:url" content="https://gyang-swing-trading-flow.github.io/sisley-regional-map/" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
@@ -20,12 +20,14 @@
       --text-muted: #5c584f;
       --accent: #b45309;
       --accent-soft: rgba(180, 83, 9, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
       --c-official: #d97706;
       --c-retail: #059669;
       --c-dutyfree: #2563eb;
       --c-verify: #7c3aed;
       --c-gap: #64748b;
-      --sidebar-w: 248px;
+      --sidebar-w: 256px;
       --radius: 12px;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.04);
       color-scheme: light;
@@ -40,6 +42,8 @@
       --text-muted: #a3a7b0;
       --accent: #f59e0b;
       --accent-soft: rgba(245, 158, 11, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
       --c-official: #f59e0b;
       --c-retail: #10b981;
       --c-dutyfree: #60a5fa;
@@ -72,7 +76,7 @@
       padding: 20px 16px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       overflow-y: auto;
       z-index: 40;
     }
@@ -128,18 +132,20 @@
     .toc-count {
       font-size: 11.5px;
       font-variant-numeric: tabular-nums;
-      min-width: 24px;
+      min-width: 26px;
       text-align: right;
       opacity: 0.85;
     }
 
-    .sidebar-legend {
-      margin-top: auto;
+    .sidebar-section {
       padding-top: 12px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+    .sidebar-legend {
+      margin-top: auto;
     }
     .legend-title {
       font-size: 11px;
@@ -167,20 +173,33 @@
       border: 2px dashed var(--c-gap);
     }
 
-    .theme-btn {
-      margin-top: 4px;
-      width: 100%;
-      padding: 8px 10px;
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .side-btn {
+      padding: 7px 8px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
+      white-space: nowrap;
     }
-    .theme-btn:hover { filter: brightness(0.96); }
+    .side-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .side-btn.full { grid-column: 1 / -1; }
+    .side-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+    .storage-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      min-height: 32px;
+    }
 
     /* Mobile top bar */
     .mobile-toc {
@@ -216,21 +235,21 @@
     /* Main content */
     .main {
       margin-left: var(--sidebar-w);
-      padding: 24px 28px 64px;
-      max-width: 1340px;
+      padding: 24px 28px 72px;
+      max-width: 1360px;
     }
 
     .page-header {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       margin-bottom: 18px;
     }
     .page-header h1 {
       margin: 0 0 6px;
-      font-size: clamp(22px, 2.5vw, 30px);
+      font-size: clamp(22px, 2.4vw, 29px);
       line-height: 1.2;
       letter-spacing: -0.02em;
     }
@@ -238,8 +257,62 @@
       margin: 0;
       font-size: 14.5px;
       color: var(--text-muted);
-      max-width: 720px;
+      max-width: 740px;
     }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { filter: brightness(0.93); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-danger:hover { filter: brightness(0.93); }
 
     .stats-strip {
       display: grid;
@@ -266,7 +339,7 @@
       margin-top: 2px;
     }
 
-    /* Controls panel (controls stay strictly in place) */
+    /* Map card & controls (controls stay strictly in place) */
     .map-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -287,7 +360,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
     .row-label {
       font-size: 11.5px;
@@ -295,7 +368,7 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
-      min-width: 64px;
+      min-width: 56px;
     }
     .chip {
       display: inline-flex;
@@ -336,12 +409,38 @@
 
     .visible-readout {
       margin-left: auto;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
-      min-width: 140px;
+      min-width: 148px;
       text-align: right;
     }
+
+    /* Map pick banner (appears only during explicit pick-on-map mode) */
+    .pick-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pick-banner.active { display: flex; }
+    .pick-banner button {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(0, 0, 0, 0.18);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pick-banner button:hover { background: rgba(0, 0, 0, 0.32); }
 
     #map {
       width: 100%;
@@ -350,6 +449,8 @@
       position: relative;
       z-index: 1;
     }
+    #map.picking-cursor { cursor: crosshair !important; }
+    #map.picking-cursor .leaflet-grab { cursor: crosshair !important; }
     .map-fallback {
       display: none;
       padding: 40px 24px;
@@ -392,7 +493,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 13.5px;
-      min-width: 660px;
+      min-width: 720px;
     }
     th, td {
       padding: 10px 12px;
@@ -416,6 +517,12 @@
     tbody tr.clickable-row:hover {
       background: var(--accent-soft);
     }
+    .empty-row td {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 20px;
+      font-style: italic;
+    }
 
     .badge {
       display: inline-flex;
@@ -433,6 +540,12 @@
     .badge.verify { background: rgba(124, 58, 237, 0.14); color: var(--c-verify); }
     .badge.gap { background: rgba(100, 116, 139, 0.16); color: var(--c-gap); }
 
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
     .pin-btn {
       padding: 4px 8px;
       border-radius: 6px;
@@ -447,6 +560,11 @@
     .pin-btn:hover {
       border-color: var(--accent);
       color: var(--accent);
+    }
+    .pin-btn.del-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
     }
 
     .callout-grid {
@@ -474,6 +592,159 @@
     .callout ul { padding-left: 18px; }
     .callout li { margin-bottom: 4px; }
 
+    /* Mobile data tools bar */
+    .mobile-data-tools {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* Modal Dialog */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      max-height: 92%;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-sm { max-width: 420px; }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16.5px;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .input-with-btn input { flex: 1; min-width: 0; }
+    .helper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+      min-height: 20px;
+    }
+    .geo-status {
+      font-size: 12px;
+      color: var(--accent);
+      min-height: 18px;
+    }
+    .geo-status.err { color: var(--danger); }
+
+    /* Action buttons placed directly beside each other (Rule D-0028) */
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-footer .spacer { margin-right: auto; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 32px);
+    }
+    .toast.show { display: flex; }
+    .toast button {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* Leaflet popup styling */
     .leaflet-popup-content-wrapper {
       background: var(--surface) !important;
@@ -487,8 +758,8 @@
       font-family: inherit;
       font-size: 13px;
       line-height: 1.45;
-      min-width: 210px;
-      max-width: 270px;
+      min-width: 220px;
+      max-width: 280px;
     }
     .popup-title {
       font-weight: 700;
@@ -510,20 +781,28 @@
       flex-wrap: wrap;
       font-size: 12px;
       font-weight: 600;
+      margin-bottom: 8px;
     }
     .popup-links a {
       color: var(--accent);
       text-decoration: none;
     }
     .popup-links a:hover { text-decoration: underline; }
+    .popup-actions {
+      display: flex;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
 
     /* Responsive: phone & narrow tablet */
     @media (max-width: 960px) {
       .toc-sidebar { display: none; }
       .mobile-toc { display: flex; }
+      .mobile-data-tools { display: flex; }
       .main {
         margin-left: 0;
-        padding: 16px 14px 48px;
+        padding: 16px 14px 56px;
       }
       section.dir-section { scroll-margin-top: 64px; }
       .stats-strip {
@@ -537,6 +816,7 @@
     }
 
     @media (max-width: 720px) {
+      .form-grid { grid-template-columns: 1fr; }
       .table-wrap { overflow-x: visible; background: transparent; border: none; box-shadow: none; }
       table { min-width: 0; display: block; }
       thead { display: none; }
@@ -556,7 +836,7 @@
         padding: 0;
         border: none;
       }
-      .pin-btn { margin-top: 4px; }
+      .row-actions { margin-top: 4px; }
     }
   </style>
 </head>
@@ -576,14 +856,25 @@
       <a class="toc-link" href="#sec-gaps"><span>Gaps &amp; False Leads</span><span class="toc-count" id="tocCountGaps">13</span></a>
     </nav>
 
-    <div class="sidebar-legend">
+    <div class="sidebar-section">
+      <div class="legend-title">Manage Entries</div>
+      <div class="sidebar-actions">
+        <button class="side-btn full" id="sideAddBtn" type="button">+ Add Entry</button>
+        <button class="side-btn" id="exportBtn" type="button">Export JSON</button>
+        <button class="side-btn" id="importBtn" type="button">Import JSON</button>
+        <button class="side-btn full danger" id="resetBtn" type="button">Reset Defaults</button>
+      </div>
+      <div class="storage-note" id="storageNote">Edits save locally in this browser. Export JSON to share updates.</div>
+    </div>
+
+    <div class="sidebar-section sidebar-legend">
       <div class="legend-title">Pin Legend</div>
       <div class="legend-item"><span class="dot" style="background:var(--c-official)"></span> Official Boutique / Spa</div>
       <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Confirmed Retailer</div>
       <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Airport Duty-Free</div>
       <div class="legend-item"><span class="dot" style="background:var(--c-verify)"></span> Call Ahead / Online Only</div>
       <div class="legend-item"><span class="dot gap"></span> No Confirmed Store (Gap)</div>
-      <button class="theme-btn" id="themeToggle" type="button">Switch to Dark Mode</button>
+      <button class="side-btn full" id="themeToggle" type="button" style="margin-top:4px">Switch to Dark Mode</button>
     </div>
   </aside>
 
@@ -602,10 +893,19 @@
       <div>
         <h1>Where to Buy Sisley Paris: Caribbean, Central America &amp; Northern South America</h1>
         <p class="subtitle">
-          Verified boutiques, official spas, authorized perfumeries, airport duty-free counters, and confirmed coverage gaps. Click any pin or table row to focus it on the map.
+          Verified boutiques, official spas, authorized perfumeries, airport duty-free counters, and coverage gaps. Click any pin or row to inspect, edit, or delete it, or add a new location.
         </p>
       </div>
+      <div class="header-actions">
+        <button class="btn-primary" id="headerAddBtn" type="button">+ Add Entry</button>
+      </div>
     </header>
+
+    <div class="mobile-data-tools">
+      <button class="side-btn" id="mobileExportBtn" type="button">Export JSON</button>
+      <button class="side-btn" id="mobileImportBtn" type="button">Import JSON</button>
+      <button class="side-btn danger" id="mobileResetBtn" type="button">Reset Defaults</button>
+    </div>
 
     <div class="stats-strip">
       <div class="stat-card">
@@ -661,9 +961,14 @@
           </div>
         </div>
 
+        <div class="pick-banner" id="pickBanner">
+          <span>Tap anywhere on the map to set the pin coordinates.</span>
+          <button id="cancelPickBtn" type="button">Cancel Pick</button>
+        </div>
+
         <div id="map">
           <div class="map-fallback" id="mapFallback">
-            Map tiles require an internet connection to load Leaflet and CartoDB basemaps. All verified addresses remain fully browsable in the regional tables below.
+            Map tiles require an internet connection to load Leaflet and Esri basemaps. All entries remain editable in the tables below.
           </div>
         </div>
       </div>
@@ -673,7 +978,7 @@
     <section id="sec-caribbean" class="dir-section">
       <div class="section-head">
         <h2>Caribbean &amp; West Indies</h2>
-        <span class="section-note">Click any row to fly to its pin on the map</span>
+        <span class="section-note">Click any row to locate, or use Edit / Delete to update</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -683,7 +988,7 @@
               <th>Place / Retailer</th>
               <th>Type</th>
               <th>Address / Details</th>
-              <th>Map</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="tbody-caribbean"></tbody>
@@ -705,7 +1010,7 @@
               <th>Place / Retailer</th>
               <th>Type</th>
               <th>Address / Details</th>
-              <th>Map</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="tbody-central"></tbody>
@@ -727,7 +1032,7 @@
               <th>Place / Retailer</th>
               <th>Type</th>
               <th>Address / Details</th>
-              <th>Map</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="tbody-south"></tbody>
@@ -748,7 +1053,7 @@
               <th>Territory</th>
               <th>Status</th>
               <th>Nearest Confirmed Option</th>
-              <th>Map</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="tbody-gaps"></tbody>
@@ -764,20 +1069,126 @@
           </ul>
         </div>
         <div class="callout">
-          <h3>Online Shipping &amp; Verification Caveats</h3>
+          <h3>Online Shipping &amp; Local Edits</h3>
           <ul>
-            <li><strong>French DOM shipping:</strong> <code>sisley-paris.com/fr-FR</code> standard checkout covers mainland France, Monaco, and Corsica only, not Martinique, Guadeloupe, or French Guiana.</li>
+            <li><strong>Local edits:</strong> Changes made via Add, Edit, or Delete are saved in this browser's local storage. Use <strong>Export JSON</strong> to back up or share your updated list.</li>
+            <li><strong>French DOM shipping:</strong> <code>sisley-paris.com/fr-FR</code> standard checkout covers mainland France, Monaco, and Corsica only.</li>
             <li><strong>US territories:</strong> <code>sisley-paris.com/en-US/</code> ships directly to Puerto Rico and the US Virgin Islands.</li>
-            <li><strong>Store locator check:</strong> Confirm live stock by phone before visiting regional partners like Nocibe Roger Albert.</li>
           </ul>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Add / Edit Entry Modal -->
+  <div class="modal-backdrop" id="entryModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="entryModalTitle">Add Location Entry</h3>
+      </div>
+      <form id="entryForm" novalidate>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="fName">Place / Retailer Name *</label>
+              <input id="fName" name="name" type="text" required placeholder="e.g. Parfumerie L'Avenue" />
+            </div>
+            <div class="field">
+              <label for="fTerritory">Territory / Country *</label>
+              <input id="fTerritory" name="territory" type="text" required placeholder="e.g. Martinique" />
+            </div>
+            <div class="field">
+              <label for="fRegion">Directory Section *</label>
+              <select id="fRegion" name="region" required>
+                <option value="caribbean">Caribbean &amp; West Indies</option>
+                <option value="central">Central America</option>
+                <option value="south">Northern South America</option>
+                <option value="gap">Coverage Gaps (No Store)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fCategory">Pin Category *</label>
+              <select id="fCategory" name="category" required>
+                <option value="official">Official Boutique / Spa</option>
+                <option value="retail" selected>Confirmed Retailer</option>
+                <option value="dutyfree">Airport Duty-Free</option>
+                <option value="verify">Call Ahead / Online Only</option>
+                <option value="gap">No-Store Gap</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fTypeLabel">Badge Label *</label>
+              <input id="fTypeLabel" name="typeLabel" type="text" required placeholder="e.g. Confirmed Retail" />
+            </div>
+            <div class="field">
+              <label for="fUrl">Website URL (optional)</label>
+              <input id="fUrl" name="url" type="url" placeholder="https://..." />
+            </div>
+            <div class="field full">
+              <label for="fAddress">Address / Location Details *</label>
+              <div class="input-with-btn">
+                <input id="fAddress" name="address" type="text" required placeholder="Street, mall, or city" />
+                <button class="btn-secondary" id="geocodeBtn" type="button" style="padding:7px 11px;font-size:12.5px">Find Coords</button>
+              </div>
+              <div class="geo-status" id="geoStatus"></div>
+            </div>
+            <div class="field">
+              <label for="fLat">Latitude *</label>
+              <input id="fLat" name="lat" type="number" step="any" min="-90" max="90" required placeholder="e.g. 14.6025" />
+            </div>
+            <div class="field">
+              <label for="fLng">Longitude *</label>
+              <input id="fLng" name="lng" type="number" step="any" min="-180" max="180" required placeholder="e.g. -61.0842" />
+            </div>
+            <div class="field full">
+              <div class="helper-row">
+                <span>Need coordinates? Click the map directly or use Find Coords above.</span>
+                <button class="btn-secondary" id="pickOnMapBtn" type="button" style="padding:6px 10px;font-size:12px">Pick on Map</button>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="fNotes">Notes (hours, phone, stock info)</label>
+              <textarea id="fNotes" name="notes" placeholder="e.g. Confirmed skincare &amp; fragrances; call ahead for Hair Rituel."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary spacer" id="modalDeleteBtn" type="button" style="display:none;color:var(--danger);border-color:var(--danger-soft)">Delete</button>
+          <button class="btn-secondary" id="cancelEntryBtn" type="button">Cancel</button>
+          <button class="btn-primary" id="saveEntryBtn" type="submit">Add Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete / Reset Modal (Cancel placed directly beside Confirm) -->
+  <div class="modal-backdrop" id="confirmModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirm Action</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0;font-size:14px;color:var(--text-muted)"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="confirmCancelBtn" type="button">Cancel</button>
+        <button class="btn-danger" id="confirmProceedBtn" type="button">Delete Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" />
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" style="display:none">Undo</button>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
-    const PLACES = [
+    const STORAGE_KEY = "sisley_regional_map_places_v1";
+
+    const DEFAULT_PLACES = [
       // Caribbean & West Indies
       {
         id: "stbarth-boutique",
@@ -1187,7 +1598,7 @@
         url: "https://www.nocibe.fr/"
       },
 
-      // Coverage Gaps (No confirmed physical store)
+      // Coverage Gaps
       { id: "gap-gy", region: "gap", territory: "Guyana", name: "No confirmed store (Georgetown)", category: "gap", typeLabel: "No Store", lat: 6.8013, lng: -58.1551, address: "No official Sisley boutique, spa, or indexed stockist.", notes: "Nearest options: French Guiana (call ahead), Colombia, French Antilles, or US/international shipping." },
       { id: "gap-sr", region: "gap", territory: "Suriname", name: "No confirmed store (Paramaribo)", category: "gap", typeLabel: "No Store", lat: 5.8520, lng: -55.2038, address: "No official Sisley boutique, spa, or indexed stockist.", notes: "Nearest options: French Guiana (call ahead), Aruba, Colombia, or international shipping." },
       { id: "gap-ve", region: "gap", territory: "Venezuela", name: "No confirmed store (Caracas)", category: "gap", typeLabel: "No Store", lat: 10.4806, lng: -66.9036, address: "No official Sisley stockist (Las Villas shows no Sisley listings).", notes: "Nearest options: Colombia (Bogotá/Cartagena), Aruba (Maggy's / AUA), or international couriers." },
@@ -1202,6 +1613,14 @@
       { id: "gap-ni", region: "gap", territory: "Nicaragua", name: "No confirmed store (Managua)", category: "gap", typeLabel: "No Store", lat: 12.1150, lng: -86.2362, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Panama (Félix B. Maduro) or Costa Rica (verify stock)." },
       { id: "gap-bz", region: "gap", territory: "Belize", name: "No confirmed store (Belize City)", category: "gap", typeLabel: "No Store", lat: 17.5046, lng: -88.1962, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Mexico, Grand Cayman, or US shipping." }
     ];
+
+    const DEFAULT_LABELS = {
+      official: "Official Boutique / Spa",
+      retail: "Confirmed Retail",
+      dutyfree: "Airport Duty-Free",
+      verify: "Call Ahead",
+      gap: "No Store"
+    };
 
     const VIEWS = {
       "all": { center: [14.5, -72.5], zoom: 4 },
@@ -1220,13 +1639,69 @@
       gap: "#64748b"
     };
 
+    let places = loadPlaces();
     const activeFilters = new Set(["official", "retail", "dutyfree", "verify", "gap"]);
     let map = null;
     let tileLayer = null;
     let labelLayer = null;
     const markersById = new Map();
 
-    // Theme handling (respects OS prefers-color-scheme on first load)
+    // Editing & undo state
+    let editingId = null;
+    let pickingLocation = false;
+    let lastDeleted = null;
+    let toastTimer = null;
+    let pendingConfirmAction = null;
+
+    function cloneDefaults() {
+      return DEFAULT_PLACES.map((p) => ({ ...p }));
+    }
+
+    function loadPlaces() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaults();
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (_) {}
+      return cloneDefaults();
+    }
+
+    function savePlaces() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(places));
+      } catch (_) {}
+      updateStorageNote();
+    }
+
+    function updateStorageNote() {
+      const note = document.getElementById("storageNote");
+      if (!note) return;
+      const hasCustom = !!localStorage.getItem(STORAGE_KEY);
+      note.textContent = hasCustom
+        ? "Saved locally in this browser. Export JSON to back up or share edits."
+        : "Showing default dataset. Any add, edit, or delete saves locally.";
+    }
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(raw) {
+      if (!raw) return "";
+      try {
+        const u = new URL(raw.trim());
+        if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+      } catch (_) {}
+      return "";
+    }
+
+    // Theme handling
     const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     let currentTheme = prefersDark ? "dark" : "light";
 
@@ -1262,22 +1737,38 @@
       }).addTo(map);
     }
 
-    function makePopupHtml(p) {
+    function makePopupNode(p) {
+      const wrap = document.createElement("div");
+      wrap.className = "popup-box";
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
-      const siteLink = p.url ? `<a href="${p.url}" target="_blank" rel="noopener">Website &nearr;</a>` : "";
-      return `
-        <div class="popup-box">
-          <span class="badge ${p.category}">${p.typeLabel}</span>
-          <div class="popup-title">${p.name}</div>
-          <div class="popup-sub">${p.territory}</div>
-          <div class="popup-addr">${p.address}</div>
-          <div class="popup-sub" style="margin-bottom:8px">${p.notes}</div>
-          <div class="popup-links">
-            <a href="${mapsUrl}" target="_blank" rel="noopener">Google Maps &nearr;</a>
-            ${siteLink}
-          </div>
+      const href = safeUrl(p.url);
+      const siteLink = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">Website &nearr;</a>` : "";
+
+      wrap.innerHTML = `
+        <span class="badge ${esc(p.category)}">${esc(p.typeLabel)}</span>
+        <div class="popup-title">${esc(p.name)}</div>
+        <div class="popup-sub">${esc(p.territory)}</div>
+        <div class="popup-addr">${esc(p.address)}</div>
+        <div class="popup-sub" style="margin-bottom:8px">${esc(p.notes || "")}</div>
+        <div class="popup-links">
+          <a href="${esc(mapsUrl)}" target="_blank" rel="noopener">Google Maps &nearr;</a>
+          ${siteLink}
+        </div>
+        <div class="popup-actions">
+          <button class="pin-btn" data-pop-edit="${esc(p.id)}" type="button">Edit</button>
+          <button class="pin-btn del-btn" data-pop-del="${esc(p.id)}" type="button">Delete</button>
         </div>
       `;
+
+      wrap.querySelector("[data-pop-edit]").addEventListener("click", () => {
+        if (map) map.closePopup();
+        openEntryModal(p.id);
+      });
+      wrap.querySelector("[data-pop-del]").addEventListener("click", () => {
+        if (map) map.closePopup();
+        askDeleteEntry(p.id);
+      });
+      return wrap;
     }
 
     function initMap() {
@@ -1292,19 +1783,38 @@
       });
       updateBasemap();
 
-      PLACES.forEach((p) => {
+      map.on("click", (e) => {
+        if (!pickingLocation) return;
+        const lat = Number(e.latlng.lat.toFixed(5));
+        const lng = Number(e.latlng.lng.toFixed(5));
+        document.getElementById("fLat").value = lat;
+        document.getElementById("fLng").value = lng;
+        setGeoStatus(`Picked coordinates: ${lat}, ${lng}`, false);
+        endPickMode(true);
+      });
+
+      rebuildMarkers();
+    }
+
+    function rebuildMarkers() {
+      if (!map || typeof L === "undefined") return;
+      markersById.forEach(({ marker }) => {
+        if (map.hasLayer(marker)) map.removeLayer(marker);
+      });
+      markersById.clear();
+
+      places.forEach((p) => {
         const isGap = p.category === "gap";
-        const marker = L.circleMarker([p.lat, p.lng], {
+        const marker = L.circleMarker([Number(p.lat), Number(p.lng)], {
           radius: p.category === "official" ? 9 : (isGap ? 6 : 7.5),
           color: isGap ? COLORS.gap : "#ffffff",
-          weight: isGap ? 2 : 2,
+          weight: 2,
           dashArray: isGap ? "3 3" : null,
-          fillColor: COLORS[p.category],
+          fillColor: COLORS[p.category] || COLORS.retail,
           fillOpacity: isGap ? 0.18 : 0.92
         });
-        marker.bindPopup(makePopupHtml(p), { maxWidth: 290 });
+        marker.bindPopup(() => makePopupNode(p), { maxWidth: 300 });
         marker.bindTooltip(`${p.name} (${p.territory})`, { direction: "top", offset: [0, -6] });
-        marker.addTo(map);
         markersById.set(p.id, { marker, data: p });
       });
 
@@ -1315,15 +1825,42 @@
       let shown = 0;
       markersById.forEach(({ marker, data }) => {
         const visible = activeFilters.has(data.category);
-        if (visible) {
-          if (!map.hasLayer(marker)) marker.addTo(map);
-          shown++;
-        } else {
-          if (map.hasLayer(marker)) map.removeLayer(marker);
+        if (map) {
+          if (visible) {
+            if (!map.hasLayer(marker)) marker.addTo(map);
+            shown++;
+          } else if (map.hasLayer(marker)) {
+            map.removeLayer(marker);
+          }
         }
       });
+      if (!map) {
+        shown = places.filter((p) => activeFilters.has(p.category)).length;
+      }
       const readout = document.getElementById("visibleReadout");
-      if (readout) readout.textContent = `Showing ${shown} of ${PLACES.length} pins`;
+      if (readout) readout.textContent = `Showing ${shown} of ${places.length} pins`;
+    }
+
+    function syncCounts() {
+      const byCat = { official: 0, retail: 0, dutyfree: 0, verify: 0, gap: 0 };
+      const byReg = { caribbean: 0, central: 0, south: 0, gap: 0 };
+      places.forEach((p) => {
+        if (byCat[p.category] !== undefined) byCat[p.category]++;
+        if (byReg[p.region] !== undefined) byReg[p.region]++;
+      });
+      document.getElementById("tocCountAll").textContent = places.length;
+      document.getElementById("tocCountCaribbean").textContent = byReg.caribbean;
+      document.getElementById("tocCountCentral").textContent = byReg.central;
+      document.getElementById("tocCountSouth").textContent = byReg.south;
+      document.getElementById("tocCountGaps").textContent = byReg.gap;
+      document.getElementById("statOfficial").textContent = byCat.official;
+      document.getElementById("statRetail").textContent = byCat.retail;
+      document.getElementById("statDutyFree").textContent = byCat.dutyfree;
+      document.getElementById("statGaps").textContent = byCat.gap;
+      document.querySelectorAll("[data-count]").forEach((el) => {
+        const key = el.getAttribute("data-count");
+        el.textContent = byCat[key] || 0;
+      });
     }
 
     function focusPlace(id) {
@@ -1337,7 +1874,7 @@
       }
       document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
       const targetZoom = entry.data.category === "gap" ? 6 : 11;
-      map.flyTo([entry.data.lat, entry.data.lng], targetZoom, { duration: 0.7 });
+      map.flyTo([Number(entry.data.lat), Number(entry.data.lng)], targetZoom, { duration: 0.7 });
       setTimeout(() => entry.marker.openPopup(), 450);
     }
 
@@ -1349,30 +1886,400 @@
         gap: document.getElementById("tbody-gaps")
       };
 
-      PLACES.forEach((p) => {
+      Object.values(buckets).forEach((tb) => { tb.innerHTML = ""; });
+
+      const counts = { caribbean: 0, central: 0, south: 0, gap: 0 };
+
+      places.forEach((p) => {
+        const target = buckets[p.region] || buckets.caribbean;
+        counts[p.region] = (counts[p.region] || 0) + 1;
+
         const tr = document.createElement("tr");
         tr.className = "clickable-row";
-        tr.addEventListener("click", () => focusPlace(p.id));
+        tr.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          focusPlace(p.id);
+        });
+
+        const actionsHtml = `
+          <div class="row-actions">
+            <button class="pin-btn" data-act="locate" type="button">Locate</button>
+            <button class="pin-btn" data-act="edit" type="button">Edit</button>
+            <button class="pin-btn del-btn" data-act="delete" type="button">Delete</button>
+          </div>
+        `;
 
         if (p.region === "gap") {
           tr.innerHTML = `
-            <td><strong>${p.territory}</strong></td>
-            <td><span class="badge gap">${p.typeLabel}</span></td>
-            <td>${p.notes}</td>
-            <td><button class="pin-btn" type="button">Locate</button></td>
+            <td><strong>${esc(p.territory)}</strong><div style="font-size:12px;color:var(--text-muted)">${esc(p.name)}</div></td>
+            <td><span class="badge ${esc(p.category)}">${esc(p.typeLabel)}</span></td>
+            <td>${esc(p.notes || p.address)}</td>
+            <td>${actionsHtml}</td>
           `;
         } else {
           tr.innerHTML = `
-            <td><strong>${p.territory}</strong></td>
-            <td>${p.name}</td>
-            <td><span class="badge ${p.category}">${p.typeLabel}</span></td>
-            <td>${p.address}<div style="font-size:12px;color:var(--text-muted);margin-top:2px">${p.notes}</div></td>
-            <td><button class="pin-btn" type="button">Locate</button></td>
+            <td><strong>${esc(p.territory)}</strong></td>
+            <td>${esc(p.name)}</td>
+            <td><span class="badge ${esc(p.category)}">${esc(p.typeLabel)}</span></td>
+            <td>${esc(p.address)}<div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(p.notes || "")}</div></td>
+            <td>${actionsHtml}</td>
           `;
         }
-        buckets[p.region].appendChild(tr);
+
+        tr.querySelector('[data-act="locate"]').addEventListener("click", () => focusPlace(p.id));
+        tr.querySelector('[data-act="edit"]').addEventListener("click", () => openEntryModal(p.id));
+        tr.querySelector('[data-act="delete"]').addEventListener("click", () => askDeleteEntry(p.id));
+        target.appendChild(tr);
+      });
+
+      Object.entries(buckets).forEach(([key, tb]) => {
+        if (!counts[key]) {
+          const cols = key === "gap" ? 4 : 5;
+          tb.innerHTML = `<tr class="empty-row"><td colspan="${cols}">No entries in this section. Use "+ Add Entry" to add one.</td></tr>`;
+        }
       });
     }
+
+    function rerenderAll() {
+      syncCounts();
+      renderTables();
+      rebuildMarkers();
+    }
+
+    // Toast with optional Undo
+    function showToast(msg, withUndo = false) {
+      const toast = document.getElementById("toast");
+      const text = document.getElementById("toastText");
+      const undoBtn = document.getElementById("toastUndoBtn");
+      text.textContent = msg;
+      undoBtn.style.display = withUndo ? "inline-block" : "none";
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, withUndo ? 6500 : 3500);
+    }
+
+    document.getElementById("toastUndoBtn").addEventListener("click", () => {
+      if (!lastDeleted) return;
+      places.splice(lastDeleted.index, 0, lastDeleted.item);
+      const restored = lastDeleted.item;
+      lastDeleted = null;
+      savePlaces();
+      rerenderAll();
+      showToast(`Restored "${restored.name}"`, false);
+    });
+
+    // Add / Edit Modal logic
+    const entryBackdrop = document.getElementById("entryModalBackdrop");
+    const entryForm = document.getElementById("entryForm");
+    const fCategory = document.getElementById("fCategory");
+    const fTypeLabel = document.getElementById("fTypeLabel");
+    let userEditedTypeLabel = false;
+
+    fTypeLabel.addEventListener("input", () => { userEditedTypeLabel = true; });
+    fCategory.addEventListener("change", () => {
+      if (!userEditedTypeLabel && !editingId) {
+        fTypeLabel.value = DEFAULT_LABELS[fCategory.value] || "Confirmed Retail";
+      }
+      if (fCategory.value === "gap" && !editingId) {
+        document.getElementById("fRegion").value = "gap";
+      }
+    });
+
+    function setGeoStatus(msg, isErr) {
+      const el = document.getElementById("geoStatus");
+      el.textContent = msg || "";
+      el.classList.toggle("err", !!isErr);
+    }
+
+    function openEntryModal(id = null) {
+      editingId = id;
+      userEditedTypeLabel = false;
+      setGeoStatus("", false);
+
+      const title = document.getElementById("entryModalTitle");
+      const saveBtn = document.getElementById("saveEntryBtn");
+      const delBtn = document.getElementById("modalDeleteBtn");
+
+      if (id) {
+        const p = places.find((x) => x.id === id);
+        if (!p) return;
+        title.textContent = "Edit Entry";
+        saveBtn.textContent = "Save Changes";
+        delBtn.style.display = "inline-flex";
+        document.getElementById("fName").value = p.name || "";
+        document.getElementById("fTerritory").value = p.territory || "";
+        document.getElementById("fRegion").value = p.region || "caribbean";
+        document.getElementById("fCategory").value = p.category || "retail";
+        document.getElementById("fTypeLabel").value = p.typeLabel || DEFAULT_LABELS[p.category] || "";
+        document.getElementById("fUrl").value = p.url || "";
+        document.getElementById("fAddress").value = p.address || "";
+        document.getElementById("fLat").value = p.lat;
+        document.getElementById("fLng").value = p.lng;
+        document.getElementById("fNotes").value = p.notes || "";
+      } else {
+        title.textContent = "Add Location Entry";
+        saveBtn.textContent = "Add Entry";
+        delBtn.style.display = "none";
+        entryForm.reset();
+        document.getElementById("fRegion").value = "caribbean";
+        document.getElementById("fCategory").value = "retail";
+        document.getElementById("fTypeLabel").value = DEFAULT_LABELS.retail;
+      }
+
+      entryBackdrop.classList.add("open");
+      setTimeout(() => document.getElementById("fName").focus(), 30);
+    }
+
+    function closeEntryModal() {
+      entryBackdrop.classList.remove("open");
+      if (pickingLocation) endPickMode(false);
+    }
+
+    function startPickMode() {
+      if (!map) {
+        setGeoStatus("Map is unavailable offline; enter Latitude and Longitude manually.", true);
+        return;
+      }
+      pickingLocation = true;
+      entryBackdrop.classList.remove("open");
+      document.getElementById("pickBanner").classList.add("active");
+      document.getElementById("map").classList.add("picking-cursor");
+      document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function endPickMode(reopenModal) {
+      pickingLocation = false;
+      document.getElementById("pickBanner").classList.remove("active");
+      document.getElementById("map").classList.remove("picking-cursor");
+      if (reopenModal) entryBackdrop.classList.add("open");
+    }
+
+    document.getElementById("pickOnMapBtn").addEventListener("click", startPickMode);
+    document.getElementById("cancelPickBtn").addEventListener("click", () => endPickMode(true));
+
+    // Free OpenStreetMap Nominatim address geocoder
+    document.getElementById("geocodeBtn").addEventListener("click", async () => {
+      const addr = document.getElementById("fAddress").value.trim();
+      const terr = document.getElementById("fTerritory").value.trim();
+      const query = [addr, terr].filter(Boolean).join(", ");
+      if (!query) {
+        setGeoStatus("Enter an address or territory first.", true);
+        return;
+      }
+      const btn = document.getElementById("geocodeBtn");
+      btn.disabled = true;
+      setGeoStatus("Looking up coordinates...", false);
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`, {
+          headers: { "Accept": "application/json" }
+        });
+        if (!res.ok) throw new Error("Lookup failed");
+        const data = await res.json();
+        if (!data.length) {
+          setGeoStatus("No match found. Try a shorter city name or use Pick on Map.", true);
+        } else {
+          const lat = Number(parseFloat(data[0].lat).toFixed(5));
+          const lng = Number(parseFloat(data[0].lon).toFixed(5));
+          document.getElementById("fLat").value = lat;
+          document.getElementById("fLng").value = lng;
+          setGeoStatus(`Found: ${data[0].display_name.slice(0, 72)}`, false);
+        }
+      } catch (_) {
+        setGeoStatus("Could not reach geocoder. Use Pick on Map or enter coordinates.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    entryForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("fName").value.trim();
+      const territory = document.getElementById("fTerritory").value.trim();
+      const region = document.getElementById("fRegion").value;
+      const category = document.getElementById("fCategory").value;
+      const typeLabel = document.getElementById("fTypeLabel").value.trim() || DEFAULT_LABELS[category];
+      const address = document.getElementById("fAddress").value.trim();
+      const lat = parseFloat(document.getElementById("fLat").value);
+      const lng = parseFloat(document.getElementById("fLng").value);
+      const notes = document.getElementById("fNotes").value.trim();
+      const rawUrl = document.getElementById("fUrl").value.trim();
+      const url = rawUrl ? safeUrl(rawUrl) : "";
+
+      if (!name || !territory || !address) {
+        setGeoStatus("Name, Territory, and Address are required.", true);
+        return;
+      }
+      if (Number.isNaN(lat) || Number.isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        setGeoStatus("Valid Latitude (-90..90) and Longitude (-180..180) are required. Use Find Coords or Pick on Map.", true);
+        return;
+      }
+      if (rawUrl && !url) {
+        setGeoStatus("Website URL must start with http:// or https://.", true);
+        return;
+      }
+
+      let targetId = editingId;
+      if (editingId) {
+        const idx = places.findIndex((p) => p.id === editingId);
+        if (idx !== -1) {
+          places[idx] = { id: editingId, region, territory, name, category, typeLabel, lat, lng, address, notes, url };
+        }
+        showToast(`Updated "${name}"`, false);
+      } else {
+        targetId = "custom-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+        places.unshift({ id: targetId, region, territory, name, category, typeLabel, lat, lng, address, notes, url });
+        showToast(`Added "${name}"`, false);
+      }
+
+      savePlaces();
+      rerenderAll();
+      closeEntryModal();
+      if (map) focusPlace(targetId);
+    });
+
+    document.getElementById("cancelEntryBtn").addEventListener("click", closeEntryModal);
+    document.getElementById("modalDeleteBtn").addEventListener("click", () => {
+      if (!editingId) return;
+      const id = editingId;
+      closeEntryModal();
+      askDeleteEntry(id);
+    });
+    entryBackdrop.addEventListener("click", (e) => {
+      if (e.target === entryBackdrop) closeEntryModal();
+    });
+
+    // Confirmation dialog (Delete / Reset)
+    const confirmBackdrop = document.getElementById("confirmModalBackdrop");
+
+    function openConfirm({ title, message, confirmLabel, onConfirm }) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      document.getElementById("confirmProceedBtn").textContent = confirmLabel;
+      pendingConfirmAction = onConfirm;
+      confirmBackdrop.classList.add("open");
+    }
+
+    function closeConfirm() {
+      confirmBackdrop.classList.remove("open");
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirm);
+    document.getElementById("confirmProceedBtn").addEventListener("click", () => {
+      const fn = pendingConfirmAction;
+      closeConfirm();
+      if (fn) fn();
+    });
+    confirmBackdrop.addEventListener("click", (e) => {
+      if (e.target === confirmBackdrop) closeConfirm();
+    });
+
+    function askDeleteEntry(id) {
+      const idx = places.findIndex((p) => p.id === id);
+      if (idx === -1) return;
+      const item = places[idx];
+      openConfirm({
+        title: "Delete Entry",
+        message: `Remove "${item.name}" (${item.territory}) from the map and directory? You can undo right after deleting.`,
+        confirmLabel: "Delete Entry",
+        onConfirm: () => {
+          const curIdx = places.findIndex((p) => p.id === id);
+          if (curIdx === -1) return;
+          const [removed] = places.splice(curIdx, 1);
+          lastDeleted = { item: removed, index: curIdx };
+          savePlaces();
+          rerenderAll();
+          showToast(`Deleted "${removed.name}"`, true);
+        }
+      });
+    }
+
+    function askResetDefaults() {
+      openConfirm({
+        title: "Reset to Default Dataset",
+        message: "Restore all 44 original entries and discard local additions, edits, and deletions?",
+        confirmLabel: "Reset Defaults",
+        onConfirm: () => {
+          localStorage.removeItem(STORAGE_KEY);
+          places = cloneDefaults();
+          lastDeleted = null;
+          updateStorageNote();
+          rerenderAll();
+          showToast("Restored default 44 entries", false);
+        }
+      });
+    }
+
+    // Export / Import JSON
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(places, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sisley-regional-map-entries.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Exported sisley-regional-map-entries.json", false);
+    }
+
+    const importInput = document.getElementById("importFileInput");
+    importInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data)) throw new Error("Invalid format");
+        const valid = data.filter((p) => p && p.name && p.territory && typeof Number(p.lat) === "number" && !Number.isNaN(Number(p.lat)) && !Number.isNaN(Number(p.lng)));
+        if (!valid.length) throw new Error("No valid entries");
+        places = valid.map((p, i) => ({
+          id: p.id || `imp-${Date.now()}-${i}`,
+          region: ["caribbean", "central", "south", "gap"].includes(p.region) ? p.region : "caribbean",
+          territory: String(p.territory),
+          name: String(p.name),
+          category: ["official", "retail", "dutyfree", "verify", "gap"].includes(p.category) ? p.category : "retail",
+          typeLabel: String(p.typeLabel || DEFAULT_LABELS[p.category] || "Confirmed Retail"),
+          lat: Number(p.lat),
+          lng: Number(p.lng),
+          address: String(p.address || ""),
+          notes: String(p.notes || ""),
+          url: safeUrl(p.url || "")
+        }));
+        savePlaces();
+        rerenderAll();
+        showToast(`Imported ${places.length} entries`, false);
+      } catch (_) {
+        showToast("Import failed: choose a valid exported JSON file", false);
+      } finally {
+        importInput.value = "";
+      }
+    });
+
+    // Global Escape key closes active modal or pick mode
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (confirmBackdrop.classList.contains("open")) {
+        closeConfirm();
+      } else if (entryBackdrop.classList.contains("open")) {
+        closeEntryModal();
+      } else if (pickingLocation) {
+        endPickMode(true);
+      }
+    });
+
+    // Wire buttons
+    document.getElementById("headerAddBtn").addEventListener("click", () => openEntryModal(null));
+    document.getElementById("sideAddBtn").addEventListener("click", () => openEntryModal(null));
+    document.getElementById("exportBtn").addEventListener("click", exportJson);
+    document.getElementById("mobileExportBtn").addEventListener("click", exportJson);
+    document.getElementById("importBtn").addEventListener("click", () => importInput.click());
+    document.getElementById("mobileImportBtn").addEventListener("click", () => importInput.click());
+    document.getElementById("resetBtn").addEventListener("click", askResetDefaults);
+    document.getElementById("mobileResetBtn").addEventListener("click", askResetDefaults);
 
     // Wire filter chips
     document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
@@ -1426,28 +2333,8 @@
     }
     window.addEventListener("scroll", updateScrollSpy, { passive: true });
 
-    function syncCounts() {
-      const byCat = {};
-      const byReg = {};
-      PLACES.forEach((p) => {
-        byCat[p.category] = (byCat[p.category] || 0) + 1;
-        byReg[p.region] = (byReg[p.region] || 0) + 1;
-      });
-      document.getElementById("tocCountAll").textContent = PLACES.length;
-      document.getElementById("tocCountCaribbean").textContent = byReg.caribbean || 0;
-      document.getElementById("tocCountCentral").textContent = byReg.central || 0;
-      document.getElementById("tocCountSouth").textContent = byReg.south || 0;
-      document.getElementById("tocCountGaps").textContent = byReg.gap || 0;
-      document.getElementById("statOfficial").textContent = byCat.official || 0;
-      document.getElementById("statRetail").textContent = byCat.retail || 0;
-      document.getElementById("statDutyFree").textContent = byCat.dutyfree || 0;
-      document.getElementById("statGaps").textContent = byCat.gap || 0;
-      document.querySelectorAll("[data-count]").forEach((el) => {
-        el.textContent = byCat[el.getAttribute("data-count")] || 0;
-      });
-    }
-
     // Boot
+    updateStorageNote();
     syncCounts();
     applyTheme(currentTheme);
     renderTables();
