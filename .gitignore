@@ -1,0 +1,12 @@
+# Runtime & OS files (Rule D-0031: all runtime artifacts live inside project root, gitignored)
+logs/
+state/
+cache/
+tmp/
+.DS_Store
+*.bak
+*.log
+__pycache__/
+*.pyc
+agent-system/status-page/.cache/
+agent-system/dist/

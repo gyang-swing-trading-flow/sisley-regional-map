@@ -22,8 +22,8 @@
       --border: #e5e1d8;
       --text: #181715;
       --text-muted: #5e5a52;
-      --accent: #a6741e;
-      --accent-soft: rgba(166, 116, 30, 0.12);
+      --accent: #8a5d0e;
+      --accent-soft: rgba(138, 93, 14, 0.11);
       --ok: #0f8a65;
       --ok-soft: rgba(15, 138, 101, 0.13);
       --danger: #dc2626;
@@ -145,6 +145,23 @@
       letter-spacing: 0.09em;
       text-transform: uppercase;
       color: var(--accent);
+    }
+    .brand-app-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--accent);
+      margin-top: 5px;
+      line-height: 1.2;
+    }
+    .brand-subdued {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
     .brand-title {
       font-size: 14.5px;
@@ -1630,7 +1647,7 @@
     .partner-select.is-active-control {
       border-color: var(--accent);
       background: var(--accent-soft);
-      box-shadow: inset 3px 0 0 var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
       font-weight: 700;
     }
     .partner-select.is-active-control {
@@ -1935,7 +1952,8 @@
       <div class="brand-row">
         <div>
           <svg class="sisley-wordmark" viewBox="0 0 137 40" role="img" aria-label="Sisley Paris"><use href="#sisley-wordmark"></use></svg>
-          <span class="brand-eyebrow">Atlas Aliz&eacute;s</span>
+          <div class="brand-app-name">Sisley Atlas Aliz&eacute;s</div>
+          <span class="brand-subdued">Regional Retail Atlas</span>
         </div>
         <button class="sidebar-close-btn" id="sidebarCloseBtn" type="button" aria-label="Close menu" title="Close menu">&times;</button>
       </div>
@@ -2040,11 +2058,11 @@
         <div class="sisley-header-bar">
           <svg class="sisley-wordmark" viewBox="0 0 137 40" role="img" aria-label="Sisley Paris"><use href="#sisley-wordmark"></use></svg>
           <span class="sisley-header-divider" aria-hidden="true"></span>
-          <span class="brand-eyebrow">Caribbean &middot; Central America &middot; N. South America</span>
+          <span class="brand-subdued" style="margin-top:0">Regional Retail Atlas</span>
         </div>
         <h1>Sisley Atlas Aliz&eacute;s</h1>
         <p class="subtitle">
-          Market potential index (MQ/GP = 100), 150 curated B2B target partners, and verified boutiques, spas &amp; duty-free counters.
+          Caribbean, Central America &amp; Northern South America &middot; Market potential index (MQ/GP = 100), 150 curated B2B target partners, and verified boutiques, spas &amp; duty-free counters.
         </p>
       </div>
       <div class="header-actions">

@@ -1,0 +1,8 @@
+{
+  "telemetry": false,
+  "mode": "operate",
+  "waivers": [
+    "radial-halo",
+    "dark-glow"
+  ]
+}

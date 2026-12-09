@@ -1,0 +1,6 @@
+# System changelog
+
+One line per approved change to the system: rules, roles, departments, tiers, approvals, upgrades.
+
+- 2026-12-09: System created with system-forge v1.16.0.
+- 2026-12-09: P-001 approved → agent-system/checks.md C-001 (from initial system-forge setup)
