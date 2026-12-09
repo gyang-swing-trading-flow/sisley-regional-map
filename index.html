@@ -9,6 +9,7 @@
   <meta property="og:title" content="Sisley Paris Store &amp; Spa Map: Caribbean, Central America &amp; N. South America" />
   <meta property="og:description" content="Editable regional atlas with search, Google Sheet sync, map pin picker, and Google Maps KML export." />
   <meta property="og:url" content="https://gyang-swing-trading-flow.github.io/sisley-regional-map/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23111317%22%2F%3E%3Cg%20transform%3D%22translate(3.5%2C4)%22%20fill%3D%22%23d8a244%22%3E%3Cpath%20d%3D%22M9.94471%2020.994C7.92025%2020.9719%205.91767%2020.6853%203.96981%2020.1453C2.2408%2019.6713%201.00424%2018.1281%200.916695%2016.3315C0.883866%2016.0339%200.872923%2015.7473%200.894809%2015.4497L0.927638%2015.1631H4.19961C5.99427%2015.1631%207.47158%2015.1631%207.46064%2015.1741C7.44969%2015.1852%207.41687%2015.3284%207.37309%2015.4938C7.18706%2016.0008%207.28555%2016.574%207.63573%2016.9928C8.31419%2017.7644%209.95565%2018.1502%2012.6039%2018.1502C15.2521%2018.1502%2017.1124%2017.7754%2017.966%2017.0479C18.5131%2016.5409%2018.6663%2015.7253%2018.338%2015.0529C17.9988%2014.4026%2017.375%2013.9617%2016.6637%2013.8625C15.9087%2013.7192%2015.1317%2013.6641%2014.3657%2013.6971C8.93795%2013.5538%207.20895%2013.4326%205.33769%2013.0468C4.2215%2012.9256%203.18191%2012.4406%202.36118%2011.669C2.06572%2011.4045%201.82497%2011.0738%201.64988%2010.71C1.24499%209.93847%201.08084%209.0677%201.16839%208.19693C1.12461%207.66785%201.16839%207.13877%201.28876%206.62072C1.3763%206.33413%201.48573%206.04755%201.61705%205.77199C1.97817%205.15473%202.49249%204.63668%203.09436%204.25089C4.73582%203.52341%206.50859%203.13763%208.29231%203.10456C9.68208%202.98331%2015.5913%202.96127%2016.9264%203.07149C18.6335%203.10456%2020.3297%203.45728%2021.9055%204.11862C22.8247%204.62566%2023.4922%205.48541%2023.7548%206.49947C23.8643%206.97343%2023.9299%207.4474%2023.9518%207.92136V8.10875H17.758L17.6596%207.6458C17.4735%206.76401%2017.1343%206.32311%2016.5105%206.13573C15.4819%205.90426%2014.4314%205.81608%2013.3699%205.87119C12.1333%205.78301%2010.8858%205.86017%209.67113%206.08062C9.04738%206.17982%208.4674%206.45538%207.99685%206.86321C7.64667%207.16082%207.47158%207.62376%207.53724%208.0867C7.54818%208.95747%207.85459%209.47553%208.45645%209.65189C10.3496%209.93847%2012.2537%2010.0818%2014.1578%2010.0818C19.1369%2010.2691%2021.9055%2010.677%2023.1749%2011.4375C23.722%2011.7792%2024.1707%2012.2752%2024.4552%2012.8594C25.0352%2014.4246%2025.0242%2016.1441%2024.4333%2017.7093C23.3718%2019.8146%2021.0081%2020.6743%2015.46%2020.9609C14.497%2021.005%2011.0062%2021.016%209.94471%2020.9719V20.994Z%22%20%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -96,22 +97,60 @@
     .brand {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      padding-bottom: 10px;
+      gap: 4px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
+    .sisley-wordmark {
+      display: block;
+      width: auto;
+      height: 26px;
+      fill: currentColor;
+      color: var(--text);
+    }
+    .sisley-header-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .sisley-header-bar .sisley-wordmark {
+      height: 22px;
+    }
+    .sisley-header-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+    }
+    .mobile-brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .mobile-brand-mark svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
     .brand-eyebrow {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
       color: var(--accent);
     }
     .brand-title {
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 700;
       margin: 0;
-      color: var(--text);
+      color: var(--text-muted);
     }
 
     .toc-nav {
@@ -1567,7 +1606,7 @@
     }
     .partner-filter-grid {
       display: grid;
-      grid-template-columns: minmax(190px, 1.3fr) minmax(190px, 1fr) minmax(185px, 1fr);
+      grid-template-columns: minmax(195px, 1.35fr) minmax(175px, 1fr) minmax(195px, 1.1fr) auto;
       gap: 8px;
       align-items: center;
     }
@@ -1581,10 +1620,101 @@
       font-family: inherit;
       font-size: 13px;
       cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, color 0.15s;
     }
     .partner-select:focus {
       outline: none;
       border-color: var(--accent);
+    }
+    .search-wrap.is-active-control .search-input,
+    .partner-select.is-active-control {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 3px 0 0 var(--accent);
+      font-weight: 700;
+    }
+    .partner-select.is-active-control {
+      color: var(--accent);
+    }
+    .partner-quick-reset {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 108px;
+      height: 35px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s, color 0.15s, opacity 0.15s;
+    }
+    .partner-quick-reset svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .partner-quick-reset:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    .partner-quick-reset.has-changes {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      opacity: 1;
+    }
+    .partner-quick-reset.has-changes:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .partner-active-pills {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .partner-active-pills.visible {
+      display: flex;
+    }
+    .active-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(166, 116, 30, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .active-filter-pill {
+      border-color: rgba(216, 162, 68, 0.42);
+    }
+    .active-filter-pill:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .active-filter-pill .pill-x {
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.85;
     }
     .partner-summary-bar {
       display: flex;
@@ -1709,8 +1839,12 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    @media (max-width: 820px) {
+    @media (max-width: 980px) {
+      .partner-filter-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
       .partner-filter-grid { grid-template-columns: 1fr; }
+      .partner-quick-reset { width: 100%; }
     }
 
     /* Option B: Editable Market Status & Field Notes */
@@ -1792,6 +1926,7 @@
   </style>
 </head>
 <body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><symbol id="sisley-wordmark" viewBox="0 0 137 40"><path d="M81.4512 39.9309C80.5938 39.8051 79.8279 39.3136 79.3478 38.5819C79.1992 38.2733 79.1306 37.9303 79.1306 37.5874C79.1534 37.5302 79.302 37.5074 79.7365 37.5074H80.3195L80.3538 37.7474C80.5024 38.6848 81.3712 39.1649 82.903 39.1535C83.6689 39.2335 84.4234 39.0163 85.0293 38.5476C85.3151 38.1704 85.2579 37.6445 84.9036 37.3359C84.252 36.9701 83.5318 36.7529 82.7887 36.7186C81.9771 36.6385 81.1768 36.4556 80.4109 36.1584C79.8165 35.9526 79.4278 35.3811 79.4507 34.7409C79.4507 33.2319 81.0282 32.3517 83.3374 32.5803C83.9319 32.6032 84.5035 32.7518 85.0408 33.0033C85.6581 33.3119 86.0925 33.9064 86.1954 34.5808L86.2297 34.8552H85.6123C85.0636 34.8552 84.995 34.8552 84.995 34.7523C84.9264 34.4094 84.7435 34.0893 84.4692 33.8606C83.5203 33.1747 81.3255 33.3005 80.8339 34.0778C80.6396 34.3751 80.6396 34.7637 80.8339 35.061C81.0854 35.3353 81.3941 35.4268 83.0859 35.724C85.1436 36.0898 85.6238 36.2499 86.0239 36.7186C86.3211 37.0272 86.4583 37.4388 86.4126 37.8617C86.4468 38.1475 86.3897 38.4333 86.2525 38.6848C86.0239 39.0849 85.6695 39.405 85.2351 39.5651C84.4577 39.8966 83.6004 40.0452 82.7544 39.988C82.3086 39.988 81.8627 39.9652 81.4169 39.9194L81.4512 39.9309ZM49.4196 36.307V32.7632H51.8203C54.5182 32.7632 54.7582 32.7861 55.3641 33.1519C55.7185 33.3234 56.0043 33.6091 56.1529 33.975C56.2901 34.215 56.3587 34.5008 56.3358 34.7866C56.3244 35.6326 55.7756 36.3871 54.964 36.65L54.5296 36.8214L52.6434 36.8443L50.7571 36.8672V39.8394H49.4082V36.307H49.4196ZM54.0723 35.8955C54.621 35.804 55.0212 35.3125 54.9983 34.7523C55.0326 34.3522 54.7925 33.9864 54.4267 33.8492C53.6265 33.5863 52.7805 33.5063 51.946 33.5863H50.7571V35.9869H52.2661C52.872 36.0212 53.4779 35.9869 54.0723 35.9069V35.8955ZM56.2901 39.6565C56.3815 39.485 57.5476 37.1072 58.9879 34.1464L59.6624 32.7632H61.1485L61.6744 33.8949C63.0462 36.7872 64.4409 39.7823 64.4409 39.8166C64.2122 39.8508 63.9836 39.8623 63.7435 39.8508H63.0462L62.5889 38.822L62.1317 37.7931H58.4964L58.0277 38.8106L57.559 39.828H56.1872L56.2786 39.6565H56.2901ZM61.0342 35.4268C60.6798 34.6037 60.3712 33.9407 60.3598 33.9407C60.3483 33.9407 59.0794 36.57 58.9765 36.8443C58.9537 36.9129 59.1937 36.9243 60.314 36.9243H61.6858L61.0342 35.4268ZM66.0756 36.307V32.7632H68.602C71.2884 32.7632 71.5514 32.7861 72.2258 33.049C72.9232 33.2662 73.3919 33.9292 73.369 34.6609C73.3919 35.3125 73.0261 35.9298 72.4316 36.2156L72.1801 36.3413L72.4773 36.4785C72.8203 36.6385 73.0718 36.9472 73.1518 37.313C73.1747 37.4273 73.209 37.9189 73.2433 38.399C73.3004 39.3021 73.3576 39.4965 73.5976 39.5765C73.6662 39.5993 73.712 39.6565 73.712 39.7251C73.712 39.828 73.6662 39.8394 72.9232 39.8394H72.1344L72.1001 39.6794C72.0772 39.5879 72.0544 39.485 72.0429 39.4393C72.0315 39.3936 71.9972 38.9706 71.9629 38.4905C71.9058 37.5988 71.8715 37.4731 71.62 37.1987C71.3342 36.89 71.0484 36.8557 69.105 36.8214L67.3331 36.7986V39.8508H66.0527V36.3185L66.0756 36.307ZM71.2084 35.8383C71.5514 35.7469 71.8372 35.5068 71.9858 35.1867C72.0772 34.8323 72.0429 34.4551 71.8829 34.1236C71.62 33.8378 71.2541 33.6663 70.8655 33.6434C70.6254 33.6091 69.7452 33.5863 68.8992 33.5863H67.3674V35.9984L69.1393 35.9641C69.8366 35.9984 70.534 35.9641 71.2199 35.8383H71.2084ZM75.7239 36.307V32.7632H77.0043V39.8394H75.7239V36.307ZM117.815 34.135L117.072 34.0778L116.592 34.0436V30.7855L117.552 30.8198C118.341 30.8998 119.13 30.8084 119.873 30.5455C121.062 30.1111 122.022 29.2194 122.56 28.0762C122.868 27.4475 123.108 26.7844 123.291 26.11L123.325 25.9156L122.925 25.9385C122.708 25.9499 121.954 25.9842 121.256 25.9956L119.987 26.0299L119.53 25.0811C119.279 24.5553 118.787 23.5493 118.444 22.8405C118.101 22.1317 117.621 21.16 117.392 20.6799C117.164 20.1998 116.649 19.1481 116.249 18.3364C115.849 17.5248 115.346 16.4845 115.106 15.9929C114.866 15.5014 114.374 14.4839 113.997 13.7066C111.791 9.20251 111.105 7.77354 111.105 7.70495C111.105 7.67066 112.5 7.6478 114.626 7.6478H118.147L118.821 9.17964C120.536 13.1236 121.794 15.9929 122.445 17.4676C122.834 18.3479 123.337 19.5139 123.554 20.0397C124.297 21.8574 124.869 23.1606 124.926 23.1835C125.166 22.6004 125.372 22.006 125.532 21.4001C125.84 20.4056 126.252 19.1138 126.458 18.5193C127.361 15.9015 128.161 13.5808 128.893 11.4088C129.327 10.117 129.784 8.77953 129.91 8.42515L130.139 7.78498H133.511C135.363 7.76211 136.883 7.77354 136.883 7.78498C136.883 7.79641 136.586 8.60806 136.22 9.57975C135.855 10.5514 135.249 12.1633 134.883 13.1693L133.031 18.1421C132.379 19.8797 131.705 21.6973 131.522 22.1775C129.144 28.5792 128.961 29.0365 128.207 30.2482C126.583 32.8775 124.72 33.8264 120.719 34.0778C119.862 34.135 118.456 34.1464 117.827 34.1007L117.815 34.135ZM9.4659 26.2357C7.35104 26.2129 5.25904 25.9156 3.2242 25.3555C1.41799 24.8639 0.126212 23.2635 0.0347582 21.4001C0.000463192 21.0915 -0.0109685 20.7942 0.0118949 20.4856L0.0461899 20.1884H3.46426C5.33906 20.1884 6.88234 20.1884 6.8709 20.1998C6.85947 20.2112 6.82518 20.3598 6.77945 20.5313C6.58511 21.0572 6.688 21.6516 7.05381 22.086C7.76258 22.8862 9.47733 23.2863 12.2438 23.2863C15.0103 23.2863 16.9536 22.8977 17.8453 22.1432C18.4169 21.6173 18.5769 20.7714 18.234 20.074C17.8796 19.3996 17.228 18.9423 16.485 18.8394C15.6962 18.6908 14.8845 18.6336 14.0843 18.6679C8.41418 18.5193 6.60798 18.3936 4.65316 17.9935C3.48713 17.8677 2.40112 17.3647 1.54374 16.5645C1.23509 16.2901 0.983588 15.9472 0.800681 15.57C0.377709 14.7697 0.206233 13.8666 0.297687 12.9635C0.25196 12.4148 0.297687 11.8661 0.423435 11.3288C0.514889 11.0316 0.629206 10.7344 0.766386 10.4486C1.14363 9.80838 1.68092 9.2711 2.30966 8.87099C4.02442 8.1165 5.87635 7.71639 7.73971 7.68209C9.19154 7.55634 15.3646 7.53348 16.7593 7.6478C18.5427 7.68209 20.3146 8.0479 21.9607 8.73381C22.921 9.25966 23.6183 10.1513 23.8927 11.203C24.007 11.6946 24.0756 12.1862 24.0985 12.6777V12.8721H17.6281L17.5252 12.3919C17.3309 11.4774 16.9765 11.0201 16.3249 10.8258C15.2503 10.5857 14.1529 10.4943 13.044 10.5514C11.7522 10.46 10.449 10.54 9.1801 10.7686C8.5285 10.8715 7.92262 11.1573 7.43106 11.5803C7.06524 11.889 6.88234 12.3691 6.95093 12.8492C6.96236 13.7523 7.28244 14.2896 7.91119 14.4725C9.88887 14.7697 11.878 14.9183 13.8671 14.9183C19.0685 15.1127 21.9607 15.5357 23.2868 16.3244C23.8584 16.6788 24.3271 17.1933 24.6243 17.7991C25.2302 19.4224 25.2188 21.2058 24.6014 22.8291C23.4926 25.0125 21.0233 25.9042 15.2275 26.2014C14.2215 26.2471 10.5748 26.2586 9.4659 26.2129V26.2357ZM50.7914 26.2129C44.9956 25.8928 42.7893 24.9211 42.0462 22.3489C41.9433 21.926 41.8862 21.4916 41.8862 21.0572L41.8519 20.1884H45.2814C47.1676 20.1884 48.7109 20.1998 48.7109 20.2226C48.7109 20.2455 48.6651 20.417 48.6194 20.6228C48.2536 22.0174 49.271 22.8291 51.8089 23.1835C53.455 23.2978 55.1126 23.2863 56.7473 23.1606C58.5993 22.8977 59.7424 22.3832 60.1083 21.6173C60.314 21.1143 60.3026 20.5542 60.0854 20.0626C59.7196 19.3996 59.068 18.9537 58.3135 18.8394C57.5247 18.6908 56.7245 18.6336 55.9243 18.6679C53.2607 18.6679 50.5971 18.5193 47.9449 18.2335C45.2013 17.8677 43.841 17.2847 42.995 16.1415C42.4006 15.2956 42.0919 14.2896 42.1148 13.2493C41.8747 11.6489 42.5378 10.0484 43.841 9.08819C44.8813 8.34513 46.6417 7.93359 49.8769 7.67066C51.1115 7.56777 56.0729 7.53348 57.559 7.6135C62.6118 7.87643 64.6009 8.59663 65.4811 10.46C65.7441 11.0544 65.8927 11.6946 65.927 12.3462L65.9613 12.8835H62.7261L59.4909 12.8492L59.3538 12.3005C58.9765 10.7572 58.4735 10.5743 54.4267 10.5743C53.4664 10.5286 52.4948 10.5743 51.5345 10.6772C50.6657 10.7572 49.8312 11.1002 49.1681 11.6832C48.8709 12.0376 48.7452 12.5063 48.8252 12.9521C48.8709 13.8666 49.1453 14.3125 49.7626 14.4839C51.7288 14.7697 53.7179 14.9183 55.7071 14.9298C61.0342 15.1241 63.9722 15.5814 65.2182 16.393C65.7441 16.7246 66.167 17.2047 66.4414 17.7648C66.7386 18.3479 66.9101 18.988 66.9444 19.6396C67.0816 20.8171 66.8758 22.0174 66.3385 23.0806C65.927 23.7207 65.3783 24.2809 64.7381 24.6924C63.3891 25.4698 61.4458 25.9042 58.1649 26.1671C57.1246 26.2471 51.9575 26.2814 50.7571 26.2129H50.7914ZM94.6662 26.2357C90.9738 26.0414 88.8361 25.6413 87.2699 24.8639C86.3211 24.4409 85.5552 23.6864 85.1093 22.7376C84.5721 21.6173 84.2291 20.417 84.1034 19.1824C83.9547 17.5362 83.9547 15.89 84.1034 14.2439C84.2405 12.5749 84.9379 10.9973 86.0925 9.78552C86.5612 9.33969 87.1099 8.99673 87.7043 8.7681C89.4534 8.1165 91.2824 7.73925 93.1458 7.6478C94.3004 7.54491 99.3647 7.54491 100.485 7.6478C103.537 7.93359 105.561 8.48231 106.704 9.32825C108.018 10.4371 108.842 12.0147 108.99 13.718C109.127 14.9755 109.207 16.2444 109.219 17.5019V17.7191H90.7566L90.7109 17.9363C90.6651 18.7251 90.7109 19.5139 90.8595 20.2798C91.0081 21.0457 91.4425 21.7316 92.0941 22.1775C93.0086 22.7605 95.295 23.0463 98.1758 22.9205C101.148 22.7948 101.994 22.4861 102.383 21.3658C102.463 21.1029 102.52 20.84 102.531 20.5656L102.566 20.1083H109.219L109.184 20.7714C109.207 21.5944 108.979 22.3947 108.533 23.0806C107.413 24.7267 104.943 25.7099 100.862 26.1214C100.005 26.2129 95.6722 26.2929 94.6662 26.2243V26.2357ZM102.6 14.1753C102.508 12.1633 101.983 11.4545 100.359 11.123C98.2101 10.7915 96.0152 10.7572 93.8546 11.0087C93.0315 11.0544 92.2313 11.3631 91.6025 11.9004C91.0995 12.6091 90.8252 13.4551 90.8366 14.3239L90.8023 14.9869H102.646L102.611 14.1753H102.6ZM30.1915 16.9075V7.78498H36.8562V26.0414H30.1915V16.9189V16.9075ZM72.0429 13.0207V0H78.7076V26.0299H72.0429V13.0207ZM30.1801 1.85193V0H36.8448V3.681H30.1801V1.85193Z" /></symbol><symbol id="sisley-monogram" viewBox="0 0 25 24"><path d="M9.94471 20.994C7.92025 20.9719 5.91767 20.6853 3.96981 20.1453C2.2408 19.6713 1.00424 18.1281 0.916695 16.3315C0.883866 16.0339 0.872923 15.7473 0.894809 15.4497L0.927638 15.1631H4.19961C5.99427 15.1631 7.47158 15.1631 7.46064 15.1741C7.44969 15.1852 7.41687 15.3284 7.37309 15.4938C7.18706 16.0008 7.28555 16.574 7.63573 16.9928C8.31419 17.7644 9.95565 18.1502 12.6039 18.1502C15.2521 18.1502 17.1124 17.7754 17.966 17.0479C18.5131 16.5409 18.6663 15.7253 18.338 15.0529C17.9988 14.4026 17.375 13.9617 16.6637 13.8625C15.9087 13.7192 15.1317 13.6641 14.3657 13.6971C8.93795 13.5538 7.20895 13.4326 5.33769 13.0468C4.2215 12.9256 3.18191 12.4406 2.36118 11.669C2.06572 11.4045 1.82497 11.0738 1.64988 10.71C1.24499 9.93847 1.08084 9.0677 1.16839 8.19693C1.12461 7.66785 1.16839 7.13877 1.28876 6.62072C1.3763 6.33413 1.48573 6.04755 1.61705 5.77199C1.97817 5.15473 2.49249 4.63668 3.09436 4.25089C4.73582 3.52341 6.50859 3.13763 8.29231 3.10456C9.68208 2.98331 15.5913 2.96127 16.9264 3.07149C18.6335 3.10456 20.3297 3.45728 21.9055 4.11862C22.8247 4.62566 23.4922 5.48541 23.7548 6.49947C23.8643 6.97343 23.9299 7.4474 23.9518 7.92136V8.10875H17.758L17.6596 7.6458C17.4735 6.76401 17.1343 6.32311 16.5105 6.13573C15.4819 5.90426 14.4314 5.81608 13.3699 5.87119C12.1333 5.78301 10.8858 5.86017 9.67113 6.08062C9.04738 6.17982 8.4674 6.45538 7.99685 6.86321C7.64667 7.16082 7.47158 7.62376 7.53724 8.0867C7.54818 8.95747 7.85459 9.47553 8.45645 9.65189C10.3496 9.93847 12.2537 10.0818 14.1578 10.0818C19.1369 10.2691 21.9055 10.677 23.1749 11.4375C23.722 11.7792 24.1707 12.2752 24.4552 12.8594C25.0352 14.4246 25.0242 16.1441 24.4333 17.7093C23.3718 19.8146 21.0081 20.6743 15.46 20.9609C14.497 21.005 11.0062 21.016 9.94471 20.9719V20.994Z" /></symbol></defs></svg>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <!-- Fixed Left Sidebar TOC (Desktop / Tablet) & Slide-out Drawer (Mobile) -->
@@ -1799,8 +1934,8 @@
     <div class="brand">
       <div class="brand-row">
         <div>
+          <svg class="sisley-wordmark" viewBox="0 0 137 40" role="img" aria-label="Sisley Paris"><use href="#sisley-wordmark"></use></svg>
           <span class="brand-eyebrow">Regional Retail Atlas</span>
-          <h2 class="brand-title">Sisley Paris Locations</h2>
         </div>
         <button class="sidebar-close-btn" id="sidebarCloseBtn" type="button" aria-label="Close menu" title="Close menu">&times;</button>
       </div>
@@ -1883,6 +2018,9 @@
         <line x1="3" y1="18" x2="21" y2="18"></line>
       </svg>
     </button>
+    <span class="mobile-brand-mark" aria-label="Sisley Paris" title="Sisley Paris">
+      <svg viewBox="0 0 25 24" aria-hidden="true"><use href="#sisley-monogram"></use></svg>
+    </span>
     <div class="mobile-toc-scroll">
       <a href="#sec-map" class="active">Map</a>
       <a href="#sec-markets">Markets</a>
@@ -1899,7 +2037,12 @@
   <main class="main">
     <header class="page-header">
       <div>
-        <h1>Where to Buy Sisley Paris: Caribbean, Central America &amp; Northern South America</h1>
+        <div class="sisley-header-bar">
+          <svg class="sisley-wordmark" viewBox="0 0 137 40" role="img" aria-label="Sisley Paris"><use href="#sisley-wordmark"></use></svg>
+          <span class="sisley-header-divider" aria-hidden="true"></span>
+          <span class="brand-eyebrow">Regional Retail Atlas</span>
+        </div>
+        <h1>Caribbean, Central America &amp; Northern South America</h1>
         <p class="subtitle">
           Verified boutiques, spas, authorized perfumeries, airport duty-free counters, and coverage gaps. Search, add, edit, or delete places right on the map.
         </p>
@@ -2111,7 +2254,7 @@
 
         <div class="partner-filters-body mobile-collapsed" id="partnerFiltersBody">
           <div class="partner-filter-grid">
-            <div class="search-wrap" style="max-width:none">
+            <div class="search-wrap" id="partnerSearchWrap" style="max-width:none">
               <input class="search-input" id="partnerSearchInput" type="search" placeholder="Search partner, island, spa, mall, or notes..." autocomplete="off" />
               <button class="search-clear" id="partnerSearchClearBtn" type="button" aria-label="Clear partner search" title="Clear partner search">&times;</button>
             </div>
@@ -2128,6 +2271,10 @@
               <option value="channel">Sort: Partner Type</option>
               <option value="stage">Sort: Outreach Stage</option>
             </select>
+            <button class="partner-quick-reset" id="partnerQuickResetBtn" type="button" disabled title="Search, territory, and sort are at defaults">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+              <span id="partnerQuickResetLabel">Reset</span>
+            </button>
           </div>
 
           <div class="control-row" role="group" aria-label="Filter partner cards by rating">
@@ -2167,9 +2314,11 @@
           </div>
         </div>
 
+        <div class="partner-active-pills" id="partnerActivePills" aria-label="Active partner filters and sort"></div>
+
         <div class="partner-summary-bar">
           <span id="partnerListReadout">Showing 150 of 150 target partners across 30 territories</span>
-          <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, rating, type, stage, and untapped-market filters">Clear Filters</button>
+          <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, sort, rating, type, stage, and untapped-market filters">Reset All</button>
         </div>
       </div>
 
@@ -4956,6 +5105,7 @@ function doPost(e) {
       if (partnerHeartedOnly) n++;
       if (partnerWhiteSpaceOnly) n++;
       if (partnerSearchQuery.length > 0) n++;
+      if (partnerSortBy !== "rank") n++;
       return n;
     }
 
@@ -5165,6 +5315,37 @@ function doPost(e) {
       showToast(`Showing Target Partners in ${marketName}`, false);
     }
 
+    const PARTNER_SORT_LABELS = {
+      rank: "Top Ranked",
+      hearts: "My Hearts",
+      combined: "Stars + Hearts",
+      index: "Market Potential",
+      territory: "Territory (A-Z)",
+      name: "Name (A-Z)",
+      channel: "Partner Type",
+      stage: "Outreach Stage"
+    };
+
+    function resetPartnerQuickBar() {
+      partnerSearchQuery = "";
+      partnerTerritoryFilter = "all";
+      partnerSortBy = "rank";
+      const inp = document.getElementById("partnerSearchInput");
+      if (inp) inp.value = "";
+      const clr = document.getElementById("partnerSearchClearBtn");
+      if (clr) clr.classList.remove("visible");
+      const terrSel = document.getElementById("partnerTerritoryFilter");
+      if (terrSel) terrSel.value = "all";
+      const sortSel = document.getElementById("partnerSortSelect");
+      if (sortSel) sortSel.value = "rank";
+      renderPartners();
+      syncMapLayerMode();
+      if (map && mapMode === "partners") {
+        map.flyTo(VIEWS.all.center, VIEWS.all.zoom, { duration: 0.55 });
+      }
+      showToast("Reset search, territory, and sort to defaults", false);
+    }
+
     function resetPartnerFilters() {
       partnerFilter = "all";
       partnerTerritoryFilter = "all";
@@ -5173,12 +5354,15 @@ function doPost(e) {
       partnerHeartedOnly = false;
       partnerWhiteSpaceOnly = false;
       partnerSearchQuery = "";
+      partnerSortBy = "rank";
       const inp = document.getElementById("partnerSearchInput");
       if (inp) inp.value = "";
       const clr = document.getElementById("partnerSearchClearBtn");
       if (clr) clr.classList.remove("visible");
       const sel = document.getElementById("partnerTerritoryFilter");
       if (sel) sel.value = "all";
+      const sortSel = document.getElementById("partnerSortSelect");
+      if (sortSel) sortSel.value = "rank";
       const wsBtn = document.getElementById("partnerWhiteSpaceToggle");
       if (wsBtn) wsBtn.setAttribute("aria-pressed", "false");
       const hBtn = document.getElementById("partnerHeartedToggle");
@@ -5188,6 +5372,109 @@ function doPost(e) {
       syncPartnerRatingChips();
       renderPartners();
       syncMapLayerMode();
+      if (map && mapMode === "partners") {
+        map.flyTo(VIEWS.all.center, VIEWS.all.zoom, { duration: 0.55 });
+      }
+    }
+
+    function syncPartnerControlHighlights() {
+      const searchActive = partnerSearchQuery.length > 0;
+      const terrActive = partnerTerritoryFilter !== "all";
+      const sortActive = partnerSortBy !== "rank";
+      const quickCount = (searchActive ? 1 : 0) + (terrActive ? 1 : 0) + (sortActive ? 1 : 0);
+
+      const searchWrap = document.getElementById("partnerSearchWrap");
+      const terrSel = document.getElementById("partnerTerritoryFilter");
+      const sortSel = document.getElementById("partnerSortSelect");
+      if (searchWrap) searchWrap.classList.toggle("is-active-control", searchActive);
+      if (terrSel) terrSel.classList.toggle("is-active-control", terrActive);
+      if (sortSel) sortSel.classList.toggle("is-active-control", sortActive);
+
+      const quickResetBtn = document.getElementById("partnerQuickResetBtn");
+      const quickResetLbl = document.getElementById("partnerQuickResetLabel");
+      if (quickResetBtn) {
+        quickResetBtn.disabled = quickCount === 0;
+        quickResetBtn.classList.toggle("has-changes", quickCount > 0);
+        quickResetBtn.title = quickCount > 0
+          ? `Reset ${quickCount} active control${quickCount > 1 ? "s" : ""} (search, territory, and sort) back to defaults`
+          : "Search, territory, and sort are at defaults";
+      }
+      if (quickResetLbl) {
+        quickResetLbl.textContent = quickCount > 0 ? `Reset (${quickCount})` : "Reset";
+      }
+
+      // Render removable active filter pills (visible even when mobile Filters & Sort is collapsed)
+      const pillsBox = document.getElementById("partnerActivePills");
+      if (!pillsBox) return;
+      const pills = [];
+      if (searchActive) {
+        pills.push({ label: `Search: "${partnerSearchQuery}"`, onClear: () => {
+          partnerSearchQuery = "";
+          const inp = document.getElementById("partnerSearchInput");
+          if (inp) inp.value = "";
+          const clr = document.getElementById("partnerSearchClearBtn");
+          if (clr) clr.classList.remove("visible");
+          renderPartners(); syncMapLayerMode();
+        }});
+      }
+      if (terrActive) {
+        pills.push({ label: `Territory: ${partnerTerritoryFilter}`, onClear: () => {
+          partnerTerritoryFilter = "all";
+          if (terrSel) terrSel.value = "all";
+          renderPartners(); syncMapLayerMode();
+          if (map && mapMode === "partners") map.flyTo(VIEWS.all.center, VIEWS.all.zoom, { duration: 0.55 });
+        }});
+      }
+      if (sortActive) {
+        pills.push({ label: `Sort: ${PARTNER_SORT_LABELS[partnerSortBy] || partnerSortBy}`, onClear: () => {
+          partnerSortBy = "rank";
+          if (sortSel) sortSel.value = "rank";
+          renderPartners(); renderStatsStrip();
+        }});
+      }
+      if (partnerRatingFilter !== "all") {
+        pills.push({ label: partnerRatingFilter === "5" ? "5★ Top Picks" : "4★+ Strong Fit", onClear: () => {
+          partnerRatingFilter = "all"; syncPartnerRatingChips(); renderPartners(); syncMapLayerMode();
+        }});
+      }
+      if (partnerHeartedOnly) {
+        pills.push({ label: "My ♥ Favorites", onClear: () => {
+          partnerHeartedOnly = false;
+          const hBtn = document.getElementById("partnerHeartedToggle");
+          if (hBtn) hBtn.setAttribute("aria-pressed", "false");
+          renderPartners(); syncMapLayerMode();
+        }});
+      }
+      if (partnerTypeFilter !== "all") {
+        pills.push({ label: `Type: ${partnerTypeFilter}`, onClear: () => {
+          partnerTypeFilter = "all"; syncPartnerTypeChips(); renderPartners(); syncMapLayerMode();
+        }});
+      }
+      if (partnerWhiteSpaceOnly) {
+        pills.push({ label: "Untapped Markets Only", onClear: () => {
+          partnerWhiteSpaceOnly = false;
+          const wsBtn = document.getElementById("partnerWhiteSpaceToggle");
+          if (wsBtn) wsBtn.setAttribute("aria-pressed", "false");
+          renderPartners(); syncMapLayerMode();
+        }});
+      }
+      if (partnerFilter !== "all") {
+        pills.push({ label: `Stage: ${partnerFilter}`, onClear: () => {
+          partnerFilter = "all"; syncPartnerFilterChips(); renderPartners(); syncMapLayerMode();
+        }});
+      }
+
+      pillsBox.innerHTML = "";
+      pillsBox.classList.toggle("visible", pills.length > 0);
+      pills.forEach((item) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "active-filter-pill";
+        b.title = `Remove "${item.label}"`;
+        b.innerHTML = `<span>${esc(item.label)}</span><span class="pill-x" aria-hidden="true">&times;</span>`;
+        b.addEventListener("click", item.onClear);
+        pillsBox.appendChild(b);
+      });
     }
 
     function renderPartners() {
@@ -5220,6 +5507,7 @@ function doPost(e) {
         mobileBadge.style.display = activeCount > 0 ? "inline-flex" : "none";
         mobileBadge.textContent = `${activeCount} active`;
       }
+      syncPartnerControlHighlights();
 
       grid.innerHTML = "";
       if (!filtered.length) {
@@ -5424,6 +5712,10 @@ function doPost(e) {
       }).join("");
       const win = window.open("", "_blank", "width=960,height=740");
       if (!win) { showToast("Popup blocked. Copy text or allow popups to print PDF.", false); return; }
+      const logoSymbol = document.getElementById("sisley-wordmark");
+      const logoSvgHtml = logoSymbol
+        ? `<svg viewBox="0 0 137 40" style="height:24px;width:auto;fill:#111827;margin-bottom:6px;display:block">${logoSymbol.innerHTML}</svg>`
+        : "";
       win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Sisley Paris Shortlist - ${esc(label)}</title>
         <style>
           body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#111827;margin:24px;font-size:12px;line-height:1.4}
@@ -5436,7 +5728,8 @@ function doPost(e) {
           small{color:#4b5563}
           @media print{body{margin:12px}}
         </style></head><body>
-        <h1>Sisley Paris Target Partner Shortlist: ${esc(label)}</h1>
+        ${logoSvgHtml}
+        <h1>Target Partner Shortlist: ${esc(label)}</h1>
         <p class="sub">Generated ${todayIso()} &middot; ${items.length} partner${items.length > 1 ? "s" : ""} &middot; Benchmark: Martinique &amp; Guadeloupe = 100</p>
         <table><thead><tr><th>Rank</th><th>Territory</th><th>Target Partner</th><th>Fit &amp; My Pick</th><th>Stage</th><th>Website &amp; Notes</th></tr></thead>
         <tbody>${rows}</tbody></table>
@@ -6083,6 +6376,7 @@ function doPost(e) {
       partnerSearchInput.focus();
     });
     document.getElementById("partnerClearFiltersBtn").addEventListener("click", resetPartnerFilters);
+    document.getElementById("partnerQuickResetBtn").addEventListener("click", resetPartnerQuickBar);
     document.getElementById("overlayStoresToggle").addEventListener("click", (e) => {
       overlayStoresOnPartners = !overlayStoresOnPartners;
       e.currentTarget.setAttribute("aria-pressed", String(overlayStoresOnPartners));
