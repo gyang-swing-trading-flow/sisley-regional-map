@@ -1483,6 +1483,117 @@
       color: var(--text-muted);
     }
     .partner-summary-bar strong { color: var(--text); font-variant-numeric: tabular-nums; }
+    .partner-rank-num {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 24px;
+    }
+    .card-stage-select {
+      min-width: 112px;
+      max-width: 124px;
+      padding: 3px 22px 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+      background-position: calc(100% - 12px) 50%, calc(100% - 8px) 50%;
+      background-size: 4px 4px, 4px 4px;
+      background-repeat: no-repeat;
+      flex-shrink: 0;
+    }
+    .card-stage-select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .card-stage-select.p-research { background-color: rgba(13, 148, 136, 0.16); border-color: rgba(13, 148, 136, 0.35); color: #0d9488; }
+    [data-theme="dark"] .card-stage-select.p-research { color: #2dd4bf; }
+    .card-stage-select.p-contacted { background-color: rgba(217, 119, 6, 0.16); border-color: rgba(217, 119, 6, 0.35); color: var(--c-official); }
+    .card-stage-select.p-talks { background-color: rgba(37, 99, 235, 0.16); border-color: rgba(37, 99, 235, 0.35); color: var(--c-dutyfree); }
+    .card-stage-select.p-partnered { background-color: rgba(5, 150, 105, 0.18); border-color: rgba(5, 150, 105, 0.4); color: var(--c-retail); }
+
+    .partner-ratings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .rating-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stars-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      letter-spacing: 0.02em;
+      font-size: 13px;
+      line-height: 1;
+      color: #f59e0b;
+    }
+    .stars-strip .star-off { opacity: 0.25; }
+    .rating-val {
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 22px;
+    }
+    .hearts-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+    }
+    .heart-btn {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      opacity: 0.42;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, opacity 0.12s, color 0.12s;
+    }
+    .heart-btn:hover { opacity: 0.9; transform: scale(1.15); color: #e11d48; }
+    .heart-btn.filled { opacity: 1; color: #e11d48; }
+    [data-theme="dark"] .heart-btn.filled { color: #fb7185; }
+    .shortlist-preview-box {
+      width: 100%;
+      min-height: 230px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .section-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     @media (max-width: 820px) {
       .partner-filter-grid { grid-template-columns: 1fr; }
     }
@@ -1913,10 +2024,16 @@
     <section id="sec-partners" class="dir-section">
       <div class="section-head">
         <div>
-          <h2>Target Partners (5+ per Territory: Perfumeries, Malls &amp; 5-Star Spas)</h2>
-          <span class="section-note">Curated B2B partners across all 30 expansion territories. Filter by territory, channel type, or outreach stage; click any website to inspect the partner.</span>
+          <h2>Target Partners (5 per Territory: Ranked by Fit &amp; Your Hearts)</h2>
+          <span class="section-note">150 curated B2B partners across all 30 expansion territories. Rated out of 5 stars (analyst fit) and 5 hearts (your personal pick, synced live).</span>
         </div>
-        <button class="btn-secondary" id="addPartnerBtn" type="button" title="Add a new prospective perfumery, luxury mall, or 5-star hotel spa to pitch">+ Add Partner</button>
+        <div class="section-head-actions">
+          <button class="btn-secondary" id="shareShortlistBtn" type="button" title="Build a clean WhatsApp pitch brief or printable 1-page PDF from your favorites or filtered partners">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            Share Shortlist
+          </button>
+          <button class="btn-secondary" id="addPartnerBtn" type="button" title="Add a new prospective perfumery, luxury mall, or 5-star hotel spa to pitch">+ Add Partner</button>
+        </div>
       </div>
 
       <div class="market-controls">
@@ -1928,13 +2045,24 @@
           <select class="partner-select" id="partnerTerritoryFilter" aria-label="Filter target partners by territory" title="Filter both the map and partner cards to a single territory">
             <option value="all">All Territories (30)</option>
           </select>
-          <select class="partner-select" id="partnerSortSelect" aria-label="Sort target partners" title="Change the order of partner cards">
+          <select class="partner-select" id="partnerSortSelect" aria-label="Sort target partners" title="Change the ranking and sort order of partner cards">
+            <option value="rank">Sort: Top Ranked (Stars + Market)</option>
+            <option value="hearts">Sort: My Hearts (5 to 0)</option>
+            <option value="combined">Sort: Combined (Stars + Hearts)</option>
             <option value="index">Sort: Highest Market Potential</option>
             <option value="territory">Sort: Territory (A to Z)</option>
             <option value="name">Sort: Partner Name (A to Z)</option>
             <option value="channel">Sort: Partner Type</option>
             <option value="stage">Sort: Outreach Stage</option>
           </select>
+        </div>
+
+        <div class="control-row" role="group" aria-label="Filter partner cards by rating">
+          <span class="row-label">Rating</span>
+          <button class="chip chip-partner-rating" data-partner-rating="all" aria-pressed="true" type="button" title="Show partners of every star rating">All Ratings</button>
+          <button class="chip chip-partner-rating" data-partner-rating="5" aria-pressed="false" type="button" title="Show only 5-star top flagship partner picks">&#9733; 5-Star Top Picks</button>
+          <button class="chip chip-partner-rating" data-partner-rating="4" aria-pressed="false" type="button" title="Show 4-star and 5-star strong luxury fits">&#9733; 4+ Strong Fit</button>
+          <button class="chip" id="partnerHeartedToggle" aria-pressed="false" type="button" title="Show only partners you rated with at least 1 heart">&#9829; My Favorites (<span id="heartedCountNum">0</span>)</button>
         </div>
 
         <div class="control-row" role="group" aria-label="Filter partner cards by channel type">
@@ -1966,7 +2094,7 @@
 
         <div class="partner-summary-bar">
           <span id="partnerListReadout">Showing 150 of 150 target partners across 30 territories</span>
-          <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, type, stage, and white-space filters">Clear Filters</button>
+          <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, rating, type, stage, and white-space filters">Clear Filters</button>
         </div>
       </div>
 
@@ -2277,6 +2405,31 @@
     </div>
   </div>
 
+  <!-- Option 3: Share Shortlist Brief Modal (WhatsApp Text & Printable 1-Page PDF) -->
+  <div class="modal-backdrop" id="shortlistModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="shortlistModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="shortlistModalTitle">Share Partner Shortlist Brief</h3>
+      </div>
+      <div class="modal-body">
+        <div class="control-row" role="group" aria-label="Choose which partners to include in the brief">
+          <span class="row-label">Scope</span>
+          <button class="chip chip-brief-scope" data-brief-scope="favorites" aria-pressed="false" type="button" title="Include only partners you rated with hearts">My &#9829; Favorites</button>
+          <button class="chip chip-brief-scope" data-brief-scope="filtered" aria-pressed="true" type="button" title="Include your currently filtered Target Partners list (top 25 max)">Current Filtered List</button>
+          <button class="chip chip-brief-scope" data-brief-scope="top15" aria-pressed="false" type="button" title="Include the top 15 highest-ranked white-space target partners">Top 15 White Space</button>
+        </div>
+        <div id="shortlistSummaryNote" style="font-size:12.5px;color:var(--text-muted)"></div>
+        <textarea class="shortlist-preview-box" id="shortlistText" readonly aria-label="Shortlist pitch brief text"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary spacer" id="printShortlistBtn" type="button" title="Open a clean printable 1-page PDF summary of this shortlist">Print / Save PDF</button>
+        <button class="btn-secondary" id="closeShortlistBtn" type="button" title="Close without sharing">Cancel</button>
+        <button class="btn-secondary" id="copyShortlistBtn" type="button" title="Copy this formatted shortlist brief to paste into WhatsApp or email">Copy Text</button>
+        <button class="btn-primary" id="sendShortlistBtn" type="button" title="Share this shortlist brief via your phone's WhatsApp share sheet">Share Brief</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Help & User Guide Modal (Plain-English for non-technical users) -->
   <div class="modal-backdrop" id="helpModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
     <div class="modal">
@@ -2304,14 +2457,15 @@
         </div>
 
         <div class="help-sec">
-          <h4>2. How Target Partners were selected (criteria &amp; why)</h4>
-          <p>Every expansion territory outside your home base (Martinique &amp; Guadeloupe) has <strong>5 curated target partners (150 total across 30 territories)</strong>. Already-active Sisley markets (like Colombia, Panama, Aruba, Cayman, St-Barth, Ecuador, Bermuda) are included for spa or second-door expansion and clearly flagged to verify existing distributor exclusivity first. Turn on <strong>White Space Markets Only</strong> to focus strictly on zero-door markets.</p>
+          <h4>2. How Target Partners were selected, rated &amp; ranked</h4>
+          <p>Every expansion territory outside your home base (Martinique &amp; Guadeloupe) has <strong>5 curated target partners (150 total across 30 territories)</strong>. Tap the <strong>target icon</strong> on any Market Potential territory to jump straight to its 5 partners. Already-active Sisley markets (Colombia, Panama, Aruba, Cayman, St-Barth, Ecuador, Bermuda) are flagged to check existing distributor exclusivity first; turn on <strong>White Space Markets Only</strong> to focus strictly on zero-door markets.</p>
           <ul>
-            <li><strong>1. Brand prestige alignment (peer luxury fit):</strong> We selected venues that already carry peer houses (Chanel, Dior, Guerlain, La Mer, Valmont, Louis Vuitton, Cartier) or operate at true 5-star nightly rates ($600 to $2,500+). <em>Why:</em> Sisley Paris relies on selective luxury distribution; mid-tier chains or mass pharmacies erode brand equity and rarely convert $250+ skincare buyers.</li>
-            <li><strong>2. Channel mix matched to each territory:</strong> Where available, each territory's 5 targets blend multi-brand perfumeries/department stores, flagship luxury malls, duty-free hubs, and 5-star hotel spas. <em>Why:</em> Small luxury islands (Turks &amp; Caicos, Saint Lucia, Antigua, Belize) convert primarily through 5-star resort spas, whereas urban markets (Barbados, Puerto Rico, DR, Trinidad, Guatemala) scale through anchor perfumeries and luxury malls.</li>
-            <li><strong>3. Existing beauty &amp; spa infrastructure:</strong> Priority went to resorts with dedicated destination spas (such as ESPA, Aman Spa, Sense, Iridium, or botanical wellness sanctuaries) and retailers with staffed prestige beauty counters. <em>Why:</em> They already employ trained therapists or beauty advisors, maintain climate-controlled inventory, and serve repeat high-spend clients.</li>
-            <li><strong>4. Commercial white-space impact:</strong> In untapped markets, anchor retailers that carry Sisley's peers without carrying Sisley (for example John Bull in Bahamas, Cave Shepherd in Barbados, Penha in Cura&ccedil;ao, Perfumer&iacute;as Fetiche in Guatemala) are prioritized first. <em>Why:</em> Signing the local prestige anchor captures unmet demand fastest with minimal channel conflict.</li>
-            <li><strong>5. Verified official website link:</strong> Every target partner includes a live, verified official website URL so you can review their current brand list, spa menu, and corporate contact details in one tap before making outreach.</li>
+            <li><strong>1. Brand prestige alignment (peer luxury fit):</strong> Venues that already carry peer houses (Chanel, Dior, Guerlain, La Mer, Valmont, Louis Vuitton, Cartier) or operate at true 5-star nightly rates ($600 to $2,500+). <em>Why:</em> Sisley Paris requires selective luxury surroundings; mid-tier chains erode brand equity and rarely convert $250+ skincare buyers.</li>
+            <li><strong>2. Channel mix matched to each territory:</strong> Each territory's 5 targets blend perfumeries/department stores, luxury malls, duty-free hubs, and 5-star hotel spas where available. <em>Why:</em> Resort islands (Turks &amp; Caicos, Saint Lucia, Antigua, Belize) convert via 5-star spas, while urban hubs (Barbados, Puerto Rico, DR, Trinidad, Guatemala) scale via anchor perfumeries and malls.</li>
+            <li><strong>3. Existing beauty &amp; spa infrastructure:</strong> Priority went to resorts with dedicated destination spas (ESPA, Aman Spa, Sense, Iridium, botanical spas) and retailers with staffed prestige beauty counters. <em>Why:</em> They already employ trained therapists or advisors, maintain climate-controlled stock, and serve repeat luxury buyers.</li>
+            <li><strong>4. Commercial white-space impact:</strong> Anchor retailers that carry Sisley's peers without carrying Sisley (such as John Bull in Bahamas, Cave Shepherd in Barbados, Penha in Cura&ccedil;ao, Perfumer&iacute;as Fetiche in Guatemala) earn top priority. <em>Why:</em> Signing the local prestige anchor captures unmet demand fastest with minimal channel conflict.</li>
+            <li><strong>5. Verified official website link:</strong> Every partner includes a verified official website URL so you can review their brand mix, spa menu, and corporate contacts in one tap before outreach.</li>
+            <li><strong>Analyst Stars (&#9733; 1 to 5) &amp; Your Hearts (&#9829; 1 to 5):</strong> Gold stars rank each partner's commercial Sisley fit (5&#9733; = top flagship white-space anchor or ultra-luxury botanical spa; 4&#9733; = strong 5-star/mall partner; 3&#9733; = selective/niche; 2&#9733; = early watchlist). Tap the <strong>5 hearts</strong> on any partner card or popup to save your personal rating live to your Google Sheet, flip outreach stage right on the card, and tap <strong>Share Shortlist</strong> to export a WhatsApp brief or 1-page PDF.</li>
           </ul>
         </div>
 
@@ -2675,6 +2829,15 @@
 const EDIT_PIN = ""; // Optional: set e.g. "4829" to require a PIN on writes
 const HEADERS = ["id","region","territory","name","category","typeLabel","lat","lng","address","phone","notes","url","lastVerified"];
 
+function removeEmptySheets_(ss, keepName) {
+  const sheets = ss.getSheets();
+  if (sheets.length <= 1) return;
+  sheets.forEach((sh) => {
+    if (sh.getName() === keepName || ss.getSheets().length <= 1) return;
+    if (sh.getLastRow() === 0 && sh.getLastColumn() === 0) ss.deleteSheet(sh);
+  });
+}
+
 function getOrCreateSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
@@ -2683,6 +2846,7 @@ function getOrCreateSheet_() {
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
   }
+  removeEmptySheets_(ss, SHEET_NAME);
   return sheet;
 }
 function readAllRows_(sheet) {
@@ -3113,6 +3277,7 @@ function doPost(e) {
     }
 
     const ICON_EDIT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>`;
+    const ICON_TARGET = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.5"></circle></svg>`;
     const ICON_LOCATE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
     const ICON_DELETE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`;
 
@@ -3464,7 +3629,7 @@ function doPost(e) {
         document.getElementById("fAddress").value = p.address || "";
         document.getElementById("fLat").value = p.lat;
         document.getElementById("fLng").value = p.lng;
-        document.getElementById("fNotes").value = p.notes || "";
+        document.getElementById("fNotes").value = isPartnerPlace(p) ? parsePartnerMeta(p).cleanNotes : (p.notes || "");
       } else {
         const isProspect = presetCategory === "prospect" || (!presetCategory && mapMode === "partners");
         title.textContent = isProspect ? "Add Target Partner" : "Add Location Entry";
@@ -3588,14 +3753,25 @@ function doPost(e) {
 
       let item;
       if (editingId) {
-        item = normalizePlace({ id: editingId, region, territory, name, category, typeLabel, lat, lng, address, phone, notes, url, lastVerified });
+        const prev = places.find((p) => p.id === editingId);
+        let finalNotes = notes;
+        if (category === "prospect") {
+          const prevMeta = prev && isPartnerPlace(prev) ? parsePartnerMeta(prev) : parsePartnerMeta({ id: editingId, name, notes });
+          finalNotes = formatPartnerNotesWithMeta(prevMeta.channel, prevMeta.stars, prevMeta.hearts, notes);
+        }
+        item = normalizePlace({ id: editingId, region, territory, name, category, typeLabel, lat, lng, address, phone, notes: finalNotes, url, lastVerified });
         const idx = places.findIndex((p) => p.id === editingId);
         if (idx !== -1) places[idx] = item;
         showToast(`Updated "${name}"`, false);
       } else {
         const prefix = category === "prospect" ? "prospect-" : "custom-";
         const newId = prefix + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
-        item = normalizePlace({ id: newId, region, territory, name, category, typeLabel, lat, lng, address, phone, notes, url, lastVerified });
+        let finalNotes = notes;
+        if (category === "prospect") {
+          const inferred = parsePartnerMeta({ id: newId, name, notes });
+          finalNotes = formatPartnerNotesWithMeta(inferred.channel, inferred.stars, 0, inferred.cleanNotes);
+        }
+        item = normalizePlace({ id: newId, region, territory, name, category, typeLabel, lat, lng, address, phone, notes: finalNotes, url, lastVerified });
         places.unshift(item);
         showToast(`Added "${name}"`, false);
       }
@@ -3986,6 +4162,7 @@ function doPost(e) {
       if (e.key !== "Escape") return;
       if (confirmBackdrop.classList.contains("open")) closeConfirm();
       else if (helpBackdrop.classList.contains("open")) closeHelpModal();
+      else if (shortlistBackdrop && shortlistBackdrop.classList.contains("open")) closeShortlistModal();
       else if (sheetBackdrop.classList.contains("open")) closeSheetModal();
       else if (marketBackdrop && marketBackdrop.classList.contains("open")) closeMarketModal();
       else if (entryBackdrop.classList.contains("open")) closeEntryModal();
@@ -4402,6 +4579,9 @@ function doPost(e) {
           <div class="score-bar-track"><div class="score-bar-fill" style="width:${val}%;background:${item.color}"></div></div>
           <span>${val}</span>
         </div>`;
+      const partnerJumpBtn = !item.isBenchmark
+        ? `<button class="icon-btn" data-mkt-partners="${esc(item.name)}" type="button" aria-label="View target partners in ${esc(item.name)}" title="Jump straight to the 5 Target Partners in ${esc(item.name)}">${ICON_TARGET}</button>`
+        : "";
 
       wrap.innerHTML = `
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
@@ -4423,12 +4603,20 @@ function doPost(e) {
         ${customNote}
         <div class="popup-actions" style="margin-top:8px">
           <button class="icon-btn" data-mkt-edit="${esc(item.id)}" type="button" aria-label="Edit market notes and status" title="Set status (Priority / Evaluating / Contacted / Pass), add field notes, or adjust scores">${ICON_EDIT}</button>
+          ${partnerJumpBtn}
         </div>
       `;
       wrap.querySelector("[data-mkt-edit]").addEventListener("click", () => {
         if (map) map.closePopup();
         openMarketModal(item.id);
       });
+      const jumpEl = wrap.querySelector("[data-mkt-partners]");
+      if (jumpEl) {
+        jumpEl.addEventListener("click", () => {
+          if (map) map.closePopup();
+          openPartnersForMarket(item.name);
+        });
+      }
       return wrap;
     }
 
@@ -4456,14 +4644,76 @@ function doPost(e) {
       });
     }
 
-    // ================= OPTION A: TARGET PARTNERS ENGINE =================
+    // ================= OPTION A: TARGET PARTNERS ENGINE (Stars 1-5, User Hearts 0-5, Stage Select, Shortlist Brief) =================
     const ICON_GLOBE = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`;
+
+    // Calibrated 1-5 Analyst Fit Ratings (prestige alignment, spa/beauty infrastructure, white-space impact)
+    const PARTNER_STAR_RATINGS = {
+      // Bahamas
+      "prospect-bs-johnbull": 5, "prospect-bs-bahamar": 5, "prospect-bs-oceanclub": 5, "prospect-bs-rosewood": 4, "prospect-bs-albany": 4,
+      // Puerto Rico
+      "prospect-pr-dorado": 5, "prospect-pr-mall": 5, "prospect-pr-stregis": 5, "prospect-pr-plaza": 4, "prospect-pr-condado": 4,
+      // Dominican Republic
+      "prospect-do-bluemall": 5, "prospect-do-casadecampo": 5, "prospect-do-edenroc": 5, "prospect-do-amanera": 5, "prospect-do-bluemallpuj": 4,
+      // Barbados
+      "prospect-bb-caveshepherd": 5, "prospect-bb-sandylane": 5, "prospect-bb-limegrove": 5, "prospect-bb-coralreef": 4, "prospect-bb-cobblers": 4,
+      // Costa Rica
+      "prospect-cr-fourseasons": 5, "prospect-cr-nekajui": 5, "prospect-cr-multiplaza": 4, "prospect-cr-altagracia": 4, "prospect-cr-avenida": 3,
+      // Turks & Caicos
+      "prospect-tc-amanyara": 5, "prospect-tc-parrotcay": 5, "prospect-tc-palms": 5, "prospect-tc-gracebay": 4, "prospect-tc-wymara": 4,
+      // US Virgin Islands
+      "prospect-vi-ahriise": 5, "prospect-vi-ritz": 5, "prospect-vi-yhg": 4, "prospect-vi-frenchmans": 4, "prospect-vi-lovango": 3,
+      // Curacao
+      "prospect-cw-penha": 5, "prospect-cw-baoase": 5, "prospect-cw-renaissance": 4, "prospect-cw-avila": 3, "prospect-cw-sandals": 3,
+      // Saint-Martin / Sint Maarten
+      "prospect-mf-lasamanna": 5, "prospect-mf-penha": 5, "prospect-mf-jwmarriott": 4, "prospect-mf-sonesta": 3, "prospect-mf-lesplanade": 3,
+      // Antigua & Barbuda
+      "prospect-ag-jumbybay": 5, "prospect-ag-hermitage": 5, "prospect-ag-carlisle": 4, "prospect-ag-curtainbluff": 4, "prospect-ag-bluewaters": 3,
+      // Saint Lucia
+      "prospect-lc-sugarbeach": 5, "prospect-lc-jademountain": 5, "prospect-lc-bodyholiday": 4, "prospect-lc-capmaison": 4, "prospect-lc-ladera": 3,
+      // Jamaica
+      "prospect-jm-halfmoon": 5, "prospect-jm-roundhill": 4, "prospect-jm-tryall": 4, "prospect-jm-goldeneye": 4, "prospect-jm-rosehall": 3,
+      // Trinidad & Tobago
+      "prospect-tt-westmall": 4, "prospect-tt-hyatt": 4, "prospect-tt-pennywise": 3, "prospect-tt-brix": 3, "prospect-tt-longcircular": 3,
+      // Guatemala
+      "prospect-gt-fetiche": 5, "prospect-gt-cayala": 4, "prospect-gt-oakland": 4, "prospect-gt-siman": 4, "prospect-gt-santodomingo": 4,
+      // Grenada
+      "prospect-gd-sixsenses": 5, "prospect-gd-silversands": 4, "prospect-gd-spiceisland": 4, "prospect-gd-calabash": 4, "prospect-gd-laluna": 3,
+      // French Guiana
+      "prospect-gf-beautysuccess": 4, "prospect-gf-familyplaza": 4, "prospect-gf-montabo": 3, "prospect-gf-royalamazonia": 3, "prospect-gf-ariatel": 3,
+      // Guyana
+      "prospect-gy-marriott": 3, "prospect-gy-pegasus": 3, "prospect-gy-ac": 3, "prospect-gy-giftland": 2, "prospect-gy-movietowne": 2,
+      // El Salvador
+      "prospect-sv-siman": 4, "prospect-sv-multiplaza": 3, "prospect-sv-granvia": 3, "prospect-sv-intercon": 3, "prospect-sv-barcelo": 2,
+      // Belize
+      "prospect-bz-cayoespanto": 4, "prospect-bz-naia": 4, "prospect-bz-turtleinn": 3, "prospect-bz-alaia": 3, "prospect-bz-victoria": 3,
+      // Honduras
+      "prospect-hn-roatan": 3, "prospect-hn-multiplaza-tgu": 3, "prospect-hn-intercon": 3, "prospect-hn-multiplaza-sps": 2, "prospect-hn-indura": 2,
+      // Suriname
+      "prospect-sr-royaltorarica": 3, "prospect-sr-marriott": 3, "prospect-sr-torarica": 2, "prospect-sr-ims": 2, "prospect-sr-hermitage": 2,
+      // Nicaragua
+      "prospect-ni-ranchosantana": 3, "prospect-ni-nekupe": 3, "prospect-ni-galerias": 2, "prospect-ni-intercon": 2, "prospect-ni-morgansrock": 2,
+      // Venezuela
+      "prospect-ve-cayena": 3, "prospect-ve-lasvillas": 3, "prospect-ve-tolon": 2, "prospect-ve-sanignacio": 2, "prospect-ve-jwmarriott": 2,
+      // Active Sisley markets (capped at 4 stars to reflect existing distributor exclusivity checks)
+      "prospect-bl-edenrock": 4, "prospect-bl-rosewood": 4, "prospect-bl-barthelemy": 4, "prospect-bl-sereno": 4, "prospect-bl-chevalblanc": 3,
+      "prospect-ky-ritz": 4, "prospect-ky-palmheights": 4, "prospect-ky-seafire": 4, "prospect-ky-camanabay": 4, "prospect-ky-indigo": 3,
+      "prospect-aw-ritz": 4, "prospect-aw-stregis": 4, "prospect-aw-renaissance": 4, "prospect-aw-bucuti": 4, "prospect-aw-manchebo": 3,
+      "prospect-bm-rosewood": 4, "prospect-bm-hamilton": 4, "prospect-bm-stregis": 4, "prospect-bm-cambridge": 3, "prospect-bm-shops": 3,
+      "prospect-pa-sofitel": 4, "prospect-pa-multiplaza": 4, "prospect-pa-santamaria": 4, "prospect-pa-jwmarriott": 3, "prospect-pa-buenaventura": 3,
+      "prospect-co-casamedina": 4, "prospect-co-andino": 4, "prospect-co-elretiro": 4, "prospect-co-eltesoro": 4, "prospect-co-santateresa": 4,
+      "prospect-ec-gangotena": 4, "prospect-ec-delparque": 4, "prospect-ec-mashpi": 4, "prospect-ec-finchbay": 3, "prospect-ec-deprati": 3
+    };
+
+    const PARTNER_STAGES = ["To Research", "Contacted", "In Talks", "Partnered"];
 
     let partnerTerritoryFilter = "all";
     let partnerTypeFilter = "all";
+    let partnerRatingFilter = "all"; // "all" | "5" | "4"
+    let partnerHeartedOnly = false;
     let partnerWhiteSpaceOnly = false;
     let partnerSearchQuery = "";
-    let partnerSortBy = "index";
+    let partnerSortBy = "rank";
 
     function partnerStageColor(stage) {
       const s = String(stage || "").trim().toLowerCase();
@@ -4489,28 +4739,99 @@ function doPost(e) {
       return 4;
     }
 
-    function parsePartnerChannel(p) {
-      const raw = String(p.notes || "").trim();
-      const match = raw.match(/^\[(5-Star Spa|Luxury Mall|Perfumery \/ Retail|Duty-Free)\]\s*/i);
+    function inferChannelFallback(p, text) {
+      const hay = `${p.name || ""} ${text || ""}`.toLowerCase();
+      if (hay.includes("duty free") || hay.includes("duty-free") || hay.includes("riise") || hay.includes("cave shepherd") || hay.includes("penha")) return "Duty-Free";
+      if (hay.includes("mall") || hay.includes("plaza") || hay.includes("centre") || hay.includes("center") || hay.includes("galerías") || hay.includes("cayalá") || hay.includes("andino") || hay.includes("retiro") || hay.includes("tesoro") || hay.includes("shops")) return "Luxury Mall";
+      if (hay.includes("perfum") || hay.includes("parfum") || hay.includes("cosmetic") || hay.includes("simán") || hay.includes("siman") || hay.includes("john bull") || hay.includes("de prati") || hay.includes("beauty")) return "Perfumery / Retail";
+      return "5-Star Spa";
+    }
+
+    function parsePartnerMeta(p) {
+      const raw = String((p && p.notes) || "").trim();
+      const defaultStars = (p && PARTNER_STAR_RATINGS[p.id]) ? PARTNER_STAR_RATINGS[p.id] : 3;
+      const match = raw.match(/^\[(5-Star Spa|Luxury Mall|Perfumery \/ Retail|Duty-Free)(?:\|S([1-5]))?(?:\|H([0-5]))?\]\s*/i);
       if (match) {
         const tag = match[1];
-        const norm = tag.toLowerCase().includes("spa") ? "5-Star Spa"
+        const channel = tag.toLowerCase().includes("spa") ? "5-Star Spa"
           : tag.toLowerCase().includes("mall") ? "Luxury Mall"
           : tag.toLowerCase().includes("duty") ? "Duty-Free"
           : "Perfumery / Retail";
-        return { channel: norm, cleanNotes: raw.slice(match[0].length) };
+        const stars = match[2] ? Number(match[2]) : defaultStars;
+        const hearts = match[3] ? Number(match[3]) : 0;
+        return { channel, stars, hearts, cleanNotes: raw.slice(match[0].length) };
       }
-      const hay = `${p.name || ""} ${raw}`.toLowerCase();
-      if (hay.includes("duty free") || hay.includes("duty-free") || hay.includes("riise") || hay.includes("cave shepherd") || hay.includes("penha")) {
-        return { channel: "Duty-Free", cleanNotes: raw };
+      return {
+        channel: inferChannelFallback(p || {}, raw),
+        stars: defaultStars,
+        hearts: 0,
+        cleanNotes: raw
+      };
+    }
+
+    function formatPartnerNotesWithMeta(channel, stars, hearts, cleanNotes) {
+      const s = Math.max(1, Math.min(5, Math.round(Number(stars) || 3)));
+      const h = Math.max(0, Math.min(5, Math.round(Number(hearts) || 0)));
+      const body = String(cleanNotes || "").trim();
+      return `[${channel}|S${s}|H${h}]${body ? " " + body : ""}`;
+    }
+
+    function renderStarsHtml(stars) {
+      let out = "";
+      for (let i = 1; i <= 5; i++) {
+        out += i <= stars ? `<span>&#9733;</span>` : `<span class="star-off">&#9733;</span>`;
       }
-      if (hay.includes("mall") || hay.includes("plaza") || hay.includes("centre") || hay.includes("center") || hay.includes("galerías") || hay.includes("cayalá") || hay.includes("andino") || hay.includes("retiro") || hay.includes("tesoro") || hay.includes("shops")) {
-        return { channel: "Luxury Mall", cleanNotes: raw };
+      return out;
+    }
+
+    function renderHeartsHtml(partnerId, hearts) {
+      let out = "";
+      for (let i = 1; i <= 5; i++) {
+        const filled = i <= hearts;
+        const tip = filled && i === hearts
+          ? `Click to clear your heart rating (${hearts}/5)`
+          : `Rate ${i} out of 5 hearts (saves live to Google Sheet)`;
+        out += `<button class="heart-btn${filled ? " filled" : ""}" data-heart-id="${esc(partnerId)}" data-heart-val="${i}" type="button" aria-label="Rate ${i} of 5 hearts" title="${esc(tip)}">${filled ? "&#9829;" : "&#9825;"}</button>`;
       }
-      if (hay.includes("perfum") || hay.includes("parfum") || hay.includes("cosmetic") || hay.includes("simán") || hay.includes("siman") || hay.includes("john bull") || hay.includes("de prati") || hay.includes("beauty")) {
-        return { channel: "Perfumery / Retail", cleanNotes: raw };
-      }
-      return { channel: "5-Star Spa", cleanNotes: raw };
+      return out;
+    }
+
+    function setPartnerHearts(partnerId, clickedVal) {
+      const idx = places.findIndex((p) => p.id === partnerId);
+      if (idx === -1) return;
+      const p = places[idx];
+      const meta = parsePartnerMeta(p);
+      const nextHearts = meta.hearts === clickedVal ? 0 : clickedVal;
+      const updated = normalizePlace({
+        ...p,
+        notes: formatPartnerNotesWithMeta(meta.channel, meta.stars, nextHearts, meta.cleanNotes),
+        lastVerified: todayIso()
+      });
+      places[idx] = updated;
+      savePlacesLocal();
+      renderPartners();
+      rebuildPartnerMarkers();
+      syncMapLayerMode();
+      pushToSheet({ action: "upsert", item: updated });
+      showToast(nextHearts ? `Rated "${updated.name}" ${nextHearts}/5 hearts` : `Cleared heart rating for "${updated.name}"`, false);
+    }
+
+    function setPartnerStage(partnerId, newStage) {
+      const idx = places.findIndex((p) => p.id === partnerId);
+      if (idx === -1) return;
+      const p = places[idx];
+      const updated = normalizePlace({
+        ...p,
+        typeLabel: newStage,
+        lastVerified: todayIso()
+      });
+      places[idx] = updated;
+      savePlacesLocal();
+      renderPartners();
+      rebuildPartnerMarkers();
+      syncMapLayerMode();
+      pushToSheet({ action: "upsert", item: updated });
+      showToast(`${updated.name} -> ${newStage}`, false);
     }
 
     function matchMarketForTerritory(territory, scoredMarkets) {
@@ -4536,8 +4857,11 @@ function doPost(e) {
       const canonTerr = mkt ? mkt.name : String(p.territory || "").trim();
       if (partnerTerritoryFilter !== "all" && canonTerr !== partnerTerritoryFilter) return false;
       if (partnerWhiteSpaceOnly && mkt && !mkt.isWhiteSpace) return false;
-      const { channel, cleanNotes } = parsePartnerChannel(p);
+      const { channel, stars, hearts, cleanNotes } = parsePartnerMeta(p);
       if (partnerTypeFilter !== "all" && channel !== partnerTypeFilter) return false;
+      if (partnerRatingFilter === "5" && stars < 5) return false;
+      if (partnerRatingFilter === "4" && stars < 4) return false;
+      if (partnerHeartedOnly && hearts < 1) return false;
       if (partnerSearchQuery) {
         const hay = `${p.name} ${p.territory} ${canonTerr} ${channel} ${p.address} ${cleanNotes} ${p.typeLabel} ${p.url}`.toLowerCase();
         if (!hay.includes(partnerSearchQuery)) return false;
@@ -4549,8 +4873,47 @@ function doPost(e) {
       return partnerFilter !== "all"
         || partnerTerritoryFilter !== "all"
         || partnerTypeFilter !== "all"
+        || partnerRatingFilter !== "all"
+        || partnerHeartedOnly
         || partnerWhiteSpaceOnly
         || partnerSearchQuery.length > 0;
+    }
+
+    function sortPartnersList(list, scoredMarkets, mode = partnerSortBy) {
+      return [...list].sort((a, b) => {
+        const ma = matchMarketForTerritory(a.territory, scoredMarkets);
+        const mb = matchMarketForTerritory(b.territory, scoredMarkets);
+        const ia = ma ? ma.index : 0;
+        const ib = mb ? mb.index : 0;
+        const ta = ma ? ma.name : a.territory;
+        const tb = mb ? mb.name : b.territory;
+        const pa = parsePartnerMeta(a);
+        const pb = parsePartnerMeta(b);
+
+        if (mode === "hearts") {
+          return (pb.hearts - pa.hearts) || (pb.stars - pa.stars) || (ib - ia) || a.name.localeCompare(b.name);
+        }
+        if (mode === "combined") {
+          return ((pb.stars + pb.hearts) - (pa.stars + pa.hearts)) || (pb.hearts - pa.hearts) || (ib - ia) || a.name.localeCompare(b.name);
+        }
+        if (mode === "index") {
+          return (ib - ia) || (pb.stars - pa.stars) || ta.localeCompare(tb) || a.name.localeCompare(b.name);
+        }
+        if (mode === "territory") {
+          return ta.localeCompare(tb) || (pb.stars - pa.stars) || a.name.localeCompare(b.name);
+        }
+        if (mode === "name") {
+          return a.name.localeCompare(b.name);
+        }
+        if (mode === "channel") {
+          return pa.channel.localeCompare(pb.channel) || (pb.stars - pa.stars) || (ib - ia) || a.name.localeCompare(b.name);
+        }
+        if (mode === "stage") {
+          return (partnerStageRank(a.typeLabel) - partnerStageRank(b.typeLabel)) || (pb.stars - pa.stars) || (ib - ia) || a.name.localeCompare(b.name);
+        }
+        // Default ("rank"): Analyst Stars desc -> Market Potential Index desc -> User Hearts desc -> Name
+        return (pb.stars - pa.stars) || (ib - ia) || (pb.hearts - pa.hearts) || ta.localeCompare(tb) || a.name.localeCompare(b.name);
+      });
     }
 
     function populatePartnerTerritorySelect(scoredMarkets) {
@@ -4594,7 +4957,7 @@ function doPost(e) {
       const wrap = document.createElement("div");
       wrap.className = "popup-box";
       const stage = p.typeLabel || "To Research";
-      const { channel, cleanNotes } = parsePartnerChannel(p);
+      const { channel, stars, hearts, cleanNotes } = parsePartnerMeta(p);
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
       const href = safeUrl(p.url);
       const siteLink = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(domainOf(href))} &nearr;</a>` : "";
@@ -4608,6 +4971,16 @@ function doPost(e) {
         </div>
         <div class="popup-title">${esc(p.name)}</div>
         <div class="popup-sub">${esc(p.territory)} &middot; Target Partner</div>
+        <div class="partner-ratings-row" style="margin:6px 0">
+          <span class="rating-group" title="Analyst Fit Rating (${stars}/5)">
+            <span>Fit</span>
+            <span class="stars-strip">${renderStarsHtml(stars)}</span>
+          </span>
+          <span class="rating-group">
+            <span>You</span>
+            <span class="hearts-strip">${renderHeartsHtml(p.id, hearts)}</span>
+          </span>
+        </div>
         <div class="popup-addr">${esc(p.address)}</div>
         <div class="popup-sub">${esc(cleanNotes)}</div>
         <div class="popup-links">
@@ -4620,6 +4993,13 @@ function doPost(e) {
           <button class="icon-btn del-btn" data-pop-del="${esc(p.id)}" type="button" aria-label="Delete partner" title="Remove this target partner (Undo available)">${ICON_DELETE}</button>
         </div>
       `;
+      wrap.querySelectorAll("[data-heart-val]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setPartnerHearts(p.id, Number(btn.getAttribute("data-heart-val")));
+          if (map) map.closePopup();
+        });
+      });
       wrap.querySelector("[data-pop-edit]").addEventListener("click", () => {
         if (map) map.closePopup();
         openEntryModal(p.id);
@@ -4640,15 +5020,17 @@ function doPost(e) {
 
       places.filter(isPartnerPlace).forEach((p) => {
         const col = partnerStageColor(p.typeLabel);
+        const { stars, hearts } = parsePartnerMeta(p);
         const marker = L.circleMarker([Number(p.lat), Number(p.lng)], {
-          radius: 7.5,
+          radius: stars >= 5 ? 8.5 : 7,
           color: "#ffffff",
           weight: 2,
           fillColor: col,
           fillOpacity: 0.92
         });
-        marker.bindPopup(() => makePartnerPopupNode(p), { maxWidth: 310 });
-        marker.bindTooltip(`${p.name} (${p.territory}) · ${p.typeLabel || "To Research"}`, { direction: "top", offset: [0, -6] });
+        marker.bindPopup(() => makePartnerPopupNode(p), { maxWidth: 320 });
+        const heartTxt = hearts > 0 ? ` · ${hearts}/5 ♥` : "";
+        marker.bindTooltip(`${p.name} (${p.territory}) · ${stars}/5 ★${heartTxt}`, { direction: "top", offset: [0, -6] });
         partnerMarkersById.set(p.id, { marker, data: p });
       });
     }
@@ -4666,10 +5048,45 @@ function doPost(e) {
       setTimeout(() => entry.marker.openPopup(), 450);
     }
 
+    // Option 1: One-tap jump from Market Potential straight into that territory's 5 Target Partners
+    function openPartnersForMarket(marketName) {
+      partnerFilter = "all";
+      partnerTypeFilter = "all";
+      partnerRatingFilter = "all";
+      partnerHeartedOnly = false;
+      partnerWhiteSpaceOnly = false;
+      partnerSearchQuery = "";
+      partnerTerritoryFilter = marketName;
+
+      const inp = document.getElementById("partnerSearchInput");
+      if (inp) inp.value = "";
+      const clr = document.getElementById("partnerSearchClearBtn");
+      if (clr) clr.classList.remove("visible");
+      const wsBtn = document.getElementById("partnerWhiteSpaceToggle");
+      if (wsBtn) wsBtn.setAttribute("aria-pressed", "false");
+      const hBtn = document.getElementById("partnerHeartedToggle");
+      if (hBtn) hBtn.setAttribute("aria-pressed", "false");
+      syncPartnerFilterChips();
+      syncPartnerTypeChips();
+      syncPartnerRatingChips();
+
+      setMapMode("partners");
+      renderPartners();
+      syncMapLayerMode();
+
+      const m = MARKET_PROFILES.find((x) => x.name === marketName);
+      if (map && m) map.flyTo([m.lat, m.lng], 8, { duration: 0.7 });
+      const sec = document.getElementById("sec-partners");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast(`Showing Target Partners in ${marketName}`, false);
+    }
+
     function resetPartnerFilters() {
       partnerFilter = "all";
       partnerTerritoryFilter = "all";
       partnerTypeFilter = "all";
+      partnerRatingFilter = "all";
+      partnerHeartedOnly = false;
       partnerWhiteSpaceOnly = false;
       partnerSearchQuery = "";
       const inp = document.getElementById("partnerSearchInput");
@@ -4680,8 +5097,11 @@ function doPost(e) {
       if (sel) sel.value = "all";
       const wsBtn = document.getElementById("partnerWhiteSpaceToggle");
       if (wsBtn) wsBtn.setAttribute("aria-pressed", "false");
+      const hBtn = document.getElementById("partnerHeartedToggle");
+      if (hBtn) hBtn.setAttribute("aria-pressed", "false");
       syncPartnerFilterChips();
       syncPartnerTypeChips();
+      syncPartnerRatingChips();
       renderPartners();
       syncMapLayerMode();
     }
@@ -4693,32 +5113,15 @@ function doPost(e) {
       populatePartnerTerritorySelect(scored);
 
       const allPartners = places.filter(isPartnerPlace);
-      const filtered = allPartners.filter((p) => partnerMatchesAllFilters(p, scored)).sort((a, b) => {
-        const ma = matchMarketForTerritory(a.territory, scored);
-        const mb = matchMarketForTerritory(b.territory, scored);
-        const ia = ma ? ma.index : 0;
-        const ib = mb ? mb.index : 0;
-        const ta = ma ? ma.name : a.territory;
-        const tb = mb ? mb.name : b.territory;
-        if (partnerSortBy === "territory") {
-          return ta.localeCompare(tb) || a.name.localeCompare(b.name);
-        }
-        if (partnerSortBy === "name") {
-          return a.name.localeCompare(b.name);
-        }
-        if (partnerSortBy === "channel") {
-          const ca = parsePartnerChannel(a).channel;
-          const cb = parsePartnerChannel(b).channel;
-          return ca.localeCompare(cb) || (ib - ia) || a.name.localeCompare(b.name);
-        }
-        if (partnerSortBy === "stage") {
-          return (partnerStageRank(a.typeLabel) - partnerStageRank(b.typeLabel)) || (ib - ia) || a.name.localeCompare(b.name);
-        }
-        // Default: Highest Market Potential Index
-        if (ib !== ia) return ib - ia;
-        if (ta !== tb) return ta.localeCompare(tb);
-        return a.name.localeCompare(b.name);
-      });
+      const heartedTotal = allPartners.filter((p) => parsePartnerMeta(p).hearts > 0).length;
+      const heartedBadge = document.getElementById("heartedCountNum");
+      if (heartedBadge) heartedBadge.textContent = heartedTotal;
+
+      const filtered = sortPartnersList(
+        allPartners.filter((p) => partnerMatchesAllFilters(p, scored)),
+        scored,
+        partnerSortBy
+      );
 
       const shownTerrCount = new Set(filtered.map((p) => canonicalTerritoryName(p.territory, scored))).size;
       const readout = document.getElementById("partnerListReadout");
@@ -4734,9 +5137,9 @@ function doPost(e) {
         return;
       }
 
-      filtered.forEach((p) => {
-        const stage = p.typeLabel || "To Research";
-        const { channel, cleanNotes } = parsePartnerChannel(p);
+      filtered.forEach((p, idx) => {
+        const stage = PARTNER_STAGES.includes(p.typeLabel) ? p.typeLabel : (p.typeLabel || "To Research");
+        const { channel, stars, hearts, cleanNotes } = parsePartnerMeta(p);
         const mkt = matchMarketForTerritory(p.territory, scored);
         const mktIdx = mkt ? mkt.index : null;
         const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Index ${mktIdx}</span>` : "";
@@ -4748,19 +5151,37 @@ function doPost(e) {
         const telHref = p.phone ? `tel:${p.phone.replace(/[^+\d]/g, "")}` : "";
         const phoneHtml = p.phone ? `<a class="partner-sub-link" href="${esc(telHref)}">${esc(p.phone)}</a>` : "";
 
+        const stageOptions = (PARTNER_STAGES.includes(stage) ? PARTNER_STAGES : [stage, ...PARTNER_STAGES])
+          .map((st) => `<option value="${esc(st)}"${st === stage ? " selected" : ""}>${esc(st)}</option>`)
+          .join("");
+
         const card = document.createElement("article");
         card.className = "partner-card";
         card.innerHTML = `
           <div class="partner-head">
             <div>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+                <span class="partner-rank-num">#${idx + 1}</span>
                 <span class="partner-terr">${esc(p.territory)}</span>
                 ${idxPill}
                 <span class="partner-channel-tag">${esc(channel)}</span>
               </div>
               <h3 class="partner-name">${esc(p.name)}</h3>
             </div>
-            <span class="badge ${partnerStageBadgeClass(stage)}">${esc(stage)}</span>
+            <select class="card-stage-select ${partnerStageBadgeClass(stage)}" data-stage-sel="${esc(p.id)}" aria-label="Outreach stage for ${esc(p.name)}" title="Change outreach stage in one tap (saves live to Google Sheet)">
+              ${stageOptions}
+            </select>
+          </div>
+          <div class="partner-ratings-row">
+            <span class="rating-group" title="Analyst Sisley Fit Rating (${stars} out of 5 stars): based on luxury peer alignment, spa/beauty infrastructure, and white-space urgency">
+              <span>Fit</span>
+              <span class="stars-strip" aria-label="${stars} out of 5 stars">${renderStarsHtml(stars)}</span>
+              <span class="rating-val">${stars}/5</span>
+            </span>
+            <span class="rating-group" title="Your personal heart rating (1 to 5 hearts, synced live to Google Sheet)">
+              <span>My Pick</span>
+              <span class="hearts-strip">${renderHeartsHtml(p.id, hearts)}</span>
+            </span>
           </div>
           <div class="partner-addr">${esc(p.address)}</div>
           <div class="partner-notes">${esc(cleanNotes)}</div>
@@ -4772,12 +5193,20 @@ function doPost(e) {
           <div class="partner-footer">
             <span style="font-size:11.5px;color:var(--text-muted)">${p.lastVerified ? `Updated ${esc(p.lastVerified)}` : ""}</span>
             <div class="row-actions">
-              <button class="icon-btn" data-act="edit" type="button" aria-label="Edit partner" title="Edit: update outreach stage, website link, notes, or pin location">${ICON_EDIT}</button>
+              <button class="icon-btn" data-act="edit" type="button" aria-label="Edit partner" title="Edit: update partner details, website link, notes, or pin location">${ICON_EDIT}</button>
               <button class="icon-btn" data-act="locate" type="button" aria-label="Locate partner on map" title="Locate: show ${esc(p.name)} on the Target Partners map">${ICON_LOCATE}</button>
               <button class="icon-btn del-btn" data-act="delete" type="button" aria-label="Delete partner" title="Delete: remove this target partner (Undo available)">${ICON_DELETE}</button>
             </div>
           </div>
         `;
+        card.querySelector("[data-stage-sel]").addEventListener("change", (e) => {
+          setPartnerStage(p.id, e.target.value);
+        });
+        card.querySelectorAll("[data-heart-val]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            setPartnerHearts(p.id, Number(btn.getAttribute("data-heart-val")));
+          });
+        });
         card.querySelector('[data-act="edit"]').addEventListener("click", () => openEntryModal(p.id));
         card.querySelector('[data-act="locate"]').addEventListener("click", () => focusPartner(p.id));
         card.querySelector('[data-act="delete"]').addEventListener("click", () => askDeleteEntry(p.id));
@@ -4796,6 +5225,175 @@ function doPost(e) {
         b.setAttribute("aria-pressed", String(b.getAttribute("data-partner-type") === partnerTypeFilter));
       });
     }
+
+    function syncPartnerRatingChips() {
+      document.querySelectorAll(".chip-partner-rating").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-partner-rating") === partnerRatingFilter));
+      });
+    }
+
+    // ================= OPTION 3: SHARE SHORTLIST BRIEF (WhatsApp Text & Printable 1-Page PDF) =================
+    const shortlistBackdrop = document.getElementById("shortlistModalBackdrop");
+    let briefScope = "filtered";
+
+    function getShortlistItems(scope) {
+      const { scored } = evaluateMarkets();
+      const allPartners = places.filter(isPartnerPlace);
+      if (scope === "favorites") {
+        return {
+          items: sortPartnersList(allPartners.filter((p) => parsePartnerMeta(p).hearts > 0), scored, "hearts"),
+          scored,
+          label: "My Hearted Favorites"
+        };
+      }
+      if (scope === "top15") {
+        const ws = allPartners.filter((p) => {
+          const m = matchMarketForTerritory(p.territory, scored);
+          return !m || m.isWhiteSpace;
+        });
+        return {
+          items: sortPartnersList(ws, scored, "rank").slice(0, 15),
+          scored,
+          label: "Top 15 White Space Target Partners"
+        };
+      }
+      const cur = sortPartnersList(allPartners.filter((p) => partnerMatchesAllFilters(p, scored)), scored, partnerSortBy);
+      const label = partnerTerritoryFilter !== "all" ? `Target Partners: ${partnerTerritoryFilter}` : "Filtered Target Partners";
+      return { items: cur.slice(0, 25), totalBeforeCap: cur.length, scored, label };
+    }
+
+    function buildShortlistBriefText(scope) {
+      const { items, totalBeforeCap, scored, label } = getShortlistItems(scope);
+      const noteEl = document.getElementById("shortlistSummaryNote");
+      if (!items.length) {
+        if (noteEl) {
+          noteEl.textContent = scope === "favorites"
+            ? "You have not rated any partners with hearts yet. Tap hearts on partner cards or switch to Top 15 White Space."
+            : "No partners match the selected scope.";
+        }
+        return "";
+      }
+      const terrCount = new Set(items.map((p) => canonicalTerritoryName(p.territory, scored))).size;
+      const capNote = totalBeforeCap && totalBeforeCap > items.length ? ` (capped to top ${items.length} of ${totalBeforeCap} for clean WhatsApp readability)` : "";
+      if (noteEl) noteEl.textContent = `Ready to share: ${items.length} partner${items.length > 1 ? "s" : ""} across ${terrCount} territor${terrCount === 1 ? "y" : "ies"}${capNote}.`;
+
+      const lines = [
+        `Sisley Paris Expansion Shortlist - ${label}`,
+        `Generated ${todayIso()} | Live Map: ${window.location.origin + window.location.pathname}`,
+        ""
+      ];
+      items.forEach((p, idx) => {
+        const meta = parsePartnerMeta(p);
+        const mkt = matchMarketForTerritory(p.territory, scored);
+        const starsStr = "★".repeat(meta.stars) + "☆".repeat(5 - meta.stars);
+        const heartsStr = meta.hearts > 0 ? ` | My Pick: ${"♥".repeat(meta.hearts)} (${meta.hearts}/5)` : "";
+        const idxStr = mkt ? ` (Index ${mkt.index})` : "";
+        lines.push(`${idx + 1}. ${p.name} - ${p.territory}${idxStr}`);
+        lines.push(`   Fit: ${starsStr} (${meta.stars}/5)${heartsStr} | ${meta.channel} | Stage: ${p.typeLabel || "To Research"}`);
+        if (p.url) lines.push(`   Web: ${p.url}`);
+        if (meta.cleanNotes) lines.push(`   Note: ${meta.cleanNotes}`);
+        lines.push("");
+      });
+      return lines.join("\n").trim();
+    }
+
+    function refreshShortlistModal() {
+      document.querySelectorAll(".chip-brief-scope").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-brief-scope") === briefScope));
+      });
+      document.getElementById("shortlistText").value = buildShortlistBriefText(briefScope);
+    }
+
+    function openShortlistModal() {
+      const hasHearts = places.some((p) => isPartnerPlace(p) && parsePartnerMeta(p).hearts > 0);
+      briefScope = hasActivePartnerFilters() ? "filtered" : (hasHearts ? "favorites" : "top15");
+      refreshShortlistModal();
+      shortlistBackdrop.classList.add("open");
+    }
+
+    function closeShortlistModal() {
+      shortlistBackdrop.classList.remove("open");
+    }
+
+    function printShortlistPdf() {
+      const { items, scored, label } = getShortlistItems(briefScope);
+      if (!items.length) { showToast("No partners in this brief to print", false); return; }
+      const rows = items.map((p, i) => {
+        const meta = parsePartnerMeta(p);
+        const mkt = matchMarketForTerritory(p.territory, scored);
+        const stars = "&#9733;".repeat(meta.stars) + "&#9734;".repeat(5 - meta.stars);
+        const hearts = meta.hearts > 0 ? `${"&#9829;".repeat(meta.hearts)} (${meta.hearts}/5)` : "-";
+        return `<tr>
+          <td>#${i + 1}</td>
+          <td><strong>${esc(p.territory)}</strong>${mkt ? `<br><small>Index ${mkt.index}</small>` : ""}</td>
+          <td><strong>${esc(p.name)}</strong><br><small>${esc(meta.channel)} &middot; ${esc(p.address)}</small></td>
+          <td><span style="color:#d97706">${stars}</span><br><small>My Pick: ${hearts}</small></td>
+          <td>${esc(p.typeLabel || "To Research")}</td>
+          <td>${p.url ? `<a href="${esc(p.url)}">${esc(domainOf(p.url))}</a><br>` : ""}<small>${esc(meta.cleanNotes)}</small></td>
+        </tr>`;
+      }).join("");
+      const win = window.open("", "_blank", "width=960,height=740");
+      if (!win) { showToast("Popup blocked. Copy text or allow popups to print PDF.", false); return; }
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Sisley Paris Shortlist - ${esc(label)}</title>
+        <style>
+          body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#111827;margin:24px;font-size:12px;line-height:1.4}
+          h1{margin:0 0 4px;font-size:18px}
+          .sub{color:#4b5563;margin:0 0 14px;font-size:12px}
+          table{width:100%;border-collapse:collapse}
+          th,td{border:1px solid #d1d5db;padding:7px 8px;text-align:left;vertical-align:top}
+          th{background:#f3f4f6;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+          a{color:#b45309;text-decoration:none}
+          small{color:#4b5563}
+          @media print{body{margin:12px}}
+        </style></head><body>
+        <h1>Sisley Paris Target Partner Shortlist: ${esc(label)}</h1>
+        <p class="sub">Generated ${todayIso()} &middot; ${items.length} partner${items.length > 1 ? "s" : ""} &middot; Benchmark: Martinique &amp; Guadeloupe = 100</p>
+        <table><thead><tr><th>Rank</th><th>Territory</th><th>Target Partner</th><th>Fit &amp; My Pick</th><th>Stage</th><th>Website &amp; Notes</th></tr></thead>
+        <tbody>${rows}</tbody></table>
+        <script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script>
+      </body></html>`);
+      win.document.close();
+    }
+
+    document.getElementById("shareShortlistBtn").addEventListener("click", openShortlistModal);
+    document.getElementById("closeShortlistBtn").addEventListener("click", closeShortlistModal);
+    shortlistBackdrop.addEventListener("click", (e) => { if (e.target === shortlistBackdrop) closeShortlistModal(); });
+    document.querySelectorAll(".chip-brief-scope").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        briefScope = btn.getAttribute("data-brief-scope") || "filtered";
+        refreshShortlistModal();
+      });
+    });
+    document.getElementById("copyShortlistBtn").addEventListener("click", async () => {
+      const txt = document.getElementById("shortlistText").value;
+      if (!txt) { showToast("Nothing to copy in this shortlist", false); return; }
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast("Shortlist brief copied (ready to paste into WhatsApp)", false);
+      } catch (_) {
+        document.getElementById("shortlistText").select();
+        showToast("Select and copy the text box above", false);
+      }
+    });
+    document.getElementById("sendShortlistBtn").addEventListener("click", async () => {
+      const txt = document.getElementById("shortlistText").value;
+      if (!txt) { showToast("Nothing to share in this shortlist", false); return; }
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Sisley Paris Target Partner Shortlist", text: txt });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast("Shortlist copied (paste directly into WhatsApp)", false);
+      } catch (_) {
+        document.getElementById("shortlistText").select();
+      }
+    });
+    document.getElementById("printShortlistBtn").addEventListener("click", printShortlistPdf);
 
     // ================= ON-MAP LEGEND & 3-MODE VIEW SWITCHER (Map + Directory Synced) =================
     function renderOnMapLegend() {
@@ -4877,7 +5475,6 @@ function doPost(e) {
           document.getElementById("visibleReadout").textContent = `Showing ${shown} of ${MARKET_PROFILES.length} markets`;
         } else if (isPartners) {
           marketMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
-          // Optional subtle existing-store reference overlay
           markersById.forEach(({ marker, data }) => {
             if (overlayStoresOnPartners && data.category !== "gap") {
               marker.setStyle({ opacity: 0.45, fillOpacity: 0.32 });
@@ -4972,6 +5569,9 @@ function doPost(e) {
         const statusHtml = item.marketStatus ? ` ${marketStatusBadgeHtml(item.marketStatus)}` : "";
         const fieldNoteHtml = item.fieldNotes ? `<div class="field-note-box"><strong>Your note:</strong> ${esc(item.fieldNotes)}</div>` : "";
         const customBadge = item.hasOverrides ? `<div style="font-size:11px;color:var(--accent);font-weight:600;margin-top:3px">Custom pillar scores</div>` : "";
+        const partnerBtnHtml = !item.isBenchmark
+          ? `<button class="icon-btn" data-mkt-act="partners" type="button" aria-label="View target partners in ${esc(item.name)}" title="Target Partners: jump straight to the 5 curated partners in ${esc(item.name)}">${ICON_TARGET}</button>`
+          : "";
 
         tr.innerHTML = `
           <td>
@@ -5011,11 +5611,14 @@ function doPost(e) {
           <td>
             <div class="row-actions">
               <button class="icon-btn" data-mkt-act="edit" type="button" aria-label="Edit market status and notes" title="Edit: set status (Priority / Evaluating / Contacted / Pass), add field notes, or adjust scores">${ICON_EDIT}</button>
+              ${partnerBtnHtml}
               <button class="icon-btn" data-mkt-act="locate" type="button" aria-label="Locate territory on market map" title="Locate: show ${esc(item.name)} on the Market Potential map">${ICON_LOCATE}</button>
             </div>
           </td>
         `;
         tr.querySelector('[data-mkt-act="edit"]').addEventListener("click", () => openMarketModal(item.id));
+        const pBtn = tr.querySelector('[data-mkt-act="partners"]');
+        if (pBtn) pBtn.addEventListener("click", () => openPartnersForMarket(item.name));
         tr.querySelector('[data-mkt-act="locate"]').addEventListener("click", () => focusMarket(item.id));
         tbody.appendChild(tr);
       });
@@ -5070,7 +5673,7 @@ function doPost(e) {
     document.getElementById("modePartnersBtn").addEventListener("click", () => setMapMode("partners"));
     document.getElementById("modeStoresBtn").addEventListener("click", () => setMapMode("stores"));
 
-    // Wire Target Partners controls (Stage, Territory, Channel Type, White Space, Search, Sort)
+    // Wire Target Partners controls (Stage, Rating, Hearts, Territory, Channel Type, White Space, Search, Sort)
     document.getElementById("addPartnerBtn").addEventListener("click", () => openEntryModal(null, "prospect"));
     document.querySelectorAll(".chip-partner-filter").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -5079,6 +5682,20 @@ function doPost(e) {
         renderPartners();
         syncMapLayerMode();
       });
+    });
+    document.querySelectorAll(".chip-partner-rating").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        partnerRatingFilter = btn.getAttribute("data-partner-rating") || "all";
+        syncPartnerRatingChips();
+        renderPartners();
+        syncMapLayerMode();
+      });
+    });
+    document.getElementById("partnerHeartedToggle").addEventListener("click", (e) => {
+      partnerHeartedOnly = !partnerHeartedOnly;
+      e.currentTarget.setAttribute("aria-pressed", String(partnerHeartedOnly));
+      renderPartners();
+      syncMapLayerMode();
     });
     document.querySelectorAll(".chip-partner-type").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -5102,7 +5719,7 @@ function doPost(e) {
       }
     });
     document.getElementById("partnerSortSelect").addEventListener("change", (e) => {
-      partnerSortBy = e.target.value || "index";
+      partnerSortBy = e.target.value || "rank";
       renderPartners();
     });
     document.getElementById("partnerWhiteSpaceToggle").addEventListener("click", (e) => {

@@ -30,6 +30,21 @@ const HEADERS = [
   "lastVerified"
 ];
 
+function removeEmptySheets_(ss, keepName) {
+  const sheets = ss.getSheets();
+  if (sheets.length <= 1) return 0;
+  let removed = 0;
+  sheets.forEach((sh) => {
+    if (sh.getName() === keepName) return;
+    if (ss.getSheets().length <= 1) return;
+    if (sh.getLastRow() === 0 && sh.getLastColumn() === 0) {
+      ss.deleteSheet(sh);
+      removed++;
+    }
+  });
+  return removed;
+}
+
 function getOrCreateSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_NAME);
@@ -41,6 +56,7 @@ function getOrCreateSheet_() {
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
   }
+  removeEmptySheets_(ss, SHEET_NAME);
   return sheet;
 }
 
