@@ -409,40 +409,78 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(120px, 1fr));
       gap: 10px;
-      margin-bottom: 16px;
+      margin: -6px 0 22px;
     }
     .stat-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 106px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 11px 14px;
+      padding: 12px 14px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+      transition: border-color 0.16s ease;
+    }
+    .stat-card:hover { border-color: var(--accent); }
+    .stat-card-bg-icon {
+      position: absolute;
+      right: -12px;
+      bottom: -16px;
+      width: 88px;
+      height: 88px;
+      pointer-events: none;
+      opacity: 0.085;
+      transform: rotate(-14deg);
+      transition: opacity 0.18s ease, transform 0.22s ease;
+      z-index: 0;
+    }
+    [data-theme="dark"] .stat-card-bg-icon { opacity: 0.10; }
+    .stat-card:hover .stat-card-bg-icon {
+      opacity: 0.16;
+      transform: rotate(-10deg) scale(1.04);
+    }
+    .stat-card-bg-icon svg {
+      width: 100%;
+      height: 100%;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.45;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .stat-card-top {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
+      padding-right: 26px;
     }
     .stat-num {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      line-height: 1.15;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
     }
     .stat-label {
       font-size: 12px;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 3px;
+      line-height: 1.3;
     }
     .stat-action-btn {
+      position: relative;
+      z-index: 1;
       align-self: flex-start;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 8px;
+      padding: 4px 9px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -1790,49 +1828,6 @@
       </div>
     </header>
 
-    <div class="stats-strip">
-      <div class="stat-card">
-        <div class="stat-card-top">
-          <div class="stat-num" id="statOfficial" style="color:var(--c-official)">5</div>
-          <div class="stat-label">Official Flagship &amp; Spas</div>
-        </div>
-        <button class="stat-action-btn" id="statBtnOfficial" type="button" title="Switch to Store Map and show only official Sisley boutiques and spas">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-          Filter map
-        </button>
-      </div>
-      <div class="stat-card">
-        <div class="stat-card-top">
-          <div class="stat-num" id="statRetail" style="color:var(--c-retail)">18</div>
-          <div class="stat-label">Confirmed Retail Hubs</div>
-        </div>
-        <button class="stat-action-btn" id="statBtnRetail" type="button" title="Switch to Store Map and show only confirmed local perfumeries and department stores">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-          Filter map
-        </button>
-      </div>
-      <div class="stat-card">
-        <div class="stat-card-top">
-          <div class="stat-num" id="statDutyFree" style="color:var(--c-dutyfree)">4</div>
-          <div class="stat-label">Verified Airport Duty-Free</div>
-        </div>
-        <button class="stat-action-btn" id="statBtnDutyFree" type="button" title="Switch to Store Map and show only verified airport duty-free shops">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-          Filter map
-        </button>
-      </div>
-      <div class="stat-card">
-        <div class="stat-card-top">
-          <div class="stat-num" id="statGaps" style="color:var(--c-gap)">13</div>
-          <div class="stat-label">Mapped No-Store Markets</div>
-        </div>
-        <button class="stat-action-btn" id="statBtnWhiteSpace" type="button" title="Open Market Potential filtered to untapped White Space markets with 0 local Sisley stores">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
-          Rank white space
-        </button>
-      </div>
-    </div>
-
     <!-- Section 1: Interactive Map -->
     <section id="sec-map" class="dir-section">
       <div class="map-card">
@@ -1942,6 +1937,9 @@
         </div>
       </div>
     </section>
+
+    <!-- View-Adaptive KPI Strip (placed directly below the map, updates live per active view) -->
+    <div class="stats-strip" id="statsStrip" aria-label="View summary metrics"></div>
 
     <!-- Section 2: Market Potential & Wealth Ranking -->
     <section id="sec-markets" class="dir-section">
@@ -3418,10 +3416,6 @@ function doPost(e) {
       document.getElementById("tocCountCentral").textContent = byReg.central;
       document.getElementById("tocCountSouth").textContent = byReg.south;
       document.getElementById("tocCountGaps").textContent = byReg.gap;
-      document.getElementById("statOfficial").textContent = byCat.official;
-      document.getElementById("statRetail").textContent = byCat.retail;
-      document.getElementById("statDutyFree").textContent = byCat.dutyfree;
-      document.getElementById("statGaps").textContent = byCat.gap;
       document.querySelectorAll("[data-count]").forEach((el) => {
         const key = el.getAttribute("data-count");
         el.textContent = byCat[key] || 0;
@@ -5501,6 +5495,7 @@ function doPost(e) {
           refreshVisibility();
         }
       }
+      renderStatsStrip();
       updateScrollSpy();
     }
 
@@ -5644,18 +5639,235 @@ function doPost(e) {
       });
     }
 
-    // Wire KPI stat card buttons & discreet on-map legend toggle
-    document.getElementById("statBtnOfficial").addEventListener("click", () => isolateStoreCategory("official"));
-    document.getElementById("statBtnRetail").addEventListener("click", () => isolateStoreCategory("retail"));
-    document.getElementById("statBtnDutyFree").addEventListener("click", () => isolateStoreCategory("dutyfree"));
-    document.getElementById("statBtnWhiteSpace").addEventListener("click", () => {
+    // ================= VIEW-ADAPTIVE KPI STRIP (Below Map, with Cropped Slanted Background Line Icons) =================
+    const KPI_BG_ICONS = {
+      trend: `<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>`,
+      bars: `<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line><line x1="3" y1="20" x2="21" y2="20"></line></svg>`,
+      bookmark: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`,
+      compass: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>`,
+      star: `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+      heart: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`,
+      send: `<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
+      target: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>`,
+      sparkle: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"></path></svg>`,
+      bag: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>`,
+      plane: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path></svg>`,
+      globe: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`
+    };
+
+    const BTN_ICON_PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
+    const BTN_ICON_TREND = `<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>`;
+    const BTN_ICON_FILTER = `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>`;
+
+    function applyMarketQuickFilter(key) {
       setMapMode("markets");
-      marketFilter = "whitespace";
+      marketFilter = key;
       syncMarketFilterChips();
       renderMarkets();
       syncMapLayerMode();
-      document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+      document.getElementById("sec-markets").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderStatsStrip() {
+      const strip = document.getElementById("statsStrip");
+      if (!strip) return;
+      let cards = [];
+
+      if (mapMode === "markets") {
+        const { scored } = evaluateMarkets();
+        const topWhiteSpace = scored.filter((m) => m.isWhiteSpace && m.index >= 100).length;
+        const aboveBench = scored.filter((m) => !m.isBenchmark && m.index >= 100).length;
+        const shortlisted = scored.filter((m) => ["Priority", "Evaluating", "Contacted"].includes(m.marketStatus)).length;
+
+        cards = [
+          {
+            num: topWhiteSpace,
+            label: "Top White Space (100+)",
+            color: "var(--c-retail)",
+            bgIcon: KPI_BG_ICONS.trend,
+            btnLabel: "Show white space",
+            btnIcon: BTN_ICON_TREND,
+            tip: "Filter Market Potential to untapped territories with 0 local Sisley stores",
+            onClick: () => applyMarketQuickFilter("whitespace")
+          },
+          {
+            num: aboveBench,
+            label: "Markets Above MQ / GP",
+            color: "var(--c-official)",
+            bgIcon: KPI_BG_ICONS.bars,
+            btnLabel: "Filter 100+",
+            btnIcon: BTN_ICON_FILTER,
+            tip: "Show only territories indexing at or above the 100 MQ/GP average",
+            onClick: () => applyMarketQuickFilter("top")
+          },
+          {
+            num: shortlisted,
+            label: "My Shortlisted Markets",
+            color: "var(--c-dutyfree)",
+            bgIcon: KPI_BG_ICONS.bookmark,
+            btnLabel: "View shortlist",
+            btnIcon: BTN_ICON_FILTER,
+            tip: "Show territories you tagged as Priority, Evaluating, or Contacted",
+            onClick: () => applyMarketQuickFilter("priority")
+          },
+          {
+            num: "100",
+            label: "MQ & GP Reference Index",
+            color: "var(--c-verify)",
+            bgIcon: KPI_BG_ICONS.compass,
+            btnLabel: "Compare MQ/GP",
+            btnIcon: BTN_ICON_PIN,
+            tip: "Highlight Martinique and Guadeloupe (Index 100 baseline)",
+            onClick: () => applyMarketQuickFilter("benchmarks")
+          }
+        ];
+      } else if (mapMode === "partners") {
+        const { scored } = evaluateMarkets();
+        const allPartners = places.filter(isPartnerPlace);
+        const fiveStarCount = allPartners.filter((p) => parsePartnerMeta(p).stars === 5).length;
+        const heartedCount = allPartners.filter((p) => parsePartnerMeta(p).hearts > 0).length;
+        const activeOutreach = allPartners.filter((p) => ["Contacted", "In Talks", "Partnered"].includes(p.typeLabel)).length;
+        const wsPartners = allPartners.filter((p) => {
+          const m = matchMarketForTerritory(p.territory, scored);
+          return !m || m.isWhiteSpace;
+        }).length;
+
+        cards = [
+          {
+            num: fiveStarCount,
+            label: "5-Star Top Partner Picks",
+            color: "var(--c-official)",
+            bgIcon: KPI_BG_ICONS.star,
+            btnLabel: "Show 5★ picks",
+            btnIcon: BTN_ICON_FILTER,
+            tip: "Filter Target Partners to 5-star flagship fits",
+            onClick: () => {
+              partnerRatingFilter = partnerRatingFilter === "5" ? "all" : "5";
+              syncPartnerRatingChips();
+              renderPartners();
+              syncMapLayerMode();
+              document.getElementById("sec-partners").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          },
+          {
+            num: heartedCount,
+            label: "My Hearted Favorites",
+            color: "#e11d48",
+            bgIcon: KPI_BG_ICONS.heart,
+            btnLabel: "Show favorites",
+            btnIcon: BTN_ICON_FILTER,
+            tip: "Show only partners you rated with at least 1 heart",
+            onClick: () => {
+              partnerHeartedOnly = !partnerHeartedOnly;
+              const hBtn = document.getElementById("partnerHeartedToggle");
+              if (hBtn) hBtn.setAttribute("aria-pressed", String(partnerHeartedOnly));
+              renderPartners();
+              syncMapLayerMode();
+              document.getElementById("sec-partners").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          },
+          {
+            num: activeOutreach,
+            label: "Active Outreach Leads",
+            color: "var(--c-dutyfree)",
+            bgIcon: KPI_BG_ICONS.send,
+            btnLabel: "Sort by stage",
+            btnIcon: BTN_ICON_TREND,
+            tip: "Sort Target Partners so Partnered, In Talks, and Contacted leads appear first",
+            onClick: () => {
+              partnerSortBy = "stage";
+              const sel = document.getElementById("partnerSortSelect");
+              if (sel) sel.value = "stage";
+              renderPartners();
+              document.getElementById("sec-partners").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          },
+          {
+            num: wsPartners,
+            label: "White Space Partners",
+            color: "var(--c-retail)",
+            bgIcon: KPI_BG_ICONS.target,
+            btnLabel: "White space only",
+            btnIcon: BTN_ICON_FILTER,
+            tip: "Show only target partners in zero-door untapped territories",
+            onClick: () => {
+              partnerWhiteSpaceOnly = !partnerWhiteSpaceOnly;
+              const wsBtn = document.getElementById("partnerWhiteSpaceToggle");
+              if (wsBtn) wsBtn.setAttribute("aria-pressed", String(partnerWhiteSpaceOnly));
+              renderPartners();
+              syncMapLayerMode();
+              document.getElementById("sec-partners").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        ];
+      } else {
+        const byCat = { official: 0, retail: 0, dutyfree: 0, gap: 0 };
+        places.filter(isStorePlace).forEach((p) => {
+          if (byCat[p.category] !== undefined) byCat[p.category]++;
+        });
+        cards = [
+          {
+            num: byCat.official,
+            label: "Official Flagship & Spas",
+            color: "var(--c-official)",
+            bgIcon: KPI_BG_ICONS.sparkle,
+            btnLabel: "Filter map",
+            btnIcon: BTN_ICON_PIN,
+            tip: "Show only official Sisley boutiques and spas on the Store Map",
+            onClick: () => isolateStoreCategory("official")
+          },
+          {
+            num: byCat.retail,
+            label: "Confirmed Retail Hubs",
+            color: "var(--c-retail)",
+            bgIcon: KPI_BG_ICONS.bag,
+            btnLabel: "Filter map",
+            btnIcon: BTN_ICON_PIN,
+            tip: "Show only confirmed local perfumeries and department stores",
+            onClick: () => isolateStoreCategory("retail")
+          },
+          {
+            num: byCat.dutyfree,
+            label: "Verified Airport Duty-Free",
+            color: "var(--c-dutyfree)",
+            bgIcon: KPI_BG_ICONS.plane,
+            btnLabel: "Filter map",
+            btnIcon: BTN_ICON_PIN,
+            tip: "Show only verified airport duty-free shops",
+            onClick: () => isolateStoreCategory("dutyfree")
+          },
+          {
+            num: byCat.gap,
+            label: "Mapped No-Store Markets",
+            color: "var(--c-gap)",
+            bgIcon: KPI_BG_ICONS.globe,
+            btnLabel: "Rank white space",
+            btnIcon: BTN_ICON_TREND,
+            tip: "Jump to Market Potential filtered to untapped White Space markets",
+            onClick: () => applyMarketQuickFilter("whitespace")
+          }
+        ];
+      }
+
+      strip.innerHTML = "";
+      cards.forEach((c) => {
+        const el = document.createElement("div");
+        el.className = "stat-card";
+        el.innerHTML = `
+          <div class="stat-card-bg-icon" style="color:${c.color}" aria-hidden="true">${c.bgIcon}</div>
+          <div class="stat-card-top">
+            <div class="stat-num" style="color:${c.color}">${esc(c.num)}</div>
+            <div class="stat-label">${esc(c.label)}</div>
+          </div>
+          <button class="stat-action-btn" type="button" title="${esc(c.tip)}">
+            ${c.btnIcon}
+            ${esc(c.btnLabel)}
+          </button>
+        `;
+        el.querySelector("button").addEventListener("click", c.onClick);
+        strip.appendChild(el);
+      });
+    }
 
     const mapLegend = document.getElementById("mapLegend");
     const mapLegendToggle = document.getElementById("mapLegendToggle");
