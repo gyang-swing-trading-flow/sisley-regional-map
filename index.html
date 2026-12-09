@@ -1438,11 +1438,95 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text-muted);
+    }
+
+    /* Floating On-Map Return Pill (Option 1: <- Back + Full Map, top-right corner) */
+    .map-return-bar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 450;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(24, 23, 21, 0.12);
+      box-shadow: 0 6px 20px rgba(18, 16, 12, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    [data-theme="dark"] .map-return-bar {
+      background: rgba(21, 24, 29, 0.88);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .map-return-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .map-ret-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s;
+    }
+    .map-ret-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .map-ret-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .map-ret-btn.primary-ret {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .map-ret-btn.primary-ret:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .map-ret-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+    @keyframes returnFlashPulse {
+      0% { box-shadow: 0 0 0 2px var(--accent), 0 0 18px var(--accent-soft); background-color: var(--accent-soft); }
+      70% { box-shadow: 0 0 0 2px var(--accent), 0 0 12px var(--accent-soft); background-color: var(--accent-soft); }
+      100% { box-shadow: 0 0 0 0 transparent; background-color: transparent; }
+    }
+    .return-flash {
+      animation: returnFlashPulse 1.35s ease-out;
     }
     .map-legend-toggle {
       border: none;
@@ -2311,6 +2395,17 @@
             <div class="map-fallback" id="mapFallback">
               Map tiles require an internet connection to load Leaflet and Esri basemaps. All entries remain editable in the tables below.
             </div>
+          </div>
+          <div class="map-return-bar" id="mapReturnBar" role="group" aria-label="Return to previous view or full map">
+            <button class="map-ret-btn primary-ret" id="mapBackBtn" type="button" style="display:none" data-tip-kind="action" data-tip-title="Back to Previous State" title="Restore your previous view, territory filter, map zoom, and scroll spot (or press Esc)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              <span id="mapBackLabel">Back</span>
+            </button>
+            <span class="map-ret-divider" id="mapRetDivider" style="display:none" aria-hidden="true"></span>
+            <button class="map-ret-btn" id="mapFullBtn" type="button" style="display:none" data-tip-kind="action" data-tip-title="Full Regional Map" title="Zoom back out to the entire Caribbean, Central America &amp; Northern South America map and clear single-territory focus">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              <span>Full Map</span>
+            </button>
           </div>
           <div class="map-legend" id="mapLegend" aria-label="Map color legend">
             <div class="map-legend-head">
@@ -3806,6 +3901,7 @@ function doPost(e) {
         setGeoStatus(`Picked coordinates: ${lat}, ${lng}`, false);
         endPickMode(true);
       });
+      map.on("zoomend moveend", syncMapReturnBar);
 
       rebuildMarkers();
     }
@@ -3894,6 +3990,10 @@ function doPost(e) {
     }
 
     function focusPlace(id) {
+      pushNavSnapshot({
+        returnRowSelector: `[data-store-row-id="${CSS.escape(id)}"]`,
+        label: "Store Map list"
+      });
       if (mapMode !== "stores") setMapMode("stores");
       const entry = markersById.get(id);
       if (!entry || !map) return;
@@ -3907,6 +4007,7 @@ function doPost(e) {
       const targetZoom = entry.data.category === "gap" ? 6 : 11;
       map.flyTo([Number(entry.data.lat), Number(entry.data.lng)], targetZoom, { duration: 0.7 });
       setTimeout(() => entry.marker.openPopup(), 450);
+      syncMapReturnBar();
     }
 
     function renderTables() {
@@ -3926,6 +4027,7 @@ function doPost(e) {
 
         const tr = document.createElement("tr");
         tr.className = "clickable-row";
+        tr.setAttribute("data-store-row-id", p.id);
         tr.addEventListener("click", (e) => {
           if (e.target.closest("button") || e.target.closest("a")) return;
           focusPlace(p.id);
@@ -4745,6 +4847,7 @@ function doPost(e) {
       else if (entryBackdrop.classList.contains("open")) closeEntryModal();
       else if (tocSidebar.classList.contains("drawer-open")) closeMobileDrawer();
       else if (pickingLocation) endPickMode(true);
+      else if (navHistory.length > 0) goBackNavState(false);
     });
 
     // Wire buttons
@@ -4781,9 +4884,15 @@ function doPost(e) {
     document.querySelectorAll(".chip-region").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.getAttribute("data-view");
+        if (key === "all") {
+          resetToFullMap();
+          return;
+        }
+        pushNavSnapshot({ label: "previous map view" });
         document.querySelectorAll(".chip-region").forEach((b) => b.classList.remove("active-region"));
         btn.classList.add("active-region");
         if (map && VIEWS[key]) map.flyTo(VIEWS[key].center, VIEWS[key].zoom, { duration: 0.7 });
+        syncMapReturnBar();
       });
     });
 
@@ -5635,6 +5744,10 @@ function doPost(e) {
     }
 
     function focusPartner(id) {
+      pushNavSnapshot({
+        returnRowSelector: `[data-partner-card-id="${CSS.escape(id)}"]`,
+        label: partnerTerritoryFilter !== "all" ? `Target Partners (${partnerTerritoryFilter})` : "Target Partners list"
+      });
       setMapMode("partners");
       const entry = partnerMarkersById.get(id);
       if (!entry || !map) return;
@@ -5645,10 +5758,16 @@ function doPost(e) {
       document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
       map.flyTo([Number(entry.data.lat), Number(entry.data.lng)], 10, { duration: 0.7 });
       setTimeout(() => entry.marker.openPopup(), 450);
+      syncMapReturnBar();
     }
 
     // Option 1: One-tap jump from Market Potential straight into that territory's 5 Target Partners
     function openPartnersForMarket(marketName) {
+      const srcMkt = MARKET_PROFILES.find((x) => x.name === marketName);
+      pushNavSnapshot({
+        returnRowSelector: srcMkt ? `[data-mkt-row-id="${CSS.escape(srcMkt.id)}"]` : "",
+        label: `Market Potential (${marketName})`
+      });
       partnerFilter = "all";
       partnerTypeFilter = "all";
       partnerRatingFilter = "all";
@@ -5900,6 +6019,7 @@ function doPost(e) {
 
         const card = document.createElement("article");
         card.className = "partner-card";
+        card.setAttribute("data-partner-card-id", p.id);
         card.innerHTML = `
           <div class="partner-head">
             <div>
@@ -6289,6 +6409,10 @@ function doPost(e) {
     }
 
     function focusMarket(id) {
+      pushNavSnapshot({
+        returnRowSelector: `[data-mkt-row-id="${CSS.escape(id)}"]`,
+        label: "Market Potential list"
+      });
       setMapMode("markets");
       const entry = marketMarkersById.get(id);
       if (!entry || !map) return;
@@ -6301,6 +6425,7 @@ function doPost(e) {
       document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
       map.flyTo([entry.data.lat, entry.data.lng], 6, { duration: 0.7 });
       setTimeout(() => entry.marker.openPopup(), 450);
+      syncMapReturnBar();
     }
 
     function renderMarkets() {
@@ -6323,6 +6448,7 @@ function doPost(e) {
       filtered.forEach((item, idx) => {
         const tr = document.createElement("tr");
         tr.className = "clickable-row";
+        tr.setAttribute("data-mkt-row-id", item.id);
         tr.addEventListener("click", (e) => {
           if (e.target.closest("button")) return;
           focusMarket(item.id);
@@ -6712,7 +6838,13 @@ function doPost(e) {
       });
     });
     document.getElementById("partnerTerritoryFilter").addEventListener("change", (e) => {
-      partnerTerritoryFilter = e.target.value || "all";
+      const nextTerr = e.target.value || "all";
+      if (nextTerr !== partnerTerritoryFilter) {
+        pushNavSnapshot({
+          label: partnerTerritoryFilter === "all" ? "Target Partners (All Territories)" : `Target Partners (${partnerTerritoryFilter})`
+        });
+      }
+      partnerTerritoryFilter = nextTerr;
       renderPartners();
       syncMapLayerMode();
       if (map && mapMode === "partners") {
@@ -6723,6 +6855,7 @@ function doPost(e) {
           if (m) map.flyTo([m.lat, m.lng], 8, { duration: 0.7 });
         }
       }
+      syncMapReturnBar();
     });
     document.getElementById("partnerSortSelect").addEventListener("change", (e) => {
       partnerSortBy = e.target.value || "rank";
@@ -6811,6 +6944,206 @@ function doPost(e) {
       syncMapLayerMode();
     });
 
+    // ================= ONE-CLICK BACK & FULL MAP NAVIGATION ENGINE (Option 1 + All 3 Improvements) =================
+    const navHistory = [];
+    const MAX_NAV_HISTORY = 15;
+    let navSentinelPushed = false;
+
+    function captureNavSnapshot(meta = {}) {
+      const center = map ? map.getCenter() : { lat: VIEWS.all.center[0], lng: VIEWS.all.center[1] };
+      const zoom = map ? map.getZoom() : VIEWS.all.zoom;
+      return {
+        mapMode,
+        marketFilter,
+        partnerFilter,
+        partnerTerritoryFilter,
+        partnerTypeFilter,
+        partnerRatingFilter,
+        partnerHeartedOnly,
+        partnerWhiteSpaceOnly,
+        partnerSearchQuery,
+        partnerSortBy,
+        activeStoreFilters: [...activeFilters],
+        searchQuery,
+        center: [Number(center.lat.toFixed(4)), Number(center.lng.toFixed(4))],
+        zoom: Number(zoom.toFixed(2)),
+        scrollY: window.scrollY || 0,
+        returnRowSelector: meta.returnRowSelector || "",
+        label: meta.label || (mapMode === "markets" ? "Market Potential" : (mapMode === "partners" ? "Target Partners" : "Store Map"))
+      };
+    }
+
+    function ensureSwipeBackSentinel() {
+      if (navSentinelPushed || !window.history || typeof window.history.pushState !== "function") return;
+      try {
+        window.history.pushState({ sisleyNavTrap: true }, "");
+        navSentinelPushed = true;
+      } catch (_) {}
+    }
+
+    function pushNavSnapshot(meta = {}) {
+      const snap = captureNavSnapshot(meta);
+      navHistory.push(snap);
+      if (navHistory.length > MAX_NAV_HISTORY) navHistory.shift();
+      ensureSwipeBackSentinel();
+      syncMapReturnBar();
+    }
+
+    function isMapAwayFromFull() {
+      if (partnerTerritoryFilter !== "all") return true;
+      const activeReg = document.querySelector(".chip-region.active-region");
+      if (activeReg && activeReg.getAttribute("data-view") !== "all") return true;
+      if (!map) return false;
+      const z = map.getZoom();
+      const c = map.getCenter();
+      const dLat = Math.abs(c.lat - VIEWS.all.center[0]);
+      const dLng = Math.abs(c.lng - VIEWS.all.center[1]);
+      return z > VIEWS.all.zoom + 0.35 || dLat > 6 || dLng > 8;
+    }
+
+    function syncMapReturnBar() {
+      const bar = document.getElementById("mapReturnBar");
+      const backBtn = document.getElementById("mapBackBtn");
+      const fullBtn = document.getElementById("mapFullBtn");
+      const divider = document.getElementById("mapRetDivider");
+      if (!bar || !backBtn || !fullBtn || !divider) return;
+
+      const hasBack = navHistory.length > 0;
+      const hasFull = isMapAwayFromFull();
+      backBtn.style.display = hasBack ? "inline-flex" : "none";
+      fullBtn.style.display = hasFull ? "inline-flex" : "none";
+      divider.style.display = (hasBack && hasFull) ? "inline-block" : "none";
+      bar.classList.toggle("visible", hasBack || hasFull);
+
+      if (hasBack) {
+        const last = navHistory[navHistory.length - 1];
+        const tipText = `Return to ${last.label} (restores previous view, filters, zoom, and scroll position; or press Esc)`;
+        backBtn.setAttribute("data-tip", tipText);
+        backBtn.removeAttribute("title");
+      }
+    }
+
+    function flashReturnedElement(selector) {
+      if (!selector) return false;
+      const target = document.querySelector(selector);
+      if (!target || target.offsetParent === null) return false;
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.remove("return-flash");
+      void target.offsetWidth;
+      target.classList.add("return-flash");
+      setTimeout(() => target.classList.remove("return-flash"), 1450);
+      return true;
+    }
+
+    function goBackNavState(fromPopState = false) {
+      if (!navHistory.length) return;
+      const snap = navHistory.pop();
+      hideTooltip();
+
+      // Restore view & filter state
+      mapMode = snap.mapMode;
+      marketFilter = snap.marketFilter;
+      partnerFilter = snap.partnerFilter;
+      partnerTerritoryFilter = snap.partnerTerritoryFilter;
+      partnerTypeFilter = snap.partnerTypeFilter;
+      partnerRatingFilter = snap.partnerRatingFilter;
+      partnerHeartedOnly = snap.partnerHeartedOnly;
+      partnerWhiteSpaceOnly = snap.partnerWhiteSpaceOnly;
+      partnerSearchQuery = snap.partnerSearchQuery;
+      partnerSortBy = snap.partnerSortBy;
+      searchQuery = snap.searchQuery;
+
+      activeFilters.clear();
+      (snap.activeStoreFilters || []).forEach((k) => activeFilters.add(k));
+      document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(activeFilters.has(btn.getAttribute("data-filter"))));
+      });
+
+      const storeInp = document.getElementById("searchInput");
+      if (storeInp) storeInp.value = searchQuery;
+      const storeClr = document.getElementById("searchClearBtn");
+      if (storeClr) storeClr.classList.toggle("visible", searchQuery.length > 0);
+
+      const pInp = document.getElementById("partnerSearchInput");
+      if (pInp) pInp.value = partnerSearchQuery;
+      const pClr = document.getElementById("partnerSearchClearBtn");
+      if (pClr) pClr.classList.toggle("visible", partnerSearchQuery.length > 0);
+      const pSort = document.getElementById("partnerSortSelect");
+      if (pSort) pSort.value = partnerSortBy;
+      const wsBtn = document.getElementById("partnerWhiteSpaceToggle");
+      if (wsBtn) wsBtn.setAttribute("aria-pressed", String(partnerWhiteSpaceOnly));
+      const hBtn = document.getElementById("partnerHeartedToggle");
+      if (hBtn) hBtn.setAttribute("aria-pressed", String(partnerHeartedOnly));
+
+      syncMarketFilterChips();
+      syncPartnerFilterChips();
+      syncPartnerTypeChips();
+      syncPartnerRatingChips();
+
+      renderTables();
+      renderMarkets();
+      renderPartners();
+      const pTerr = document.getElementById("partnerTerritoryFilter");
+      if (pTerr) pTerr.value = partnerTerritoryFilter;
+      syncPartnerControlHighlights();
+      syncMapLayerMode();
+
+      if (map) {
+        map.closePopup();
+        map.flyTo(snap.center, snap.zoom, { duration: 0.55 });
+      }
+      if (Math.abs(snap.zoom - VIEWS.all.zoom) < 0.4) {
+        document.querySelectorAll(".chip-region").forEach((b) => {
+          b.classList.toggle("active-region", b.getAttribute("data-view") === "all");
+        });
+      }
+
+      // Smart scroll-back + gold highlight pulse on the row/card you came from
+      setTimeout(() => {
+        if (!flashReturnedElement(snap.returnRowSelector)) {
+          window.scrollTo({ top: snap.scrollY, behavior: "smooth" });
+        }
+      }, 60);
+
+      // Re-arm phone swipe-back sentinel if more history remains
+      if (fromPopState) {
+        navSentinelPushed = false;
+        if (navHistory.length > 0) ensureSwipeBackSentinel();
+      }
+      syncMapReturnBar();
+      showToast(`Returned to ${snap.label}`, false);
+    }
+
+    function resetToFullMap() {
+      hideTooltip();
+      navHistory.length = 0;
+      if (partnerTerritoryFilter !== "all") {
+        partnerTerritoryFilter = "all";
+        const pTerr = document.getElementById("partnerTerritoryFilter");
+        if (pTerr) pTerr.value = "all";
+        renderPartners();
+        syncMapLayerMode();
+      }
+      document.querySelectorAll(".chip-region").forEach((b) => {
+        b.classList.toggle("active-region", b.getAttribute("data-view") === "all");
+      });
+      if (map) {
+        map.closePopup();
+        map.flyTo(VIEWS.all.center, VIEWS.all.zoom, { duration: 0.6 });
+      }
+      syncMapReturnBar();
+    }
+
+    document.getElementById("mapBackBtn").addEventListener("click", () => goBackNavState(false));
+    document.getElementById("mapFullBtn").addEventListener("click", resetToFullMap);
+    window.addEventListener("popstate", () => {
+      if (navHistory.length > 0) {
+        goBackNavState(true);
+      } else {
+        navSentinelPushed = false;
+      }
+    });
+
     // Boot
     const init = loadInitialPlaces();
     places = init.list;
@@ -6824,6 +7157,7 @@ function doPost(e) {
     rebuildMarketMarkers();
     rebuildPartnerMarkers();
     syncMapLayerMode();
+    syncMapReturnBar();
     updateScrollSpy();
 
     if (init.fromShareLink) {
