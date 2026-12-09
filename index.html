@@ -2397,7 +2397,7 @@
             </div>
           </div>
           <div class="map-return-bar" id="mapReturnBar" role="group" aria-label="Return to previous view or full map">
-            <button class="map-ret-btn primary-ret" id="mapBackBtn" type="button" style="display:none" data-tip-kind="action" data-tip-title="Back to Previous State" title="Restore your previous view, territory filter, map zoom, and scroll spot (or press Esc)">
+            <button class="map-ret-btn primary-ret" id="mapBackBtn" type="button" style="display:none" data-tip-kind="action" data-tip-title="Back to Previous State" title="Restore your previous view, territory filter, and map zoom in place (or press Esc)">
               <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
               <span id="mapBackLabel">Back</span>
             </button>
@@ -6952,6 +6952,7 @@ function doPost(e) {
     function captureNavSnapshot(meta = {}) {
       const center = map ? map.getCenter() : { lat: VIEWS.all.center[0], lng: VIEWS.all.center[1] };
       const zoom = map ? map.getZoom() : VIEWS.all.zoom;
+      const activeReg = document.querySelector(".chip-region.active-region");
       return {
         mapMode,
         marketFilter,
@@ -6965,9 +6966,9 @@ function doPost(e) {
         partnerSortBy,
         activeStoreFilters: [...activeFilters],
         searchQuery,
+        activeRegionView: activeReg ? (activeReg.getAttribute("data-view") || "all") : "all",
         center: [Number(center.lat.toFixed(4)), Number(center.lng.toFixed(4))],
         zoom: Number(zoom.toFixed(2)),
-        scrollY: window.scrollY || 0,
         returnRowSelector: meta.returnRowSelector || "",
         label: meta.label || (mapMode === "markets" ? "Market Potential" : (mapMode === "partners" ? "Target Partners" : "Store Map"))
       };
@@ -7017,7 +7018,7 @@ function doPost(e) {
 
       if (hasBack) {
         const last = navHistory[navHistory.length - 1];
-        const tipText = `Return to ${last.label} (restores previous view, filters, zoom, and scroll position; or press Esc)`;
+        const tipText = `Return to ${last.label} (restores previous view, filters, and map zoom in place; or press Esc)`;
         backBtn.setAttribute("data-tip", tipText);
         backBtn.removeAttribute("title");
       }
@@ -7027,7 +7028,6 @@ function doPost(e) {
       if (!selector) return false;
       const target = document.querySelector(selector);
       if (!target || target.offsetParent === null) return false;
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
       target.classList.remove("return-flash");
       void target.offsetWidth;
       target.classList.add("return-flash");
@@ -7039,6 +7039,11 @@ function doPost(e) {
       if (!navHistory.length) return;
       const snap = navHistory.pop();
       hideTooltip();
+
+      const mapEl = document.getElementById("map");
+      const mapTopBefore = mapEl ? mapEl.getBoundingClientRect().top : null;
+      const backBtn = document.getElementById("mapBackBtn");
+      if (backBtn && document.activeElement === backBtn) backBtn.blur();
 
       // Restore view & filter state
       mapMode = snap.mapMode;
@@ -7088,22 +7093,31 @@ function doPost(e) {
       syncPartnerControlHighlights();
       syncMapLayerMode();
 
+      // Keep the map pixel-locked in place if controls above it changed height (e.g. Store Map <-> Market Potential)
+      if (mapEl && mapTopBefore !== null) {
+        const dy = mapEl.getBoundingClientRect().top - mapTopBefore;
+        if (Math.abs(dy) > 1) {
+          const htmlEl = document.documentElement;
+          const prevBehavior = htmlEl.style.scrollBehavior;
+          htmlEl.style.scrollBehavior = "auto";
+          window.scrollBy(0, dy);
+          htmlEl.style.scrollBehavior = prevBehavior;
+        }
+      }
+
       if (map) {
         map.closePopup();
         map.flyTo(snap.center, snap.zoom, { duration: 0.55 });
       }
-      if (Math.abs(snap.zoom - VIEWS.all.zoom) < 0.4) {
+      const targetRegionView = snap.activeRegionView || (Math.abs(snap.zoom - VIEWS.all.zoom) < 0.4 ? "all" : "");
+      if (targetRegionView) {
         document.querySelectorAll(".chip-region").forEach((b) => {
-          b.classList.toggle("active-region", b.getAttribute("data-view") === "all");
+          b.classList.toggle("active-region", b.getAttribute("data-view") === targetRegionView);
         });
       }
 
-      // Smart scroll-back + gold highlight pulse on the row/card you came from
-      setTimeout(() => {
-        if (!flashReturnedElement(snap.returnRowSelector)) {
-          window.scrollTo({ top: snap.scrollY, behavior: "smooth" });
-        }
-      }, 60);
+      // Highlight the returned row/card in place without scrolling the page
+      flashReturnedElement(snap.returnRowSelector);
 
       // Re-arm phone swipe-back sentinel if more history remains
       if (fromPopState) {
