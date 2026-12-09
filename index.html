@@ -1124,7 +1124,7 @@
       <div class="legend-title">Actions</div>
       <div class="sidebar-actions">
         <button class="side-btn full" id="sideAddBtn" type="button" title="Add a new shop, spa, or duty-free location to the map">+ Add Entry</button>
-        <button class="side-btn" id="sideShareBtn" type="button" title="Copy a WhatsApp-ready link that includes your latest edits">Share Link</button>
+        <button class="side-btn" id="sideShareBtn" type="button" title="Share this live map via your phone's share sheet or copy the link">Share</button>
         <button class="side-btn" id="sideHelpBtn" type="button" title="Open a plain-English guide on editing, sharing, and using this map">? Help</button>
       </div>
       <details class="adv-details">
@@ -1187,7 +1187,10 @@
       </div>
       <div class="header-actions">
         <button class="btn-secondary" id="headerHelpBtn" type="button" title="Open a quick guide on how to browse, edit, and share this map">? Help</button>
-        <button class="btn-secondary" id="headerShareBtn" type="button" title="Copy a link with your edits to paste straight into WhatsApp">Copy Share Link</button>
+        <button class="btn-secondary" id="headerShareBtn" type="button" title="Share this live map via your phone's share sheet or copy the link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          Share
+        </button>
         <button class="btn-primary" id="headerAddBtn" type="button" title="Add a new store, spa, or duty-free location to the map">+ Add Entry</button>
       </div>
     </header>
@@ -1541,10 +1544,10 @@
           <h4>3. How saving &amp; sharing work</h4>
           <ul>
             <li><strong>Live Google Sheet Sync is ON:</strong> Every add, edit, or delete you make automatically saves to the shared <em>Sisley locations</em> Google Sheet within a second. You both share the exact same live list on this single link.</li>
-            <li><strong>Sharing on WhatsApp:</strong> Tap <strong>Copy Share Link</strong> anytime to copy this map link and paste it in WhatsApp. Because it syncs to the shared sheet, you do not need to send a new link after every edit.</li>
+            <li><strong>Sharing on WhatsApp:</strong> Tap <strong>Share</strong> anytime to open your phone's share menu (or copy the link on a computer). Because changes save automatically to the shared sheet, you do not need to re-share after every edit.</li>
             <li><strong>Editing offline or on weak signal:</strong> Changes still save on your phone right away, though they will not sync to the sheet until you have an internet connection.</li>
             <li><strong>Simultaneous edits:</strong> If two people edit the exact same store at the exact same second, the last save wins. Refresh the page if you want to pull someone else's brand-new change right away.</li>
-            <li><strong>If Google Sheet Sync is ever disconnected:</strong> Edits stay saved only on your current phone/browser (and Private/Incognito tabs clear them when closed), so you would need to tap <strong>Copy Share Link</strong> after edits to send them back on WhatsApp.</li>
+            <li><strong>If Google Sheet Sync is ever disconnected:</strong> Edits stay saved only on your current phone/browser (and Private/Incognito tabs clear them when closed), so you would need to tap <strong>Share</strong> after edits to send them back on WhatsApp.</li>
           </ul>
         </div>
 
@@ -2655,7 +2658,7 @@ function doPost(e) {
       });
     }
 
-    // Copy Shareable Link (WhatsApp-ready: includes Google Sheet query or Delta Hash)
+    // Native Phone Share Sheet (falls back cleanly to clipboard copy on desktop)
     async function copyShareLink() {
       const base = window.location.origin + window.location.pathname;
       let shareUrl = base;
@@ -2670,11 +2673,23 @@ function doPost(e) {
           shareUrl = `${base}#edits=${encodeDelta(delta)}`;
         }
       }
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Sisley Paris Regional Map",
+            text: "Interactive map of Sisley Paris boutiques, spas, retailers, and duty-free counters.",
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
       try {
         await navigator.clipboard.writeText(shareUrl);
-        showToast(sheetConfig.url ? "Copied live Google Sheet map link for WhatsApp" : "Copied updated WhatsApp link", false);
+        showToast("Map link copied to clipboard", false);
       } catch (_) {
-        window.prompt("Copy this link for WhatsApp:", shareUrl);
+        window.prompt("Copy this link to share:", shareUrl);
       }
     }
 
