@@ -1203,15 +1203,16 @@
       top: 0;
       left: 0;
       z-index: 200;
-      max-width: 260px;
-      padding: 6px 10px;
-      border-radius: 8px;
+      max-width: 320px;
+      padding: 8px 11px;
+      border-radius: 9px;
       background: var(--text);
       color: var(--surface);
       font-size: 12px;
       font-weight: 500;
-      line-height: 1.35;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      line-height: 1.42;
+      white-space: pre-line;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
       pointer-events: none;
       opacity: 0;
       transform: translateY(3px);
@@ -1403,7 +1404,7 @@
     }
     .weights-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px;
       padding-top: 6px;
     }
@@ -1417,10 +1418,49 @@
     .weight-head {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 6px;
       font-weight: 600;
       color: var(--text);
     }
-    .weight-head span:last-child {
+    .weight-label-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .weight-info-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      cursor: help;
+      flex-shrink: 0;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .weight-info-btn:hover,
+    .weight-info-btn:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      outline: none;
+    }
+    .weight-info-btn svg {
+      width: 11px;
+      height: 11px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .weight-head > span:last-child {
       font-variant-numeric: tabular-nums;
       min-width: 34px;
       text-align: right;
@@ -2196,24 +2236,54 @@
           </summary>
           <div class="adv-body">
             <div class="weights-grid">
-              <label class="weight-item">
-                <div class="weight-head"><span>Local Wealth Pool</span><span id="wValLocal">30%</span></div>
+              <label class="weight-item" title="Measures: Resident buying power (affluent local population and GDP per capita).&#10;Move UP (40-60%): Prioritize year-round local perfumeries, pharmacies, and malls (lifts Puerto Rico, DR, Trinidad, Colombia, Panama).&#10;Move DOWN (0-15%): Focus on visiting hotel guests rather than local residents.&#10;Leave at 30%: Balanced view alongside luxury tourism.">
+                <div class="weight-head">
+                  <span class="weight-label-wrap">
+                    <span>Local Wealth Pool</span>
+                    <button class="weight-info-btn" type="button" aria-label="About Local Wealth Pool weight" title="Measures: Resident buying power (affluent local population and GDP per capita).&#10;Move UP (40-60%): Prioritize year-round local perfumeries, pharmacies, and malls (lifts Puerto Rico, DR, Trinidad, Colombia, Panama).&#10;Move DOWN (0-15%): Focus on visiting hotel guests rather than local residents.&#10;Leave at 30%: Balanced view alongside luxury tourism."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></button>
+                  </span>
+                  <span id="wValLocal">30%</span>
+                </div>
                 <input id="wLocal" type="range" min="0" max="60" step="5" value="30" />
               </label>
-              <label class="weight-item">
-                <div class="weight-head"><span>Luxury Tourism &amp; Spas</span><span id="wValTourism">30%</span></div>
+              <label class="weight-item" title="Measures: High-spend stayover visitors, 5-star hotel rates, and destination spa traffic.&#10;Move UP (40-60%): Prioritize 5-star hotel spas and resort boutiques (lifts Bahamas, Turks &amp; Caicos, Barbados, St. Lucia, Antigua, DR resorts).&#10;Move DOWN (0-15%): Favor domestic city retail over seasonal resort islands.&#10;Leave at 30%: Balanced mix of resident and resort demand.">
+                <div class="weight-head">
+                  <span class="weight-label-wrap">
+                    <span>Luxury Tourism &amp; Spas</span>
+                    <button class="weight-info-btn" type="button" aria-label="About Luxury Tourism and Spas weight" title="Measures: High-spend stayover visitors, 5-star hotel rates, and destination spa traffic.&#10;Move UP (40-60%): Prioritize 5-star hotel spas and resort boutiques (lifts Bahamas, Turks &amp; Caicos, Barbados, St. Lucia, Antigua, DR resorts).&#10;Move DOWN (0-15%): Favor domestic city retail over seasonal resort islands.&#10;Leave at 30%: Balanced mix of resident and resort demand."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></button>
+                  </span>
+                  <span id="wValTourism">30%</span>
+                </div>
                 <input id="wTourism" type="range" min="0" max="60" step="5" value="30" />
               </label>
-              <label class="weight-item">
-                <div class="weight-head"><span>Peer Luxury Brands</span><span id="wValPeers">20%</span></div>
+              <label class="weight-item" title="Measures: Proven presence of Sisley peers (Chanel, Dior, Guerlain, La Mer, Louis Vuitton, Cartier).&#10;Move UP (30-50%): Stick to proven prestige beauty markets with trained counters (filters out oil-skewed or unproven markets like Guyana).&#10;Move DOWN (0-10%): Explore earlier-stage emerging markets before peers arrive.&#10;Leave at 20%: Strong safeguard against raw GDP illusions.">
+                <div class="weight-head">
+                  <span class="weight-label-wrap">
+                    <span>Peer Luxury Brands</span>
+                    <button class="weight-info-btn" type="button" aria-label="About Peer Luxury Brands weight" title="Measures: Proven presence of Sisley peers (Chanel, Dior, Guerlain, La Mer, Louis Vuitton, Cartier).&#10;Move UP (30-50%): Stick to proven prestige beauty markets with trained counters (filters out oil-skewed or unproven markets like Guyana).&#10;Move DOWN (0-10%): Explore earlier-stage emerging markets before peers arrive.&#10;Leave at 20%: Strong safeguard against raw GDP illusions."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></button>
+                  </span>
+                  <span id="wValPeers">20%</span>
+                </div>
                 <input id="wPeers" type="range" min="0" max="60" step="5" value="20" />
               </label>
-              <label class="weight-item">
-                <div class="weight-head"><span>Access from MQ / GP</span><span id="wValAccess">10%</span></div>
+              <label class="weight-item" title="Measures: Flight/ferry proximity, supply ease, and operational fit from Martinique and Guadeloupe.&#10;Move UP (25-50%): Prioritize nearby islands you can visit and supply directly (lifts St. Lucia, Barbados, Antigua, Trinidad, St-Martin, French Guiana).&#10;Move DOWN (0-5%): Distance does not matter because you plan to use a local partner or direct shipment.&#10;Leave at 10%: Gentle tie-breaker favoring neighbor territories.">
+                <div class="weight-head">
+                  <span class="weight-label-wrap">
+                    <span>Access from MQ / GP</span>
+                    <button class="weight-info-btn" type="button" aria-label="About Access from MQ and GP weight" title="Measures: Flight/ferry proximity, supply ease, and operational fit from Martinique and Guadeloupe.&#10;Move UP (25-50%): Prioritize nearby islands you can visit and supply directly (lifts St. Lucia, Barbados, Antigua, Trinidad, St-Martin, French Guiana).&#10;Move DOWN (0-5%): Distance does not matter because you plan to use a local partner or direct shipment.&#10;Leave at 10%: Gentle tie-breaker favoring neighbor territories."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></button>
+                  </span>
+                  <span id="wValAccess">10%</span>
+                </div>
                 <input id="wAccess" type="range" min="0" max="60" step="5" value="10" />
               </label>
-              <label class="weight-item">
-                <div class="weight-head"><span>Untapped Market Bonus</span><span id="wValSpace">10%</span></div>
+              <label class="weight-item" title="Measures: Bonus for territories with zero confirmed local Sisley walk-in stores today.&#10;Move UP (25-50%): Hunt strictly open territories with no existing Sisley distributor conflict (pushes Bahamas, Barbados, Turks &amp; Caicos, Curacao, Trinidad to the top).&#10;Move DOWN (0%): Rank purely by total luxury demand even where Sisley already sells (like Colombia, Panama, Aruba, Cayman).&#10;Leave at 10%: Mildly rewards untapped markets without hiding major hubs.">
+                <div class="weight-head">
+                  <span class="weight-label-wrap">
+                    <span>Untapped Market Bonus</span>
+                    <button class="weight-info-btn" type="button" aria-label="About Untapped Market Bonus weight" title="Measures: Bonus for territories with zero confirmed local Sisley walk-in stores today.&#10;Move UP (25-50%): Hunt strictly open territories with no existing Sisley distributor conflict (pushes Bahamas, Barbados, Turks &amp; Caicos, Curacao, Trinidad to the top).&#10;Move DOWN (0%): Rank purely by total luxury demand even where Sisley already sells (like Colombia, Panama, Aruba, Cayman).&#10;Leave at 10%: Mildly rewards untapped markets without hiding major hubs."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></button>
+                  </span>
+                  <span id="wValSpace">10%</span>
+                </div>
                 <input id="wSpace" type="range" min="0" max="60" step="5" value="10" />
               </label>
             </div>
@@ -2584,19 +2654,19 @@
             </summary>
             <div class="adv-body">
               <div class="weights-grid">
-                <label class="weight-item">
+                <label class="weight-item" title="Override this territory's local resident wealth score (10-100). Raise if on-the-ground luxury spending is stronger than public GDP data shows; lower if wealth is concentrated in non-retail sectors.">
                   <div class="weight-head"><span>Local Wealth</span><span id="mValLocal">70</span></div>
                   <input id="mLocal" type="range" min="10" max="100" step="2" value="70" />
                 </label>
-                <label class="weight-item">
+                <label class="weight-item" title="Override this territory's luxury tourism and 5-star spa score (10-100). Raise if new 5-star resorts or high-spend flights opened recently; lower if hotel occupancy dropped.">
                   <div class="weight-head"><span>Luxury Tourism</span><span id="mValTourism">70</span></div>
                   <input id="mTourism" type="range" min="10" max="100" step="2" value="70" />
                 </label>
-                <label class="weight-item">
+                <label class="weight-item" title="Override this territory's peer luxury brand score (10-100). Raise if Chanel, Dior, Guerlain, or La Mer perform strongly locally; lower if prestige beauty retail is weak.">
                   <div class="weight-head"><span>Peer Brands</span><span id="mValPeers">70</span></div>
                   <input id="mPeers" type="range" min="10" max="100" step="2" value="70" />
                 </label>
-                <label class="weight-item">
+                <label class="weight-item" title="Override how easy this territory is to reach and supply from Martinique and Guadeloupe (10-100). Raise if you already have a reliable local agent or freight link; lower if customs are difficult.">
                   <div class="weight-head"><span>Access MQ / GP</span><span id="mValAccess">70</span></div>
                   <input id="mAccess" type="range" min="10" max="100" step="2" value="70" />
                 </label>
@@ -4341,8 +4411,8 @@ function doPost(e) {
       appTooltip.setAttribute("aria-hidden", "true");
     }
 
-    function showTooltipFor(el) {
-      if (!hasFinePointer || !el) return;
+    function showTooltipFor(el, allowTouch = false) {
+      if ((!hasFinePointer && !allowTouch) || !el) return;
       const tip = el.getAttribute("data-tip") || el.getAttribute("title");
       if (!tip) return;
       if (el.hasAttribute("title")) {
@@ -4366,6 +4436,22 @@ function doPost(e) {
       appTooltip.style.left = `${Math.round(left)}px`;
       appTooltip.style.top = `${Math.round(top)}px`;
     }
+
+    // Touch & click support for dedicated info icons (.weight-info-btn)
+    document.addEventListener("click", (e) => {
+      const infoBtn = e.target && e.target.closest ? e.target.closest(".weight-info-btn") : null;
+      if (infoBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (tipTarget === infoBtn && appTooltip.classList.contains("visible")) {
+          hideTooltip();
+        } else {
+          showTooltipFor(infoBtn, true);
+        }
+        return;
+      }
+      if (!hasFinePointer && tipTarget) hideTooltip();
+    });
 
     if (hasFinePointer) {
       document.addEventListener("mouseover", (e) => {
