@@ -1538,14 +1538,13 @@
         </div>
 
         <div class="help-sec">
-          <h4>3. How saving &amp; sharing work (and their limits)</h4>
+          <h4>3. How saving &amp; sharing work</h4>
           <ul>
-            <li><strong>Without a Google Sheet connected:</strong> Your edits stay saved <strong>only on the phone or computer you used</strong>. The person who sent you the link will not see your edits until you send them back.</li>
-            <li><strong>Sending your edits back on WhatsApp:</strong> After editing, tap <strong>Copy Share Link</strong> and paste the new link into WhatsApp. Opening that link loads your exact changes.</li>
-            <li><strong>Limit 1 (old links do not auto-update):</strong> In local mode, each time you make new edits you must tap <strong>Copy Share Link</strong> again and send the fresh link.</li>
-            <li><strong>Limit 2 (Private / Incognito tabs):</strong> Safari Private Browsing or Chrome Incognito erases local edits as soon as you close the tab. Use a normal browser window to keep edits.</li>
-            <li><strong>Limit 3 (editing at the same time):</strong> Without a connected Google Sheet, if two people edit separately and share links, opening the newer link replaces the other person's local edits.</li>
-            <li><strong>Limit 4 (very large edit lists):</strong> Adding dozens of brand-new places with long notes can make a share link too long for some chat apps. For heavy ongoing updates, ask the map owner to connect <em>Google Sheet Sync</em> under <em>Advanced tools</em>.</li>
+            <li><strong>Live Google Sheet Sync is ON:</strong> Every add, edit, or delete you make automatically saves to the shared <em>Sisley locations</em> Google Sheet within a second. You both share the exact same live list on this single link.</li>
+            <li><strong>Sharing on WhatsApp:</strong> Tap <strong>Copy Share Link</strong> anytime to copy this map link and paste it in WhatsApp. Because it syncs to the shared sheet, you do not need to send a new link after every edit.</li>
+            <li><strong>Editing offline or on weak signal:</strong> Changes still save on your phone right away, though they will not sync to the sheet until you have an internet connection.</li>
+            <li><strong>Simultaneous edits:</strong> If two people edit the exact same store at the exact same second, the last save wins. Refresh the page if you want to pull someone else's brand-new change right away.</li>
+            <li><strong>If Google Sheet Sync is ever disconnected:</strong> Edits stay saved only on your current phone/browser (and Private/Incognito tabs clear them when closed), so you would need to tap <strong>Copy Share Link</strong> after edits to send them back on WhatsApp.</li>
           </ul>
         </div>
 
@@ -1593,9 +1592,8 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
-    // Optional: once you deploy your Google Apps Script Web App, paste its /exec URL here
-    // and push to GitHub Pages so your WhatsApp recipient connects automatically with zero setup.
-    const DEFAULT_SHEET_URL = "";
+    // Live Google Sheet Web App URL (wired directly for zero-setup WhatsApp sync)
+    const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycby-iEacBXUITLKVAFM0xuKjpaGlmNeY_SeMd8uCBaRSSSQBZKYYAnwZQ9yZws8UlZlnvQ/exec";
     const DEFAULT_SHEET_PIN = "";
 
     const STORAGE_KEY_DELTAS = "sisley_regional_map_deltas_v2";
