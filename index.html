@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sisley Paris Store &amp; Spa Map: Caribbean, Central America &amp; Northern South America</title>
-  <meta name="description" content="Interactive map of verified Sisley Paris boutiques, official spas, authorized perfumeries, airport duty-free shops, and coverage gaps across the Caribbean, Central America, and Northern South America." />
+  <meta name="description" content="Interactive editable map of verified Sisley Paris boutiques, spas, authorized perfumeries, airport duty-free shops, and coverage gaps across the Caribbean, Central America, and Northern South America." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Sisley Paris Store &amp; Spa Map: Caribbean, Central America &amp; N. South America" />
-  <meta property="og:description" content="Editable regional atlas: official boutiques &amp; spas, confirmed retail stores, airport duty-free shops, and no-store gaps." />
+  <meta property="og:description" content="Editable regional atlas with search, Google Sheet sync, map pin picker, and Google Maps KML export." />
   <meta property="og:url" content="https://gyang-swing-trading-flow.github.io/sisley-regional-map/" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
@@ -20,14 +20,18 @@
       --text-muted: #5c584f;
       --accent: #b45309;
       --accent-soft: rgba(180, 83, 9, 0.12);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.14);
       --danger: #dc2626;
       --danger-soft: rgba(220, 38, 38, 0.12);
+      --warn: #b45309;
+      --warn-soft: rgba(217, 119, 6, 0.14);
       --c-official: #d97706;
       --c-retail: #059669;
       --c-dutyfree: #2563eb;
       --c-verify: #7c3aed;
       --c-gap: #64748b;
-      --sidebar-w: 256px;
+      --sidebar-w: 262px;
       --radius: 12px;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.04);
       color-scheme: light;
@@ -42,8 +46,12 @@
       --text-muted: #a3a7b0;
       --accent: #f59e0b;
       --accent-soft: rgba(245, 158, 11, 0.15);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
       --danger: #f87171;
       --danger-soft: rgba(248, 113, 113, 0.16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
       --c-official: #f59e0b;
       --c-retail: #10b981;
       --c-dutyfree: #60a5fa;
@@ -73,10 +81,10 @@
       width: var(--sidebar-w);
       background: var(--surface);
       border-right: 1px solid var(--border);
-      padding: 20px 16px;
+      padding: 18px 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       overflow-y: auto;
       z-index: 40;
     }
@@ -85,7 +93,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
-      padding-bottom: 12px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
     .brand-eyebrow {
@@ -105,13 +113,13 @@
     .toc-nav {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
     .toc-link {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 8px;
       text-decoration: none;
       color: var(--text-muted);
@@ -138,15 +146,13 @@
     }
 
     .sidebar-section {
-      padding-top: 12px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
-    .sidebar-legend {
-      margin-top: auto;
-    }
+    .sidebar-legend { margin-top: auto; }
     .legend-title {
       font-size: 11px;
       font-weight: 700;
@@ -158,7 +164,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
     }
     .dot {
@@ -194,11 +200,43 @@
     .side-btn.full { grid-column: 1 / -1; }
     .side-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
 
-    .storage-note {
-      font-size: 11.5px;
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
       color: var(--text-muted);
-      line-height: 1.35;
-      min-height: 32px;
+      min-width: 146px;
+      justify-content: center;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .sync-pill.connected {
+      border-color: rgba(5, 150, 105, 0.4);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    .sync-pill.syncing {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .sync-pill.error {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
     }
 
     /* Mobile top bar */
@@ -235,8 +273,8 @@
     /* Main content */
     .main {
       margin-left: var(--sidebar-w);
-      padding: 24px 28px 72px;
-      max-width: 1360px;
+      padding: 22px 28px 72px;
+      max-width: 1380px;
     }
 
     .page-header {
@@ -244,38 +282,39 @@
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 18px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .page-header h1 {
       margin: 0 0 6px;
-      font-size: clamp(22px, 2.4vw, 29px);
+      font-size: clamp(21px, 2.3vw, 28px);
       line-height: 1.2;
       letter-spacing: -0.02em;
     }
     .subtitle {
       margin: 0;
-      font-size: 14.5px;
+      font-size: 14px;
       color: var(--text-muted);
       max-width: 740px;
     }
     .header-actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
-      flex-shrink: 0;
+      max-width: 100%;
     }
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 9px;
       border: 1px solid transparent;
       background: var(--accent);
       color: #ffffff;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -286,12 +325,12 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 13px;
+      padding: 8px 12px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -302,12 +341,12 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 9px;
       border: 1px solid transparent;
       background: var(--danger);
       color: #ffffff;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -318,13 +357,13 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(120px, 1fr));
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 11px 14px;
       box-shadow: var(--shadow);
     }
     .stat-num {
@@ -346,14 +385,14 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       overflow: hidden;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
     .controls-bar {
       padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       background: var(--surface);
     }
     .control-row {
@@ -370,6 +409,45 @@
       color: var(--text-muted);
       min-width: 56px;
     }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      max-width: 440px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 7px 32px 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .search-input:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      visibility: hidden;
+    }
+    .search-clear.visible { visibility: visible; }
+    .search-clear:hover { background: var(--surface-alt); color: var(--text); }
+
     .chip {
       display: inline-flex;
       align-items: center;
@@ -412,11 +490,10 @@
       font-size: 12px;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
-      min-width: 148px;
+      min-width: 152px;
       text-align: right;
     }
 
-    /* Map pick banner (appears only during explicit pick-on-map mode) */
     .pick-banner {
       display: none;
       align-items: center;
@@ -440,17 +517,15 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .pick-banner button:hover { background: rgba(0, 0, 0, 0.32); }
 
     #map {
       width: 100%;
-      height: 540px;
+      height: 520px;
       background: var(--surface-alt);
       position: relative;
       z-index: 1;
     }
-    #map.picking-cursor { cursor: crosshair !important; }
-    #map.picking-cursor .leaflet-grab { cursor: crosshair !important; }
+    #map.picking-cursor, #map.picking-cursor .leaflet-grab { cursor: crosshair !important; }
     .map-fallback {
       display: none;
       padding: 40px 24px;
@@ -462,7 +537,7 @@
     /* Sections & Tables */
     section.dir-section {
       scroll-margin-top: 24px;
-      margin-bottom: 30px;
+      margin-bottom: 28px;
     }
     .section-head {
       display: flex;
@@ -493,7 +568,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 13.5px;
-      min-width: 720px;
+      min-width: 740px;
     }
     th, td {
       padding: 10px 12px;
@@ -523,6 +598,21 @@
       padding: 20px;
       font-style: italic;
     }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .meta-line a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .meta-line a:hover { text-decoration: underline; }
 
     .badge {
       display: inline-flex;
@@ -557,10 +647,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .pin-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .pin-btn:hover { border-color: var(--accent); color: var(--accent); }
     .pin-btn.del-btn:hover {
       border-color: var(--danger);
       color: var(--danger);
@@ -581,26 +668,20 @@
       font-size: 13.5px;
       box-shadow: var(--shadow);
     }
-    .callout h3 {
-      margin: 0 0 6px;
-      font-size: 14.5px;
-    }
-    .callout p, .callout ul {
-      margin: 0;
-      color: var(--text-muted);
-    }
+    .callout h3 { margin: 0 0 6px; font-size: 14.5px; }
+    .callout p, .callout ul { margin: 0; color: var(--text-muted); }
     .callout ul { padding-left: 18px; }
     .callout li { margin-bottom: 4px; }
 
-    /* Mobile data tools bar */
+    /* Mobile tools bar */
     .mobile-data-tools {
       display: none;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 14px;
     }
 
-    /* Modal Dialog */
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -615,7 +696,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -625,7 +706,7 @@
       display: flex;
       flex-direction: column;
     }
-    .modal-sm { max-width: 420px; }
+    .modal-sm { max-width: 430px; }
     .modal-header {
       padding: 14px 18px;
       border-bottom: 1px solid var(--border);
@@ -634,10 +715,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .modal-header h3 {
-      margin: 0;
-      font-size: 16.5px;
-    }
+    .modal-header h3 { margin: 0; font-size: 16.5px; }
     .modal-body {
       padding: 16px 18px;
       overflow-y: auto;
@@ -650,17 +728,9 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
     .field.full { grid-column: 1 / -1; }
-    .field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
+    .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .field input, .field select, .field textarea {
       width: 100%;
       padding: 8px 10px;
@@ -675,15 +745,8 @@
       outline: 2px solid var(--accent-soft);
       border-color: var(--accent);
     }
-    .field textarea {
-      resize: vertical;
-      min-height: 64px;
-    }
-    .input-with-btn {
-      display: flex;
-      gap: 6px;
-      align-items: stretch;
-    }
+    .field textarea { resize: vertical; min-height: 60px; }
+    .input-with-btn { display: flex; gap: 6px; align-items: stretch; }
     .input-with-btn input { flex: 1; min-width: 0; }
     .helper-row {
       display: flex;
@@ -693,16 +756,33 @@
       flex-wrap: wrap;
       font-size: 12px;
       color: var(--text-muted);
-      min-height: 20px;
     }
-    .geo-status {
-      font-size: 12px;
-      color: var(--accent);
-      min-height: 18px;
-    }
+    .geo-status { font-size: 12px; color: var(--accent); min-height: 18px; }
     .geo-status.err { color: var(--danger); }
 
-    /* Action buttons placed directly beside each other (Rule D-0028) */
+    .dup-warn {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--warn);
+      background: var(--warn-soft);
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    .dup-warn.show { display: block; }
+
+    .steps-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .steps-box ol { margin: 6px 0 0; padding-left: 18px; }
+    .steps-box li { margin-bottom: 4px; }
+
+    /* Action buttons directly next to Cancel (Rule D-0028) */
     .modal-footer {
       padding: 12px 18px;
       border-top: 1px solid var(--border);
@@ -745,7 +825,7 @@
       cursor: pointer;
     }
 
-    /* Leaflet popup styling */
+    /* Leaflet popup */
     .leaflet-popup-content-wrapper {
       background: var(--surface) !important;
       color: var(--text) !important;
@@ -758,23 +838,12 @@
       font-family: inherit;
       font-size: 13px;
       line-height: 1.45;
-      min-width: 220px;
-      max-width: 280px;
+      min-width: 225px;
+      max-width: 285px;
     }
-    .popup-title {
-      font-weight: 700;
-      font-size: 14px;
-      margin: 4px 0 2px;
-    }
-    .popup-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .popup-addr {
-      margin-bottom: 8px;
-      color: var(--text);
-    }
+    .popup-title { font-weight: 700; font-size: 14px; margin: 4px 0 2px; }
+    .popup-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .popup-addr { margin-bottom: 6px; color: var(--text); }
     .popup-links {
       display: flex;
       gap: 10px;
@@ -783,10 +852,7 @@
       font-weight: 600;
       margin-bottom: 8px;
     }
-    .popup-links a {
-      color: var(--accent);
-      text-decoration: none;
-    }
+    .popup-links a { color: var(--accent); text-decoration: none; }
     .popup-links a:hover { text-decoration: underline; }
     .popup-actions {
       display: flex;
@@ -795,24 +861,16 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Responsive: phone & narrow tablet */
     @media (max-width: 960px) {
       .toc-sidebar { display: none; }
       .mobile-toc { display: flex; }
       .mobile-data-tools { display: flex; }
-      .main {
-        margin-left: 0;
-        padding: 16px 14px 56px;
-      }
+      .sync-pill { min-width: 118px; }
+      .main { margin-left: 0; padding: 16px 14px 56px; }
       section.dir-section { scroll-margin-top: 64px; }
-      .stats-strip {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
       #map { height: 400px; }
-      .visible-readout {
-        margin-left: 0;
-        text-align: left;
-      }
+      .visible-readout { margin-left: 0; text-align: left; }
     }
 
     @media (max-width: 720px) {
@@ -831,11 +889,7 @@
         padding: 12px 14px;
         box-shadow: var(--shadow);
       }
-      tbody tr.clickable-row td {
-        display: block;
-        padding: 0;
-        border: none;
-      }
+      tbody tr.clickable-row td { display: block; padding: 0; border: none; }
       .row-actions { margin-top: 4px; }
     }
   </style>
@@ -857,14 +911,17 @@
     </nav>
 
     <div class="sidebar-section">
-      <div class="legend-title">Manage Entries</div>
+      <div class="legend-title">Database &amp; Sharing</div>
       <div class="sidebar-actions">
         <button class="side-btn full" id="sideAddBtn" type="button">+ Add Entry</button>
-        <button class="side-btn" id="exportBtn" type="button">Export JSON</button>
-        <button class="side-btn" id="importBtn" type="button">Import JSON</button>
+        <button class="side-btn full" id="sideSheetBtn" type="button">Google Sheet Sync</button>
+        <button class="side-btn full" id="sideShareBtn" type="button">Copy Share Link</button>
+        <button class="side-btn" id="exportKmlBtn" type="button">Export KML</button>
+        <button class="side-btn" id="exportCsvBtn" type="button">Export CSV</button>
+        <button class="side-btn" id="exportJsonBtn" type="button">Export JSON</button>
+        <button class="side-btn" id="importJsonBtn" type="button">Import JSON</button>
         <button class="side-btn full danger" id="resetBtn" type="button">Reset Defaults</button>
       </div>
-      <div class="storage-note" id="storageNote">Edits save locally in this browser. Export JSON to share updates.</div>
     </div>
 
     <div class="sidebar-section sidebar-legend">
@@ -893,18 +950,26 @@
       <div>
         <h1>Where to Buy Sisley Paris: Caribbean, Central America &amp; Northern South America</h1>
         <p class="subtitle">
-          Verified boutiques, official spas, authorized perfumeries, airport duty-free counters, and coverage gaps. Click any pin or row to inspect, edit, or delete it, or add a new location.
+          Verified boutiques, spas, authorized perfumeries, airport duty-free counters, and coverage gaps. Search, edit, add, or delete entries and sync live to a Google Sheet or share via WhatsApp link.
         </p>
       </div>
       <div class="header-actions">
+        <button class="sync-pill" id="syncStatusPill" type="button" title="Configure Google Sheet database sync">
+          <span class="sync-dot"></span>
+          <span id="syncStatusText">Local Mode</span>
+        </button>
+        <button class="btn-secondary" id="headerShareBtn" type="button">Copy Share Link</button>
         <button class="btn-primary" id="headerAddBtn" type="button">+ Add Entry</button>
       </div>
     </header>
 
     <div class="mobile-data-tools">
-      <button class="side-btn" id="mobileExportBtn" type="button">Export JSON</button>
+      <button class="side-btn" id="mobileSheetBtn" type="button">Google Sheet</button>
+      <button class="side-btn" id="mobileKmlBtn" type="button">Export KML</button>
+      <button class="side-btn" id="mobileCsvBtn" type="button">Export CSV</button>
+      <button class="side-btn" id="mobileJsonBtn" type="button">Export JSON</button>
       <button class="side-btn" id="mobileImportBtn" type="button">Import JSON</button>
-      <button class="side-btn danger" id="mobileResetBtn" type="button">Reset Defaults</button>
+      <button class="side-btn danger" id="mobileResetBtn" type="button">Reset</button>
     </div>
 
     <div class="stats-strip">
@@ -930,6 +995,15 @@
     <section id="sec-map" class="dir-section">
       <div class="map-card">
         <div class="controls-bar">
+          <div class="control-row">
+            <span class="row-label">Search</span>
+            <div class="search-wrap">
+              <input class="search-input" id="searchInput" type="search" placeholder="Filter by city, island, store, phone, or notes..." autocomplete="off" />
+              <button class="search-clear" id="searchClearBtn" type="button" aria-label="Clear search">&times;</button>
+            </div>
+            <span class="visible-readout" id="visibleReadout">Showing 44 of 44 pins</span>
+          </div>
+
           <div class="control-row" role="group" aria-label="Filter by channel">
             <span class="row-label">Filter</span>
             <button class="chip" data-filter="official" aria-pressed="true" type="button">
@@ -947,7 +1021,6 @@
             <button class="chip" data-filter="gap" aria-pressed="true" type="button">
               <span class="dot gap"></span> No-Store Gaps <span class="chip-count" data-count="gap">13</span>
             </button>
-            <span class="visible-readout" id="visibleReadout">Showing 44 of 44 pins</span>
           </div>
 
           <div class="control-row" role="group" aria-label="Zoom to subregion">
@@ -978,7 +1051,7 @@
     <section id="sec-caribbean" class="dir-section">
       <div class="section-head">
         <h2>Caribbean &amp; West Indies</h2>
-        <span class="section-note">Click any row to locate, or use Edit / Delete to update</span>
+        <span class="section-note">Click any row to locate, or use Edit / Delete</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -987,7 +1060,7 @@
               <th>Territory</th>
               <th>Place / Retailer</th>
               <th>Type</th>
-              <th>Address / Details</th>
+              <th>Address, Phone &amp; Verification</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -1009,7 +1082,7 @@
               <th>Country</th>
               <th>Place / Retailer</th>
               <th>Type</th>
-              <th>Address / Details</th>
+              <th>Address, Phone &amp; Verification</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -1031,7 +1104,7 @@
               <th>Country / Territory</th>
               <th>Place / Retailer</th>
               <th>Type</th>
-              <th>Address / Details</th>
+              <th>Address, Phone &amp; Verification</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -1069,11 +1142,11 @@
           </ul>
         </div>
         <div class="callout">
-          <h3>Online Shipping &amp; Local Edits</h3>
+          <h3>Syncing, Sharing &amp; Shipping Notes</h3>
           <ul>
-            <li><strong>Local edits:</strong> Changes made via Add, Edit, or Delete are saved in this browser's local storage. Use <strong>Export JSON</strong> to back up or share your updated list.</li>
-            <li><strong>French DOM shipping:</strong> <code>sisley-paris.com/fr-FR</code> standard checkout covers mainland France, Monaco, and Corsica only.</li>
-            <li><strong>US territories:</strong> <code>sisley-paris.com/en-US/</code> ships directly to Puerto Rico and the US Virgin Islands.</li>
+            <li><strong>Google Sheet sync:</strong> Connect your Google Sheet Web App URL via <strong>Google Sheet Sync</strong> so every add, edit, or delete writes live to your spreadsheet.</li>
+            <li><strong>WhatsApp share link:</strong> Even without a Sheet, <strong>Copy Share Link</strong> packs your exact edits into a single URL you can paste into WhatsApp.</li>
+            <li><strong>Shipping rules:</strong> <code>sisley-paris.com/fr-FR</code> ships to mainland France, Monaco, and Corsica only; <code>sisley-paris.com/en-US/</code> ships directly to Puerto Rico and USVI.</li>
           </ul>
         </div>
       </div>
@@ -1121,8 +1194,16 @@
               <input id="fTypeLabel" name="typeLabel" type="text" required placeholder="e.g. Confirmed Retail" />
             </div>
             <div class="field">
-              <label for="fUrl">Website URL (optional)</label>
+              <label for="fPhone">Phone / WhatsApp (optional)</label>
+              <input id="fPhone" name="phone" type="tel" placeholder="e.g. +590 590 87 73 24" />
+            </div>
+            <div class="field">
+              <label for="fUrl">Website / Source URL (optional)</label>
               <input id="fUrl" name="url" type="url" placeholder="https://..." />
+            </div>
+            <div class="field">
+              <label for="fVerified">Last Verified Date</label>
+              <input id="fVerified" name="lastVerified" type="date" />
             </div>
             <div class="field full">
               <label for="fAddress">Address / Location Details *</label>
@@ -1142,15 +1223,16 @@
             </div>
             <div class="field full">
               <div class="helper-row">
-                <span>Need coordinates? Click the map directly or use Find Coords above.</span>
+                <span>Need exact coordinates? Click the map or use Find Coords above.</span>
                 <button class="btn-secondary" id="pickOnMapBtn" type="button" style="padding:6px 10px;font-size:12px">Pick on Map</button>
               </div>
             </div>
             <div class="field full">
-              <label for="fNotes">Notes (hours, phone, stock info)</label>
+              <label for="fNotes">Notes (hours, stock lines, tips)</label>
               <textarea id="fNotes" name="notes" placeholder="e.g. Confirmed skincare &amp; fragrances; call ahead for Hair Rituel."></textarea>
             </div>
           </div>
+          <div class="dup-warn" id="dupWarnBox"></div>
         </div>
         <div class="modal-footer">
           <button class="btn-secondary spacer" id="modalDeleteBtn" type="button" style="display:none;color:var(--danger);border-color:var(--danger-soft)">Delete</button>
@@ -1161,7 +1243,47 @@
     </div>
   </div>
 
-  <!-- Confirm Delete / Reset Modal (Cancel placed directly beside Confirm) -->
+  <!-- Google Sheet Sync Modal -->
+  <div class="modal-backdrop" id="sheetModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="sheetModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="sheetModalTitle">Google Sheet Live Database Sync</h3>
+      </div>
+      <div class="modal-body">
+        <div class="steps-box">
+          <strong>90-second setup (one time in your Google account):</strong>
+          <ol>
+            <li>Create a blank Google Sheet at <code>sheets.new</code>.</li>
+            <li>Open <strong>Extensions &rarr; Apps Script</strong>, replace <code>Code.gs</code> with the script below, and Save.</li>
+            <li>Click <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+            <li>Paste the deployed <code>/exec</code> URL below and click <strong>Save &amp; Sync</strong> (or click <strong>Push All to Sheet</strong> to seed the 44 entries).</li>
+          </ol>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-secondary" id="copyScriptBtn" type="button" style="padding:6px 10px;font-size:12px">Copy Apps Script</button>
+            <button class="btn-secondary" id="sheetPullBtn" type="button" style="padding:6px 10px;font-size:12px">Pull from Sheet</button>
+            <button class="btn-secondary" id="sheetPushBtn" type="button" style="padding:6px 10px;font-size:12px">Push All to Sheet</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fSheetUrl">Apps Script Web App URL (ends in /exec)</label>
+          <input id="fSheetUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field">
+          <label for="fSheetPin">Optional Edit PIN (leave blank if none set in script)</label>
+          <input id="fSheetPin" type="password" placeholder="Optional PIN" autocomplete="off" />
+        </div>
+        <div class="geo-status" id="sheetStatusMsg"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary spacer" id="disconnectSheetBtn" type="button" style="color:var(--danger);border-color:var(--danger-soft)">Disconnect</button>
+        <button class="btn-secondary" id="cancelSheetBtn" type="button">Cancel</button>
+        <button class="btn-primary" id="saveSheetBtn" type="button">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete / Reset Modal (Cancel directly beside Confirm) -->
   <div class="modal-backdrop" id="confirmModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal modal-sm">
       <div class="modal-header">
@@ -1186,433 +1308,138 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
-    const STORAGE_KEY = "sisley_regional_map_places_v1";
+    // Optional: once you deploy your Google Apps Script Web App, paste its /exec URL here
+    // and push to GitHub Pages so your WhatsApp recipient connects automatically with zero setup.
+    const DEFAULT_SHEET_URL = "";
+    const DEFAULT_SHEET_PIN = "";
+
+    const STORAGE_KEY_DELTAS = "sisley_regional_map_deltas_v2";
+    const STORAGE_KEY_SHEET = "sisley_regional_map_sheet_v1";
+    const LEGACY_STORAGE_KEY = "sisley_regional_map_places_v1";
+
+    const DEFAULT_VERIFIED = "2026-12-09";
 
     const DEFAULT_PLACES = [
       // Caribbean & West Indies
-      {
-        id: "stbarth-boutique",
-        region: "caribbean",
-        territory: "Saint-Barthélemy",
-        name: "Boutique Sisley Gustavia",
-        category: "official",
-        typeLabel: "Official Boutique",
-        lat: 17.8962,
-        lng: -62.8498,
-        address: "13 Rue de la République, Gustavia, 97133 Saint-Barthélemy",
-        notes: "Standalone Sisley flagship carrying full skincare, makeup, fragrances, and Hair Rituel.",
-        url: "https://www.sisley-paris.com/"
-      },
-      {
-        id: "stbarth-spa",
-        region: "caribbean",
-        territory: "Saint-Barthélemy",
-        name: "Spa Sisley – Hôtel Christopher",
-        category: "official",
-        typeLabel: "Official Spa",
-        lat: 17.9163,
-        lng: -62.8172,
-        address: "Hôtel Christopher, Pointe Milou, 97133 Saint-Barthélemy",
-        notes: "Official oceanfront Sisley spa offering phyto-aromatic treatments and product retail.",
-        url: "https://www.hotelchristopher.com/"
-      },
-      {
-        id: "guadeloupe-toubana",
-        region: "caribbean",
-        territory: "Guadeloupe",
-        name: "Sisley Spa – La Toubana",
-        category: "official",
-        typeLabel: "Official Spa",
-        lat: 16.2248,
-        lng: -61.3941,
-        address: "Route de Sainte-Anne, 97180 Sainte-Anne, Guadeloupe",
-        notes: "Official Sisley partner spa at 5-star La Toubana Hotel (+590 5 90 88 25 57).",
-        url: "https://www.sisley-paris.com/"
-      },
-      {
-        id: "guadeloupe-pap",
-        region: "caribbean",
-        territory: "Guadeloupe",
-        name: "Phoenicia Parfumeries – Pointe-à-Pitre",
-        category: "retail",
-        typeLabel: "Confirmed Retail",
-        lat: 16.2389,
-        lng: -61.5356,
-        address: "121 bis rue Frébault, 97110 Pointe-à-Pitre",
-        notes: "Authorized stockist with online catalog and local Jarry pickup (0590 82 25 75).",
-        url: "https://www.phoenicia-parfumeries.com/"
-      },
-      {
-        id: "guadeloupe-abymes",
-        region: "caribbean",
-        territory: "Guadeloupe",
-        name: "Phoenicia Parfumeries – Les Abymes",
-        category: "retail",
-        typeLabel: "Confirmed Retail",
-        lat: 16.2712,
-        lng: -61.5047,
-        address: "CC La Coulée Verte 2, 97139 Les Abymes",
-        notes: "Hosts Sisley masterclasses and carries skincare, makeup, and fragrances (0590 46 58 90).",
-        url: "https://www.phoenicia-parfumeries.com/"
-      },
-      {
-        id: "guadeloupe-moule",
-        region: "caribbean",
-        territory: "Guadeloupe",
-        name: "Phoenicia Parfumeries – Le Moule",
-        category: "retail",
-        typeLabel: "Confirmed Retail",
-        lat: 16.3292,
-        lng: -61.3474,
-        address: "Centre Commercial de Damencourt, 97160 Le Moule",
-        notes: "Includes Sisley treatment cabin / institut de soin (0590 90 31 02).",
-        url: "https://www.phoenicia-parfumeries.com/"
-      },
-      {
-        id: "guadeloupe-basseterre",
-        region: "caribbean",
-        territory: "Guadeloupe",
-        name: "Phoenicia Parfumeries – Basse-Terre",
-        category: "retail",
-        typeLabel: "Confirmed Retail",
-        lat: 15.9963,
-        lng: -61.7294,
-        address: "26 rue du Cours Nolivos, 97100 Basse-Terre",
-        notes: "Authorized Phoenicia boutique carrying Sisley lines (0590 81 16 29).",
-        url: "https://www.phoenicia-parfumeries.com/"
-      },
-      {
-        id: "sxm-marigot",
-        region: "caribbean",
-        territory: "Saint-Martin (FR)",
-        name: "Lipstick Parfumerie – Marigot",
-        category: "retail",
-        typeLabel: "Confirmed Retail",
-        lat: 18.0675,
-        lng: -63.0853,
-        address: "Rue du Président Kennedy / Plaza Caraïbes, 97150 Marigot",
-        notes: "Confirmed Sisley skincare and fragrances (+590 590 87 73 24; Mon-Sat 10:00-18:00).",
-        url: "https://www.lipsticksxm.fr/"
-      },
-      {
-        id: "sxm-hope",
-        region: "caribbean",
-        territory: "Saint-Martin (FR)",
-        name: "Lipstick Parfumerie – Hope Estate",
-        category: "retail",
-        typeLabel: "Confirmed Retail",
-        lat: 18.0972,
-        lng: -63.0405,
-        address: "Hope Estate, 97150 Saint-Martin",
-        notes: "Second Lipstick Parfumerie branch with Click & Collect options.",
-        url: "https://www.lipsticksxm.fr/"
-      },
-      {
-        id: "mq-rondpoint",
-        region: "caribbean",
-        territory: "Martinique",
-        name: "Pharmacie du Rond-Point",
-        category: "retail",
-        typeLabel: "Confirmed Retail",
-        lat: 14.6025,
-        lng: -61.0842,
-        address: "CC du Rond-Point, Route du Phare, 97200 Fort-de-France",
-        notes: "Lists Sisley products on its local storefront and website (05 96 61 61 04).",
-        url: "https://www.pharmacie-rondpoint.com/"
-      },
-      {
-        id: "mq-nocibe",
-        region: "caribbean",
-        territory: "Martinique",
-        name: "Nocibé Roger Albert (Martinique)",
-        category: "verify",
-        typeLabel: "Call Ahead",
-        lat: 14.6140,
-        lng: -61.0315,
-        address: "CC La Galleria & Place d'Armes (Le Lamentin); Cour Perrinon & Dillon (Fort-de-France)",
-        notes: "Regional partner network; Sisley stock varies by branch, call ahead before visiting.",
-        url: "https://www.nocibe.fr/"
-      },
-      {
-        id: "cayman-kirk",
-        region: "caribbean",
-        territory: "Cayman Islands",
-        name: "Kirk Freeport – La Parfumerie II & Bayshore Mall",
-        category: "retail",
-        typeLabel: "Official Duty-Free Retail",
-        lat: 19.2951,
-        lng: -81.3827,
-        address: "Cardinall Ave & Bayshore Mall (Harbour Dr), George Town, Grand Cayman",
-        notes: "Listed on sisley-paris.com; duty-free skincare, makeup, and fragrances (Mon-Sat 9:00-17:00).",
-        url: "https://www.kirkfreeport.net/"
-      },
-      {
-        id: "aruba-maggys-main",
-        region: "caribbean",
-        territory: "Aruba",
-        name: "Maggy's Aruba – Oranjestad",
-        category: "retail",
-        typeLabel: "Confirmed Retail",
-        lat: 12.5186,
-        lng: -70.0358,
-        address: "Caya G.F. Betico Croes #59A, Oranjestad, Aruba",
-        notes: "Duty-free perfumery listing Sisley under its skincare collection.",
-        url: "https://www.maggysaruba.com/"
-      },
-      {
-        id: "aruba-maggys-paseo",
-        region: "caribbean",
-        territory: "Aruba",
-        name: "Maggy's Aruba – Paseo Herencia Mall",
-        category: "retail",
-        typeLabel: "Confirmed Retail",
-        lat: 12.5707,
-        lng: -70.0439,
-        address: "J.E. Irausquin Blvd #382-A, Noord, Aruba",
-        notes: "Palm Beach mall perfumery and salon branch.",
-        url: "https://www.maggysaruba.com/"
-      },
-      {
-        id: "aruba-aua",
-        region: "caribbean",
-        territory: "Aruba",
-        name: "Aruba Duty Free (AUA Airport)",
-        category: "dutyfree",
-        typeLabel: "Airport Duty-Free",
-        lat: 12.5014,
-        lng: -70.0152,
-        address: "Queen Beatrix International Airport (AUA), Oranjestad",
-        notes: "Dufry/Avolta shopdutyfree.com Reserve & Collect confirmed for Sisley lines.",
-        url: "https://www.shopdutyfree.com/"
-      },
-      {
-        id: "dr-puj",
-        region: "caribbean",
-        territory: "Dominican Republic",
-        name: "Punta Cana Airport Duty Free (PUJ)",
-        category: "dutyfree",
-        typeLabel: "Airport Duty-Free",
-        lat: 18.5674,
-        lng: -68.3634,
-        address: "Punta Cana International Airport (PUJ)",
-        notes: "Dufry/Avolta airport duty-free; no standalone city boutique confirmed.",
-        url: "https://www.shopdutyfree.com/"
-      },
-      {
-        id: "dr-sdq",
-        region: "caribbean",
-        territory: "Dominican Republic",
-        name: "Santo Domingo Airport Duty Free (SDQ)",
-        category: "dutyfree",
-        typeLabel: "Airport Duty-Free",
-        lat: 18.4297,
-        lng: -69.6689,
-        address: "Las Américas International Airport (SDQ), Santo Domingo",
-        notes: "Dufry/Avolta airport duty-free Reserve & Collect for travelers.",
-        url: "https://www.shopdutyfree.com/"
-      },
-      {
-        id: "pr-online",
-        region: "caribbean",
-        territory: "Puerto Rico & USVI",
-        name: "Sisley Paris US Official Shipping",
-        category: "verify",
-        typeLabel: "Direct Online Only",
-        lat: 18.4655,
-        lng: -66.1057,
-        address: "Direct US e-commerce delivery to Puerto Rico & US Virgin Islands",
-        notes: "Saks Fifth Avenue at Mall of San Juan permanently closed; order directly via sisley-paris.com/en-US/.",
-        url: "https://www.sisley-paris.com/en-US/"
-      },
-      {
-        id: "bermuda-loren",
-        region: "caribbean",
-        territory: "Bermuda (Adjacent)",
-        name: "The Sisley Spa – The Loren at Pink Beach",
-        category: "official",
-        typeLabel: "Official Spa",
-        lat: 32.3237,
-        lng: -64.7116,
-        address: "116 South Rd, Tucker's Town, Bermuda",
-        notes: "Official Sisley spa sanctuary (North Atlantic, adjacent to Caribbean).",
-        url: "https://www.sisley-paris.com/"
-      },
+      { id: "stbarth-boutique", region: "caribbean", territory: "Saint-Barthélemy", name: "Boutique Sisley Gustavia", category: "official", typeLabel: "Official Boutique", lat: 17.8962, lng: -62.8498, address: "13 Rue de la République, Gustavia, 97133 Saint-Barthélemy", phone: "", notes: "Standalone Sisley flagship carrying full skincare, makeup, fragrances, and Hair Rituel.", url: "https://www.sisley-paris.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "stbarth-spa", region: "caribbean", territory: "Saint-Barthélemy", name: "Spa Sisley – Hôtel Christopher", category: "official", typeLabel: "Official Spa", lat: 17.9163, lng: -62.8172, address: "Hôtel Christopher, Pointe Milou, 97133 Saint-Barthélemy", phone: "", notes: "Official oceanfront Sisley spa offering phyto-aromatic treatments and product retail.", url: "https://www.hotelchristopher.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "guadeloupe-toubana", region: "caribbean", territory: "Guadeloupe", name: "Sisley Spa – La Toubana", category: "official", typeLabel: "Official Spa", lat: 16.2248, lng: -61.3941, address: "Route de Sainte-Anne, 97180 Sainte-Anne, Guadeloupe", phone: "+590 5 90 88 25 57", notes: "Official Sisley partner spa at 5-star La Toubana Hotel.", url: "https://www.sisley-paris.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "guadeloupe-pap", region: "caribbean", territory: "Guadeloupe", name: "Phoenicia Parfumeries – Pointe-à-Pitre", category: "retail", typeLabel: "Confirmed Retail", lat: 16.2389, lng: -61.5356, address: "121 bis rue Frébault, 97110 Pointe-à-Pitre", phone: "+590 590 82 25 75", notes: "Authorized stockist with online catalog and local Jarry pickup.", url: "https://www.phoenicia-parfumeries.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "guadeloupe-abymes", region: "caribbean", territory: "Guadeloupe", name: "Phoenicia Parfumeries – Les Abymes", category: "retail", typeLabel: "Confirmed Retail", lat: 16.2712, lng: -61.5047, address: "CC La Coulée Verte 2, 97139 Les Abymes", phone: "+590 590 46 58 90", notes: "Hosts Sisley masterclasses and carries skincare, makeup, and fragrances.", url: "https://www.phoenicia-parfumeries.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "guadeloupe-moule", region: "caribbean", territory: "Guadeloupe", name: "Phoenicia Parfumeries – Le Moule", category: "retail", typeLabel: "Confirmed Retail", lat: 16.3292, lng: -61.3474, address: "Centre Commercial de Damencourt, 97160 Le Moule", phone: "+590 590 90 31 02", notes: "Includes Sisley treatment cabin / institut de soin.", url: "https://www.phoenicia-parfumeries.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "guadeloupe-basseterre", region: "caribbean", territory: "Guadeloupe", name: "Phoenicia Parfumeries – Basse-Terre", category: "retail", typeLabel: "Confirmed Retail", lat: 15.9963, lng: -61.7294, address: "26 rue du Cours Nolivos, 97100 Basse-Terre", phone: "+590 590 81 16 29", notes: "Authorized Phoenicia boutique carrying Sisley lines.", url: "https://www.phoenicia-parfumeries.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "sxm-marigot", region: "caribbean", territory: "Saint-Martin (FR)", name: "Lipstick Parfumerie – Marigot", category: "retail", typeLabel: "Confirmed Retail", lat: 18.0675, lng: -63.0853, address: "Rue du Président Kennedy / Plaza Caraïbes, 97150 Marigot", phone: "+590 590 87 73 24", notes: "Confirmed Sisley skincare and fragrances (Mon-Sat 10:00-18:00).", url: "https://www.lipsticksxm.fr/", lastVerified: DEFAULT_VERIFIED },
+      { id: "sxm-hope", region: "caribbean", territory: "Saint-Martin (FR)", name: "Lipstick Parfumerie – Hope Estate", category: "retail", typeLabel: "Confirmed Retail", lat: 18.0972, lng: -63.0405, address: "Hope Estate, 97150 Saint-Martin", phone: "+590 590 77 86 22", notes: "Second Lipstick Parfumerie branch with Click & Collect options.", url: "https://www.lipsticksxm.fr/", lastVerified: DEFAULT_VERIFIED },
+      { id: "mq-rondpoint", region: "caribbean", territory: "Martinique", name: "Pharmacie du Rond-Point", category: "retail", typeLabel: "Confirmed Retail", lat: 14.6025, lng: -61.0842, address: "CC du Rond-Point, Route du Phare, 97200 Fort-de-France", phone: "+596 5 96 61 61 04", notes: "Lists Sisley products on its local storefront and website.", url: "https://www.pharmacie-rondpoint.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "mq-nocibe", region: "caribbean", territory: "Martinique", name: "Nocibé Roger Albert (Martinique)", category: "verify", typeLabel: "Call Ahead", lat: 14.6140, lng: -61.0315, address: "CC La Galleria & Place d'Armes (Le Lamentin); Cour Perrinon & Dillon (Fort-de-France)", phone: "", notes: "Regional partner network; Sisley stock varies by branch, call ahead before visiting.", url: "https://www.nocibe.fr/", lastVerified: DEFAULT_VERIFIED },
+      { id: "cayman-kirk", region: "caribbean", territory: "Cayman Islands", name: "Kirk Freeport – La Parfumerie II & Bayshore Mall", category: "retail", typeLabel: "Official Duty-Free Retail", lat: 19.2951, lng: -81.3827, address: "Cardinall Ave & Bayshore Mall (Harbour Dr), George Town, Grand Cayman", phone: "", notes: "Listed on sisley-paris.com; duty-free skincare, makeup, and fragrances (Mon-Sat 9:00-17:00).", url: "https://www.kirkfreeport.net/", lastVerified: DEFAULT_VERIFIED },
+      { id: "aruba-maggys-main", region: "caribbean", territory: "Aruba", name: "Maggy's Aruba – Oranjestad", category: "retail", typeLabel: "Confirmed Retail", lat: 12.5186, lng: -70.0358, address: "Caya G.F. Betico Croes #59A, Oranjestad, Aruba", phone: "", notes: "Duty-free perfumery listing Sisley under its skincare collection.", url: "https://www.maggysaruba.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "aruba-maggys-paseo", region: "caribbean", territory: "Aruba", name: "Maggy's Aruba – Paseo Herencia Mall", category: "retail", typeLabel: "Confirmed Retail", lat: 12.5707, lng: -70.0439, address: "J.E. Irausquin Blvd #382-A, Noord, Aruba", phone: "", notes: "Palm Beach mall perfumery and salon branch.", url: "https://www.maggysaruba.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "aruba-aua", region: "caribbean", territory: "Aruba", name: "Aruba Duty Free (AUA Airport)", category: "dutyfree", typeLabel: "Airport Duty-Free", lat: 12.5014, lng: -70.0152, address: "Queen Beatrix International Airport (AUA), Oranjestad", phone: "", notes: "Dufry/Avolta shopdutyfree.com Reserve & Collect confirmed for Sisley lines.", url: "https://www.shopdutyfree.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "dr-puj", region: "caribbean", territory: "Dominican Republic", name: "Punta Cana Airport Duty Free (PUJ)", category: "dutyfree", typeLabel: "Airport Duty-Free", lat: 18.5674, lng: -68.3634, address: "Punta Cana International Airport (PUJ)", phone: "", notes: "Dufry/Avolta airport duty-free; no standalone city boutique confirmed.", url: "https://www.shopdutyfree.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "dr-sdq", region: "caribbean", territory: "Dominican Republic", name: "Santo Domingo Airport Duty Free (SDQ)", category: "dutyfree", typeLabel: "Airport Duty-Free", lat: 18.4297, lng: -69.6689, address: "Las Américas International Airport (SDQ), Santo Domingo", phone: "", notes: "Dufry/Avolta airport duty-free Reserve & Collect for travelers.", url: "https://www.shopdutyfree.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "pr-online", region: "caribbean", territory: "Puerto Rico & USVI", name: "Sisley Paris US Official Shipping", category: "verify", typeLabel: "Direct Online Only", lat: 18.4655, lng: -66.1057, address: "Direct US e-commerce delivery to Puerto Rico & US Virgin Islands", phone: "", notes: "Saks Fifth Avenue at Mall of San Juan permanently closed; order directly via sisley-paris.com/en-US/.", url: "https://www.sisley-paris.com/en-US/", lastVerified: DEFAULT_VERIFIED },
+      { id: "bermuda-loren", region: "caribbean", territory: "Bermuda (Adjacent)", name: "The Sisley Spa – The Loren at Pink Beach", category: "official", typeLabel: "Official Spa", lat: 32.3237, lng: -64.7116, address: "116 South Rd, Tucker's Town, Bermuda", phone: "", notes: "Official Sisley spa sanctuary (North Atlantic, adjacent to Caribbean).", url: "https://www.sisley-paris.com/", lastVerified: DEFAULT_VERIFIED },
 
       // Central America
-      {
-        id: "pa-felix",
-        region: "central",
-        territory: "Panama",
-        name: "Félix B. Maduro – Multiplaza Pacific (+ 5 branches)",
-        category: "retail",
-        typeLabel: "Official Dept. Store",
-        lat: 8.9847,
-        lng: -79.5096,
-        address: "Vía Israel, Multiplaza Pacific Mall, Panama City (also Vía España, Albrook, Town Center, AltaPlaza, Metromall)",
-        notes: "Officially listed on sisley-paris.com and sells online via felix.com.pa.",
-        url: "https://www.felix.com.pa/"
-      },
-      {
-        id: "cr-panabel",
-        region: "central",
-        territory: "Costa Rica",
-        name: "Panabel Regional Distribution (San José / Escazú)",
-        category: "verify",
-        typeLabel: "Call Ahead",
-        lat: 9.9442,
-        lng: -84.1506,
-        address: "San José / Multiplaza Escazú luxury beauty counters",
-        notes: "Regional distributor Panabel lists Sisley for Costa Rica, Panama, and Colombia; verify live counter stock before visiting.",
-        url: "https://www.panabel.com/"
-      },
+      { id: "pa-felix", region: "central", territory: "Panama", name: "Félix B. Maduro – Multiplaza Pacific (+ 5 branches)", category: "retail", typeLabel: "Official Dept. Store", lat: 8.9847, lng: -79.5096, address: "Vía Israel, Multiplaza Pacific Mall, Panama City (also Vía España, Albrook, Town Center, AltaPlaza, Metromall)", phone: "", notes: "Officially listed on sisley-paris.com and sells online via felix.com.pa.", url: "https://www.felix.com.pa/", lastVerified: DEFAULT_VERIFIED },
+      { id: "cr-panabel", region: "central", territory: "Costa Rica", name: "Panabel Regional Distribution (San José / Escazú)", category: "verify", typeLabel: "Call Ahead", lat: 9.9442, lng: -84.1506, address: "San José / Multiplaza Escazú luxury beauty counters", phone: "", notes: "Regional distributor Panabel lists Sisley for Costa Rica, Panama, and Colombia; verify live counter stock before visiting.", url: "https://www.panabel.com/", lastVerified: DEFAULT_VERIFIED },
 
       // Northern South America
-      {
-        id: "co-cartagena",
-        region: "south",
-        territory: "Colombia",
-        name: "Sisley Spa – Sofitel Legend Santa Clara",
-        category: "official",
-        typeLabel: "Official Spa",
-        lat: 10.4281,
-        lng: -75.5469,
-        address: "Calle del Torno 39-29, San Diego, Cartagena, Colombia",
-        notes: "Flagship Sisley hotel spa in Colombia (official es-CO market).",
-        url: "https://www.sisley-paris.com/es-CO/"
-      },
-      {
-        id: "co-bogota-andino",
-        region: "south",
-        territory: "Colombia",
-        name: "Bogotá – Faces Andino & LaFlora El Retiro / Santa Bárbara",
-        category: "retail",
-        typeLabel: "Official Retailers",
-        lat: 4.6669,
-        lng: -74.0528,
-        address: "CC Andino (Faces), CC El Retiro & CC Santa Bárbara Drive (LaFlora), Bogotá",
-        notes: "Authorized prestige beauty counters in northern Bogotá.",
-        url: "https://www.sisley-paris.com/es-CO/"
-      },
-      {
-        id: "co-bogota-chains",
-        region: "south",
-        territory: "Colombia",
-        name: "Bogotá – Fedco, Falabella & Medipiel",
-        category: "retail",
-        typeLabel: "Official Retailers",
-        lat: 4.7025,
-        lng: -74.0419,
-        address: "Fedco (Unicentro, Salitre), Falabella (Colina), Medipiel (CC Gran Estación), Bogotá",
-        notes: "Full nationwide online ordering via fedco.com.co, falabella.com.co, and medipiel.com.co.",
-        url: "https://www.fedco.com.co/"
-      },
-      {
-        id: "co-bog-airport",
-        region: "south",
-        territory: "Colombia",
-        name: "Bogotá El Dorado Duty Free (BOG)",
-        category: "dutyfree",
-        typeLabel: "Airport Duty-Free",
-        lat: 4.7016,
-        lng: -74.1469,
-        address: "El Dorado International Airport (BOG), Bogotá",
-        notes: "Confirmed Sisley fragrances and skincare on shopdutyfree.com.",
-        url: "https://www.shopdutyfree.com/"
-      },
-      {
-        id: "co-medellin",
-        region: "south",
-        territory: "Colombia",
-        name: "Medellín – Falabella Santafé & Faces El Tesoro",
-        category: "retail",
-        typeLabel: "Official Retailers",
-        lat: 6.1972,
-        lng: -75.5738,
-        address: "CC Santafé Medellín & CC El Tesoro, Medellín",
-        notes: "Authorized department store and prestige perfumery counters.",
-        url: "https://www.sisley-paris.com/es-CO/"
-      },
-      {
-        id: "co-cali",
-        region: "south",
-        territory: "Colombia",
-        name: "Cali – Falabella Jardín Plaza",
-        category: "retail",
-        typeLabel: "Official Retailer",
-        lat: 3.3694,
-        lng: -76.5290,
-        address: "Centro Comercial Jardín Plaza, Cali",
-        notes: "Authorized Sisley beauty counter in Cali.",
-        url: "https://www.falabella.com.co/"
-      },
-      {
-        id: "co-santamarta",
-        region: "south",
-        territory: "Colombia",
-        name: "Santa Marta – Medipiel Buenavista",
-        category: "retail",
-        typeLabel: "Official Retailer",
-        lat: 11.2194,
-        lng: -74.1862,
-        address: "Centro Comercial Buenavista, Santa Marta",
-        notes: "Authorized Medipiel dermocosmetics stockist on the Caribbean coast.",
-        url: "https://www.medipiel.com.co/"
-      },
-      {
-        id: "ec-quito",
-        region: "south",
-        territory: "Ecuador (Adjacent)",
-        name: "Las Fragancias / Burbujas – Quito",
-        category: "retail",
-        typeLabel: "Official Chain",
-        lat: -0.1653,
-        lng: -78.4979,
-        address: "CC El Bosque, El Condado Shopping, Mall El Jardín, Quito",
-        notes: "Officially verified on sisley-paris.com and lasfragancias.com.",
-        url: "https://www.lasfragancias.com/"
-      },
-      {
-        id: "ec-guayaquil",
-        region: "south",
-        territory: "Ecuador (Adjacent)",
-        name: "Las Fragancias / Burbujas – Guayaquil & Regional",
-        category: "retail",
-        typeLabel: "Official Chain",
-        lat: -2.1553,
-        lng: -79.8920,
-        address: "Mall del Sol & Alhambra (Samborondón), plus Cuenca, Manta, Ambato, Machala, Loja",
-        notes: "Nationwide authorized Sisley skincare, makeup, and fragrance network.",
-        url: "https://www.lasfragancias.com/"
-      },
-      {
-        id: "gf-nocibe",
-        region: "south",
-        territory: "French Guiana (Guyane)",
-        name: "Nocibé Roger Albert – Matoury & Cayenne",
-        category: "verify",
-        typeLabel: "Call Ahead",
-        lat: 4.8962,
-        lng: -52.3237,
-        address: "CC Family Plaza (ZI Terca, 97351 Matoury) & Cayenne",
-        notes: "No official Sisley boutique/spa in Guyane; call Nocibé Family Plaza to verify live Sisley stock.",
-        url: "https://www.nocibe.fr/"
-      },
+      { id: "co-cartagena", region: "south", territory: "Colombia", name: "Sisley Spa – Sofitel Legend Santa Clara", category: "official", typeLabel: "Official Spa", lat: 10.4281, lng: -75.5469, address: "Calle del Torno 39-29, San Diego, Cartagena, Colombia", phone: "", notes: "Flagship Sisley hotel spa in Colombia (official es-CO market).", url: "https://www.sisley-paris.com/es-CO/", lastVerified: DEFAULT_VERIFIED },
+      { id: "co-bogota-andino", region: "south", territory: "Colombia", name: "Bogotá – Faces Andino & LaFlora El Retiro / Santa Bárbara", category: "retail", typeLabel: "Official Retailers", lat: 4.6669, lng: -74.0528, address: "CC Andino (Faces), CC El Retiro & CC Santa Bárbara Drive (LaFlora), Bogotá", phone: "", notes: "Authorized prestige beauty counters in northern Bogotá.", url: "https://www.sisley-paris.com/es-CO/", lastVerified: DEFAULT_VERIFIED },
+      { id: "co-bogota-chains", region: "south", territory: "Colombia", name: "Bogotá – Fedco, Falabella & Medipiel", category: "retail", typeLabel: "Official Retailers", lat: 4.7025, lng: -74.0419, address: "Fedco (Unicentro, Salitre), Falabella (Colina), Medipiel (CC Gran Estación), Bogotá", phone: "", notes: "Full nationwide online ordering via fedco.com.co, falabella.com.co, and medipiel.com.co.", url: "https://www.fedco.com.co/", lastVerified: DEFAULT_VERIFIED },
+      { id: "co-bog-airport", region: "south", territory: "Colombia", name: "Bogotá El Dorado Duty Free (BOG)", category: "dutyfree", typeLabel: "Airport Duty-Free", lat: 4.7016, lng: -74.1469, address: "El Dorado International Airport (BOG), Bogotá", phone: "", notes: "Confirmed Sisley fragrances and skincare on shopdutyfree.com.", url: "https://www.shopdutyfree.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "co-medellin", region: "south", territory: "Colombia", name: "Medellín – Falabella Santafé & Faces El Tesoro", category: "retail", typeLabel: "Official Retailers", lat: 6.1972, lng: -75.5738, address: "CC Santafé Medellín & CC El Tesoro, Medellín", phone: "", notes: "Authorized department store and prestige perfumery counters.", url: "https://www.sisley-paris.com/es-CO/", lastVerified: DEFAULT_VERIFIED },
+      { id: "co-cali", region: "south", territory: "Colombia", name: "Cali – Falabella Jardín Plaza", category: "retail", typeLabel: "Official Retailer", lat: 3.3694, lng: -76.5290, address: "Centro Comercial Jardín Plaza, Cali", phone: "", notes: "Authorized Sisley beauty counter in Cali.", url: "https://www.falabella.com.co/", lastVerified: DEFAULT_VERIFIED },
+      { id: "co-santamarta", region: "south", territory: "Colombia", name: "Santa Marta – Medipiel Buenavista", category: "retail", typeLabel: "Official Retailer", lat: 11.2194, lng: -74.1862, address: "Centro Comercial Buenavista, Santa Marta", phone: "", notes: "Authorized Medipiel dermocosmetics stockist on the Caribbean coast.", url: "https://www.medipiel.com.co/", lastVerified: DEFAULT_VERIFIED },
+      { id: "ec-quito", region: "south", territory: "Ecuador (Adjacent)", name: "Las Fragancias / Burbujas – Quito", category: "retail", typeLabel: "Official Chain", lat: -0.1653, lng: -78.4979, address: "CC El Bosque, El Condado Shopping, Mall El Jardín, Quito", phone: "", notes: "Officially verified on sisley-paris.com and lasfragancias.com.", url: "https://www.lasfragancias.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "ec-guayaquil", region: "south", territory: "Ecuador (Adjacent)", name: "Las Fragancias / Burbujas – Guayaquil & Regional", category: "retail", typeLabel: "Official Chain", lat: -2.1553, lng: -79.8920, address: "Mall del Sol & Alhambra (Samborondón), plus Cuenca, Manta, Ambato, Machala, Loja", phone: "", notes: "Nationwide authorized Sisley skincare, makeup, and fragrance network.", url: "https://www.lasfragancias.com/", lastVerified: DEFAULT_VERIFIED },
+      { id: "gf-nocibe", region: "south", territory: "French Guiana (Guyane)", name: "Nocibé Roger Albert – Matoury & Cayenne", category: "verify", typeLabel: "Call Ahead", lat: 4.8962, lng: -52.3237, address: "CC Family Plaza (ZI Terca, 97351 Matoury) & Cayenne", phone: "", notes: "No official Sisley boutique/spa in Guyane; call Nocibé Family Plaza to verify live Sisley stock.", url: "https://www.nocibe.fr/", lastVerified: DEFAULT_VERIFIED },
 
       // Coverage Gaps
-      { id: "gap-gy", region: "gap", territory: "Guyana", name: "No confirmed store (Georgetown)", category: "gap", typeLabel: "No Store", lat: 6.8013, lng: -58.1551, address: "No official Sisley boutique, spa, or indexed stockist.", notes: "Nearest options: French Guiana (call ahead), Colombia, French Antilles, or US/international shipping." },
-      { id: "gap-sr", region: "gap", territory: "Suriname", name: "No confirmed store (Paramaribo)", category: "gap", typeLabel: "No Store", lat: 5.8520, lng: -55.2038, address: "No official Sisley boutique, spa, or indexed stockist.", notes: "Nearest options: French Guiana (call ahead), Aruba, Colombia, or international shipping." },
-      { id: "gap-ve", region: "gap", territory: "Venezuela", name: "No confirmed store (Caracas)", category: "gap", typeLabel: "No Store", lat: 10.4806, lng: -66.9036, address: "No official Sisley stockist (Las Villas shows no Sisley listings).", notes: "Nearest options: Colombia (Bogotá/Cartagena), Aruba (Maggy's / AUA), or international couriers." },
-      { id: "gap-tt", region: "gap", territory: "Trinidad & Tobago", name: "No confirmed store (Port of Spain)", category: "gap", typeLabel: "No Store", lat: 10.6549, lng: -61.5019, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Martinique, Guadeloupe, Aruba, or international shipping." },
-      { id: "gap-bb", region: "gap", territory: "Barbados", name: "No confirmed store (Bridgetown)", category: "gap", typeLabel: "No Store", lat: 13.0969, lng: -59.6145, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Martinique, Guadeloupe, Saint-Barthélemy, or online stockists." },
-      { id: "gap-cw", region: "gap", territory: "Curaçao", name: "No confirmed store (Willemstad)", category: "gap", typeLabel: "No Store", lat: 12.1091, lng: -68.9317, address: "Penha Duty Free online shows no Sisley listings.", notes: "Nearest option: Aruba (Maggy's Aruba & AUA Airport Duty Free)." },
-      { id: "gap-jm", region: "gap", territory: "Jamaica", name: "No confirmed store (Kingston)", category: "gap", typeLabel: "No Store", lat: 17.9712, lng: -76.7936, address: "No confirmed physical Sisley counter.", notes: "Nearest option: Grand Cayman (Kirk Freeport) or US shipping." },
-      { id: "gap-bs", region: "gap", territory: "Bahamas", name: "No confirmed store (Nassau)", category: "gap", typeLabel: "No Store", lat: 25.0443, lng: -77.3554, address: "John Bull shows no indexed Sisley listings.", notes: "Nearest options: Miami (US), Grand Cayman (Kirk Freeport), or Bermuda (The Loren)." },
-      { id: "gap-gt", region: "gap", territory: "Guatemala", name: "No confirmed store (Guatemala City)", category: "gap", typeLabel: "No Store", lat: 14.6349, lng: -90.5069, address: "Siman and Perfumerías Fetiche show no Sisley listings.", notes: "Nearest options: Mexico, Panama (Félix B. Maduro), or US shipping." },
-      { id: "gap-sv", region: "gap", territory: "El Salvador", name: "No confirmed store (San Salvador)", category: "gap", typeLabel: "No Store", lat: 13.6929, lng: -89.2182, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Panama (Félix B. Maduro) or US shipping." },
-      { id: "gap-hn", region: "gap", territory: "Honduras", name: "No confirmed store (Tegucigalpa)", category: "gap", typeLabel: "No Store", lat: 14.0723, lng: -87.1921, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Panama (Félix B. Maduro) or US shipping." },
-      { id: "gap-ni", region: "gap", territory: "Nicaragua", name: "No confirmed store (Managua)", category: "gap", typeLabel: "No Store", lat: 12.1150, lng: -86.2362, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Panama (Félix B. Maduro) or Costa Rica (verify stock)." },
-      { id: "gap-bz", region: "gap", territory: "Belize", name: "No confirmed store (Belize City)", category: "gap", typeLabel: "No Store", lat: 17.5046, lng: -88.1962, address: "No confirmed physical Sisley counter.", notes: "Nearest options: Mexico, Grand Cayman, or US shipping." }
+      { id: "gap-gy", region: "gap", territory: "Guyana", name: "No confirmed store (Georgetown)", category: "gap", typeLabel: "No Store", lat: 6.8013, lng: -58.1551, address: "No official Sisley boutique, spa, or indexed stockist.", phone: "", notes: "Nearest options: French Guiana (call ahead), Colombia, French Antilles, or US/international shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-sr", region: "gap", territory: "Suriname", name: "No confirmed store (Paramaribo)", category: "gap", typeLabel: "No Store", lat: 5.8520, lng: -55.2038, address: "No official Sisley boutique, spa, or indexed stockist.", phone: "", notes: "Nearest options: French Guiana (call ahead), Aruba, Colombia, or international shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-ve", region: "gap", territory: "Venezuela", name: "No confirmed store (Caracas)", category: "gap", typeLabel: "No Store", lat: 10.4806, lng: -66.9036, address: "No official Sisley stockist (Las Villas shows no Sisley listings).", phone: "", notes: "Nearest options: Colombia (Bogotá/Cartagena), Aruba (Maggy's / AUA), or international couriers.", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-tt", region: "gap", territory: "Trinidad & Tobago", name: "No confirmed store (Port of Spain)", category: "gap", typeLabel: "No Store", lat: 10.6549, lng: -61.5019, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Martinique, Guadeloupe, Aruba, or international shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-bb", region: "gap", territory: "Barbados", name: "No confirmed store (Bridgetown)", category: "gap", typeLabel: "No Store", lat: 13.0969, lng: -59.6145, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Martinique, Guadeloupe, Saint-Barthélemy, or online stockists.", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-cw", region: "gap", territory: "Curaçao", name: "No confirmed store (Willemstad)", category: "gap", typeLabel: "No Store", lat: 12.1091, lng: -68.9317, address: "Penha Duty Free online shows no Sisley listings.", phone: "", notes: "Nearest option: Aruba (Maggy's Aruba & AUA Airport Duty Free).", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-jm", region: "gap", territory: "Jamaica", name: "No confirmed store (Kingston)", category: "gap", typeLabel: "No Store", lat: 17.9712, lng: -76.7936, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest option: Grand Cayman (Kirk Freeport) or US shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-bs", region: "gap", territory: "Bahamas", name: "No confirmed store (Nassau)", category: "gap", typeLabel: "No Store", lat: 25.0443, lng: -77.3554, address: "John Bull shows no indexed Sisley listings.", phone: "", notes: "Nearest options: Miami (US), Grand Cayman (Kirk Freeport), or Bermuda (The Loren).", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-gt", region: "gap", territory: "Guatemala", name: "No confirmed store (Guatemala City)", category: "gap", typeLabel: "No Store", lat: 14.6349, lng: -90.5069, address: "Siman and Perfumerías Fetiche show no Sisley listings.", phone: "", notes: "Nearest options: Mexico, Panama (Félix B. Maduro), or US shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-sv", region: "gap", territory: "El Salvador", name: "No confirmed store (San Salvador)", category: "gap", typeLabel: "No Store", lat: 13.6929, lng: -89.2182, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Panama (Félix B. Maduro) or US shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-hn", region: "gap", territory: "Honduras", name: "No confirmed store (Tegucigalpa)", category: "gap", typeLabel: "No Store", lat: 14.0723, lng: -87.1921, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Panama (Félix B. Maduro) or US shipping.", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-ni", region: "gap", territory: "Nicaragua", name: "No confirmed store (Managua)", category: "gap", typeLabel: "No Store", lat: 12.1150, lng: -86.2362, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Panama (Félix B. Maduro) or Costa Rica (verify stock).", url: "", lastVerified: DEFAULT_VERIFIED },
+      { id: "gap-bz", region: "gap", territory: "Belize", name: "No confirmed store (Belize City)", category: "gap", typeLabel: "No Store", lat: 17.5046, lng: -88.1962, address: "No confirmed physical Sisley counter.", phone: "", notes: "Nearest options: Mexico, Grand Cayman, or US shipping.", url: "", lastVerified: DEFAULT_VERIFIED }
     ];
+
+    const APPS_SCRIPT_SOURCE = `const SHEET_NAME = "Places";
+const EDIT_PIN = ""; // Optional: set e.g. "4829" to require a PIN on writes
+const HEADERS = ["id","region","territory","name","category","typeLabel","lat","lng","address","phone","notes","url","lastVerified"];
+
+function getOrCreateSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+function readAllRows_(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  return sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues()
+    .filter((r) => String(r[0] || "").trim() !== "")
+    .map((r) => ({ id:String(r[0]||""), region:String(r[1]||"caribbean"), territory:String(r[2]||""), name:String(r[3]||""), category:String(r[4]||"retail"), typeLabel:String(r[5]||""), lat:Number(r[6]), lng:Number(r[7]), address:String(r[8]||""), phone:String(r[9]||""), notes:String(r[10]||""), url:String(r[11]||""), lastVerified:String(r[12]||"") }));
+}
+function itemToRow_(i) {
+  return [String(i.id||""), String(i.region||"caribbean"), String(i.territory||""), String(i.name||""), String(i.category||"retail"), String(i.typeLabel||""), Number(i.lat), Number(i.lng), String(i.address||""), String(i.phone||""), String(i.notes||""), String(i.url||""), String(i.lastVerified||"")];
+}
+function jsonOut_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
+function doGet() {
+  try {
+    const places = readAllRows_(getOrCreateSheet_());
+    return jsonOut_({ ok: true, count: places.length, pinRequired: EDIT_PIN !== "", places });
+  } catch (err) { return jsonOut_({ ok: false, error: String(err) }); }
+}
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : "{}");
+    if (EDIT_PIN !== "" && String(payload.pin || "") !== EDIT_PIN) return jsonOut_({ ok: false, error: "Invalid Edit PIN." });
+    const sheet = getOrCreateSheet_();
+    if (payload.action === "upsert" && payload.item && payload.item.id) {
+      const id = String(payload.item.id), rowData = itemToRow_(payload.item), lastRow = sheet.getLastRow();
+      let found = -1;
+      if (lastRow >= 2) {
+        const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+        for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) { found = i + 2; break; }
+      }
+      if (found !== -1) sheet.getRange(found, 1, 1, HEADERS.length).setValues([rowData]);
+      else sheet.appendRow(rowData);
+      return jsonOut_({ ok: true, action: "upsert", id });
+    }
+    if (payload.action === "delete" && payload.id) {
+      const id = String(payload.id), lastRow = sheet.getLastRow();
+      if (lastRow >= 2) {
+        const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+        for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === id) { sheet.deleteRow(i + 2); break; }
+      }
+      return jsonOut_({ ok: true, action: "delete", id });
+    }
+    if (payload.action === "replaceAll" && Array.isArray(payload.places)) {
+      const lastRow = sheet.getLastRow();
+      if (lastRow >= 2) sheet.deleteRows(2, lastRow - 1);
+      if (payload.places.length > 0) sheet.getRange(2, 1, payload.places.length, HEADERS.length).setValues(payload.places.map(itemToRow_));
+      return jsonOut_({ ok: true, action: "replaceAll", count: payload.places.length });
+    }
+    return jsonOut_({ ok: false, error: "Unsupported action." });
+  } catch (err) { return jsonOut_({ ok: false, error: String(err) }); }
+  finally { lock.releaseLock(); }
+}`;
 
     const DEFAULT_LABELS = {
       official: "Official Boutique / Spa",
@@ -1639,48 +1466,35 @@
       gap: "#64748b"
     };
 
-    let places = loadPlaces();
+    // KML colors are aabbggrr
+    const KML_COLORS = {
+      official: "ff0677d9",
+      retail: "ff699605",
+      dutyfree: "ffeb6325",
+      verify: "ffed3a7c",
+      gap: "ff8b7464"
+    };
+
     const activeFilters = new Set(["official", "retail", "dutyfree", "verify", "gap"]);
+    let searchQuery = "";
+    let places = [];
+    let sheetConfig = loadSheetConfig();
     let map = null;
     let tileLayer = null;
     let labelLayer = null;
     const markersById = new Map();
 
-    // Editing & undo state
+    // Editing, duplicate guard & undo state
     let editingId = null;
     let pickingLocation = false;
     let lastDeleted = null;
     let toastTimer = null;
     let pendingConfirmAction = null;
+    let dupAcknowledgedKey = "";
 
-    function cloneDefaults() {
-      return DEFAULT_PLACES.map((p) => ({ ...p }));
-    }
-
-    function loadPlaces() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefaults();
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      } catch (_) {}
-      return cloneDefaults();
-    }
-
-    function savePlaces() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(places));
-      } catch (_) {}
-      updateStorageNote();
-    }
-
-    function updateStorageNote() {
-      const note = document.getElementById("storageNote");
-      if (!note) return;
-      const hasCustom = !!localStorage.getItem(STORAGE_KEY);
-      note.textContent = hasCustom
-        ? "Saved locally in this browser. Export JSON to back up or share edits."
-        : "Showing default dataset. Any add, edit, or delete saves locally.";
+    function todayIso() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
     }
 
     function esc(str) {
@@ -1699,6 +1513,246 @@
         if (u.protocol === "http:" || u.protocol === "https:") return u.href;
       } catch (_) {}
       return "";
+    }
+
+    function normalizePlace(p, fallbackIdx = 0) {
+      const category = ["official", "retail", "dutyfree", "verify", "gap"].includes(p.category) ? p.category : "retail";
+      const region = ["caribbean", "central", "south", "gap"].includes(p.region) ? p.region : (category === "gap" ? "gap" : "caribbean");
+      return {
+        id: String(p.id || `entry-${Date.now()}-${fallbackIdx}`),
+        region,
+        territory: String(p.territory || "").trim(),
+        name: String(p.name || "").trim(),
+        category,
+        typeLabel: String(p.typeLabel || DEFAULT_LABELS[category]).trim(),
+        lat: Number(p.lat),
+        lng: Number(p.lng),
+        address: String(p.address || "").trim(),
+        phone: String(p.phone || "").trim(),
+        notes: String(p.notes || "").trim(),
+        url: safeUrl(p.url || ""),
+        lastVerified: String(p.lastVerified || "").trim()
+      };
+    }
+
+    // UTF-8 safe Base64URL for Delta Share Links (#edits=...)
+    function encodeDelta(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeDelta(str) {
+      const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function computeDelta(currentList) {
+      const defById = new Map(DEFAULT_PLACES.map((p) => [p.id, p]));
+      const curById = new Map(currentList.map((p) => [p.id, p]));
+      const upserts = [];
+      const deleted = [];
+
+      currentList.forEach((p) => {
+        const def = defById.get(p.id);
+        if (!def || JSON.stringify(normalizePlace(def)) !== JSON.stringify(normalizePlace(p))) {
+          upserts.push(normalizePlace(p));
+        }
+      });
+      DEFAULT_PLACES.forEach((def) => {
+        if (!curById.has(def.id)) deleted.push(def.id);
+      });
+      return { u: upserts, d: deleted };
+    }
+
+    function applyDeltaToDefaults(delta) {
+      const deletedSet = new Set(Array.isArray(delta.d) ? delta.d : []);
+      const upserts = Array.isArray(delta.u) ? delta.u.map((p, i) => normalizePlace(p, i)) : [];
+      const upsertById = new Map(upserts.map((p) => [p.id, p]));
+
+      const result = [];
+      // Custom additions first
+      upserts.forEach((p) => {
+        if (!DEFAULT_PLACES.some((d) => d.id === p.id)) result.push(p);
+      });
+      // Defaults (modified or unchanged, skipping deleted)
+      DEFAULT_PLACES.forEach((def) => {
+        if (deletedSet.has(def.id)) return;
+        result.push(upsertById.has(def.id) ? upsertById.get(def.id) : normalizePlace(def));
+      });
+      return result;
+    }
+
+    function loadInitialPlaces() {
+      // 1. Check URL hash #edits=... first (shared WhatsApp delta link)
+      const hash = window.location.hash || "";
+      const match = hash.match(/edits=([A-Za-z0-9_-]+)/);
+      if (match) {
+        try {
+          const delta = decodeDelta(match[1]);
+          const merged = applyDeltaToDefaults(delta);
+          try { localStorage.setItem(STORAGE_KEY_DELTAS, JSON.stringify(delta)); } catch (_) {}
+          return { list: merged, fromShareLink: true };
+        } catch (_) {}
+      }
+
+      // 2. Check delta storage
+      try {
+        const rawDelta = localStorage.getItem(STORAGE_KEY_DELTAS);
+        if (rawDelta) {
+          return { list: applyDeltaToDefaults(JSON.parse(rawDelta)), fromShareLink: false };
+        }
+        // Migrate v1 full list if present
+        const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacy) {
+          const arr = JSON.parse(legacy);
+          if (Array.isArray(arr) && arr.length) {
+            const norm = arr.map((p, i) => normalizePlace(p, i));
+            localStorage.setItem(STORAGE_KEY_DELTAS, JSON.stringify(computeDelta(norm)));
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
+            return { list: norm, fromShareLink: false };
+          }
+        }
+      } catch (_) {}
+
+      return { list: DEFAULT_PLACES.map((p) => normalizePlace(p)), fromShareLink: false };
+    }
+
+    function savePlacesLocal() {
+      try {
+        const delta = computeDelta(places);
+        if (delta.u.length === 0 && delta.d.length === 0) {
+          localStorage.removeItem(STORAGE_KEY_DELTAS);
+        } else {
+          localStorage.setItem(STORAGE_KEY_DELTAS, JSON.stringify(delta));
+        }
+      } catch (_) {}
+    }
+
+    // Google Sheet Sync
+    function loadSheetConfig() {
+      const params = new URLSearchParams(window.location.search);
+      const urlParam = params.get("sheet");
+      if (urlParam && safeUrl(urlParam)) {
+        return { url: safeUrl(urlParam), pin: params.get("pin") || DEFAULT_SHEET_PIN };
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SHEET);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.url) return { url: safeUrl(parsed.url), pin: String(parsed.pin || "") };
+        }
+      } catch (_) {}
+      return { url: safeUrl(DEFAULT_SHEET_URL), pin: DEFAULT_SHEET_PIN };
+    }
+
+    function saveSheetConfig(cfg) {
+      sheetConfig = { url: safeUrl(cfg.url || ""), pin: String(cfg.pin || "") };
+      try {
+        if (sheetConfig.url) localStorage.setItem(STORAGE_KEY_SHEET, JSON.stringify(sheetConfig));
+        else localStorage.removeItem(STORAGE_KEY_SHEET);
+      } catch (_) {}
+      updateSyncPill(sheetConfig.url ? "connected" : "local", sheetConfig.url ? "Sheet Connected" : "Local Mode");
+    }
+
+    function updateSyncPill(state, label) {
+      const pill = document.getElementById("syncStatusPill");
+      const text = document.getElementById("syncStatusText");
+      if (!pill || !text) return;
+      pill.classList.remove("connected", "syncing", "error");
+      if (state === "connected") pill.classList.add("connected");
+      if (state === "syncing") pill.classList.add("syncing");
+      if (state === "error") pill.classList.add("error");
+      text.textContent = label;
+    }
+
+    async function pullFromSheet(silent = false) {
+      if (!sheetConfig.url) {
+        updateSyncPill("local", "Local Mode");
+        return false;
+      }
+      updateSyncPill("syncing", "Syncing...");
+      try {
+        const res = await fetch(sheetConfig.url, { method: "GET" });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || "Sheet read failed");
+        if (Array.isArray(data.places) && data.places.length > 0) {
+          places = data.places.map((p, i) => normalizePlace(p, i));
+          savePlacesLocal();
+          rerenderAll();
+          updateSyncPill("connected", `Sheet Synced (${places.length})`);
+          if (!silent) showToast(`Pulled ${places.length} entries from Google Sheet`, false);
+        } else {
+          // Empty sheet: auto-seed current dataset so user doesn't have to manually import CSV
+          updateSyncPill("syncing", "Seeding Sheet...");
+          const seeded = await pushToSheet({ action: "replaceAll", places }, true);
+          if (seeded) {
+            updateSyncPill("connected", `Sheet Seeded (${places.length})`);
+            if (!silent) showToast(`Initialized empty Google Sheet with ${places.length} entries`, false);
+          }
+        }
+        return true;
+      } catch (err) {
+        updateSyncPill("error", "Sync Error");
+        if (!silent) showToast(`Google Sheet sync error: ${err.message || "check URL/deployment"}`, false);
+        return false;
+      }
+    }
+
+    async function pushToSheet(payload, silent = false) {
+      if (!sheetConfig.url) return false;
+      updateSyncPill("syncing", "Saving...");
+      try {
+        const res = await fetch(sheetConfig.url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...payload, pin: sheetConfig.pin })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || "Sheet write failed");
+        updateSyncPill("connected", `Sheet Synced (${places.length})`);
+        return true;
+      } catch (err) {
+        updateSyncPill("error", "Sync Error");
+        if (!silent) showToast(`Saved locally, but Sheet sync failed: ${err.message || "check PIN/URL"}`, false);
+        return false;
+      }
+    }
+
+    // Distance helper (Haversine km) for duplicate-pin check
+    function distanceKm(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function findNearbyEntry(lat, lng, excludeId) {
+      let closest = null;
+      let minDist = Infinity;
+      places.forEach((p) => {
+        if (p.id === excludeId) return;
+        const d = distanceKm(lat, lng, Number(p.lat), Number(p.lng));
+        if (d < 2.0 && d < minDist) {
+          minDist = d;
+          closest = { place: p, km: d };
+        }
+      });
+      return closest;
+    }
+
+    // Matching helper (search + active category filters)
+    function matchesFilters(p) {
+      if (!activeFilters.has(p.category)) return false;
+      if (!searchQuery) return true;
+      const hay = `${p.name} ${p.territory} ${p.address} ${p.phone} ${p.notes} ${p.typeLabel} ${p.lastVerified}`.toLowerCase();
+      return hay.includes(searchQuery);
     }
 
     // Theme handling
@@ -1731,10 +1785,7 @@
         attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
         maxZoom: 16
       }).addTo(map);
-      labelLayer = L.tileLayer(refUrl, {
-        maxZoom: 16,
-        opacity: 0.9
-      }).addTo(map);
+      labelLayer = L.tileLayer(refUrl, { maxZoom: 16, opacity: 0.9 }).addTo(map);
     }
 
     function makePopupNode(p) {
@@ -1743,15 +1794,20 @@
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
       const href = safeUrl(p.url);
       const siteLink = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">Website &nearr;</a>` : "";
+      const telHref = p.phone ? `tel:${p.phone.replace(/[^+\d]/g, "")}` : "";
+      const phoneLink = p.phone ? `<a href="${esc(telHref)}">${esc(p.phone)}</a>` : "";
+      const verifiedTag = p.lastVerified ? `<div class="popup-sub">Verified: ${esc(p.lastVerified)}</div>` : "";
 
       wrap.innerHTML = `
         <span class="badge ${esc(p.category)}">${esc(p.typeLabel)}</span>
         <div class="popup-title">${esc(p.name)}</div>
         <div class="popup-sub">${esc(p.territory)}</div>
         <div class="popup-addr">${esc(p.address)}</div>
-        <div class="popup-sub" style="margin-bottom:8px">${esc(p.notes || "")}</div>
+        <div class="popup-sub">${esc(p.notes || "")}</div>
+        ${verifiedTag}
         <div class="popup-links">
           <a href="${esc(mapsUrl)}" target="_blank" rel="noopener">Google Maps &nearr;</a>
+          ${phoneLink}
           ${siteLink}
         </div>
         <div class="popup-actions">
@@ -1824,7 +1880,7 @@
     function refreshVisibility() {
       let shown = 0;
       markersById.forEach(({ marker, data }) => {
-        const visible = activeFilters.has(data.category);
+        const visible = matchesFilters(data);
         if (map) {
           if (visible) {
             if (!map.hasLayer(marker)) marker.addTo(map);
@@ -1834,9 +1890,7 @@
           }
         }
       });
-      if (!map) {
-        shown = places.filter((p) => activeFilters.has(p.category)).length;
-      }
+      if (!map) shown = places.filter(matchesFilters).length;
       const readout = document.getElementById("visibleReadout");
       if (readout) readout.textContent = `Showing ${shown} of ${places.length} pins`;
     }
@@ -1887,17 +1941,16 @@
       };
 
       Object.values(buckets).forEach((tb) => { tb.innerHTML = ""; });
-
       const counts = { caribbean: 0, central: 0, south: 0, gap: 0 };
 
-      places.forEach((p) => {
+      places.filter(matchesFilters).forEach((p) => {
         const target = buckets[p.region] || buckets.caribbean;
         counts[p.region] = (counts[p.region] || 0) + 1;
 
         const tr = document.createElement("tr");
         tr.className = "clickable-row";
         tr.addEventListener("click", (e) => {
-          if (e.target.closest("button")) return;
+          if (e.target.closest("button") || e.target.closest("a")) return;
           focusPlace(p.id);
         });
 
@@ -1909,11 +1962,24 @@
           </div>
         `;
 
+        const metaParts = [];
+        if (p.phone) {
+          const tel = p.phone.replace(/[^+\d]/g, "");
+          metaParts.push(`<a href="tel:${esc(tel)}">${esc(p.phone)}</a>`);
+        }
+        if (p.url) {
+          metaParts.push(`<a href="${esc(p.url)}" target="_blank" rel="noopener">Source &nearr;</a>`);
+        }
+        if (p.lastVerified) {
+          metaParts.push(`<span>Verified ${esc(p.lastVerified)}</span>`);
+        }
+        const metaHtml = metaParts.length ? `<div class="meta-line">${metaParts.join("")}</div>` : "";
+
         if (p.region === "gap") {
           tr.innerHTML = `
             <td><strong>${esc(p.territory)}</strong><div style="font-size:12px;color:var(--text-muted)">${esc(p.name)}</div></td>
             <td><span class="badge ${esc(p.category)}">${esc(p.typeLabel)}</span></td>
-            <td>${esc(p.notes || p.address)}</td>
+            <td>${esc(p.notes || p.address)}${metaHtml}</td>
             <td>${actionsHtml}</td>
           `;
         } else {
@@ -1921,7 +1987,7 @@
             <td><strong>${esc(p.territory)}</strong></td>
             <td>${esc(p.name)}</td>
             <td><span class="badge ${esc(p.category)}">${esc(p.typeLabel)}</span></td>
-            <td>${esc(p.address)}<div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(p.notes || "")}</div></td>
+            <td>${esc(p.address)}<div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(p.notes || "")}</div>${metaHtml}</td>
             <td>${actionsHtml}</td>
           `;
         }
@@ -1935,7 +2001,10 @@
       Object.entries(buckets).forEach(([key, tb]) => {
         if (!counts[key]) {
           const cols = key === "gap" ? 4 : 5;
-          tb.innerHTML = `<tr class="empty-row"><td colspan="${cols}">No entries in this section. Use "+ Add Entry" to add one.</td></tr>`;
+          const msg = searchQuery
+            ? "No matching entries in this section for your current search/filter."
+            : 'No entries in this section. Use "+ Add Entry" to add one.';
+          tb.innerHTML = `<tr class="empty-row"><td colspan="${cols}">${msg}</td></tr>`;
         }
       });
     }
@@ -1955,9 +2024,7 @@
       undoBtn.style.display = withUndo ? "inline-block" : "none";
       toast.classList.add("show");
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove("show");
-      }, withUndo ? 6500 : 3500);
+      toastTimer = setTimeout(() => { toast.classList.remove("show"); }, withUndo ? 6500 : 3800);
     }
 
     document.getElementById("toastUndoBtn").addEventListener("click", () => {
@@ -1965,12 +2032,13 @@
       places.splice(lastDeleted.index, 0, lastDeleted.item);
       const restored = lastDeleted.item;
       lastDeleted = null;
-      savePlaces();
+      savePlacesLocal();
       rerenderAll();
+      pushToSheet({ action: "upsert", item: restored });
       showToast(`Restored "${restored.name}"`, false);
     });
 
-    // Add / Edit Modal logic
+    // Add / Edit Modal
     const entryBackdrop = document.getElementById("entryModalBackdrop");
     const entryForm = document.getElementById("entryForm");
     const fCategory = document.getElementById("fCategory");
@@ -1993,10 +2061,18 @@
       el.classList.toggle("err", !!isErr);
     }
 
+    function hideDupWarn() {
+      const box = document.getElementById("dupWarnBox");
+      box.classList.remove("show");
+      box.textContent = "";
+      dupAcknowledgedKey = "";
+    }
+
     function openEntryModal(id = null) {
       editingId = id;
       userEditedTypeLabel = false;
       setGeoStatus("", false);
+      hideDupWarn();
 
       const title = document.getElementById("entryModalTitle");
       const saveBtn = document.getElementById("saveEntryBtn");
@@ -2013,7 +2089,9 @@
         document.getElementById("fRegion").value = p.region || "caribbean";
         document.getElementById("fCategory").value = p.category || "retail";
         document.getElementById("fTypeLabel").value = p.typeLabel || DEFAULT_LABELS[p.category] || "";
+        document.getElementById("fPhone").value = p.phone || "";
         document.getElementById("fUrl").value = p.url || "";
+        document.getElementById("fVerified").value = p.lastVerified || todayIso();
         document.getElementById("fAddress").value = p.address || "";
         document.getElementById("fLat").value = p.lat;
         document.getElementById("fLng").value = p.lng;
@@ -2026,6 +2104,7 @@
         document.getElementById("fRegion").value = "caribbean";
         document.getElementById("fCategory").value = "retail";
         document.getElementById("fTypeLabel").value = DEFAULT_LABELS.retail;
+        document.getElementById("fVerified").value = todayIso();
       }
 
       entryBackdrop.classList.add("open");
@@ -2059,7 +2138,7 @@
     document.getElementById("pickOnMapBtn").addEventListener("click", startPickMode);
     document.getElementById("cancelPickBtn").addEventListener("click", () => endPickMode(true));
 
-    // Free OpenStreetMap Nominatim address geocoder
+    // OpenStreetMap Nominatim Geocoder
     document.getElementById("geocodeBtn").addEventListener("click", async () => {
       const addr = document.getElementById("fAddress").value.trim();
       const terr = document.getElementById("fTerritory").value.trim();
@@ -2084,7 +2163,7 @@
           const lng = Number(parseFloat(data[0].lon).toFixed(5));
           document.getElementById("fLat").value = lat;
           document.getElementById("fLng").value = lng;
-          setGeoStatus(`Found: ${data[0].display_name.slice(0, 72)}`, false);
+          setGeoStatus(`Found: ${data[0].display_name.slice(0, 74)}`, false);
         }
       } catch (_) {
         setGeoStatus("Could not reach geocoder. Use Pick on Map or enter coordinates.", true);
@@ -2100,6 +2179,8 @@
       const region = document.getElementById("fRegion").value;
       const category = document.getElementById("fCategory").value;
       const typeLabel = document.getElementById("fTypeLabel").value.trim() || DEFAULT_LABELS[category];
+      const phone = document.getElementById("fPhone").value.trim();
+      const lastVerified = document.getElementById("fVerified").value.trim() || todayIso();
       const address = document.getElementById("fAddress").value.trim();
       const lat = parseFloat(document.getElementById("fLat").value);
       const lng = parseFloat(document.getElementById("fLng").value);
@@ -2120,23 +2201,37 @@
         return;
       }
 
-      let targetId = editingId;
-      if (editingId) {
-        const idx = places.findIndex((p) => p.id === editingId);
-        if (idx !== -1) {
-          places[idx] = { id: editingId, region, territory, name, category, typeLabel, lat, lng, address, notes, url };
+      // Duplicate / nearby pin guard on new additions
+      if (!editingId) {
+        const nearby = findNearbyEntry(lat, lng, null);
+        const dupKey = nearby ? `${nearby.place.id}:${lat}:${lng}` : "";
+        if (nearby && dupAcknowledgedKey !== dupKey) {
+          dupAcknowledgedKey = dupKey;
+          const box = document.getElementById("dupWarnBox");
+          box.textContent = `Nearby pin detected: "${nearby.place.name}" (${nearby.place.territory}) is ${nearby.km.toFixed(2)} km away. Click "Add Entry" again to save anyway, or adjust coordinates.`;
+          box.classList.add("show");
+          return;
         }
+      }
+
+      let item;
+      if (editingId) {
+        item = normalizePlace({ id: editingId, region, territory, name, category, typeLabel, lat, lng, address, phone, notes, url, lastVerified });
+        const idx = places.findIndex((p) => p.id === editingId);
+        if (idx !== -1) places[idx] = item;
         showToast(`Updated "${name}"`, false);
       } else {
-        targetId = "custom-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
-        places.unshift({ id: targetId, region, territory, name, category, typeLabel, lat, lng, address, notes, url });
+        const newId = "custom-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+        item = normalizePlace({ id: newId, region, territory, name, category, typeLabel, lat, lng, address, phone, notes, url, lastVerified });
+        places.unshift(item);
         showToast(`Added "${name}"`, false);
       }
 
-      savePlaces();
+      savePlacesLocal();
       rerenderAll();
       closeEntryModal();
-      if (map) focusPlace(targetId);
+      pushToSheet({ action: "upsert", item });
+      if (map) focusPlace(item.id);
     });
 
     document.getElementById("cancelEntryBtn").addEventListener("click", closeEntryModal);
@@ -2150,9 +2245,74 @@
       if (e.target === entryBackdrop) closeEntryModal();
     });
 
-    // Confirmation dialog (Delete / Reset)
-    const confirmBackdrop = document.getElementById("confirmModalBackdrop");
+    // Google Sheet Sync Modal
+    const sheetBackdrop = document.getElementById("sheetModalBackdrop");
+    function setSheetMsg(msg, isErr) {
+      const el = document.getElementById("sheetStatusMsg");
+      el.textContent = msg || "";
+      el.classList.toggle("err", !!isErr);
+    }
 
+    function openSheetModal() {
+      document.getElementById("fSheetUrl").value = sheetConfig.url || "";
+      document.getElementById("fSheetPin").value = sheetConfig.pin || "";
+      setSheetMsg(sheetConfig.url ? "Connected to Google Sheet." : "Not connected yet (running in Local Mode).", false);
+      sheetBackdrop.classList.add("open");
+    }
+
+    function closeSheetModal() { sheetBackdrop.classList.remove("open"); }
+
+    document.getElementById("copyScriptBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(APPS_SCRIPT_SOURCE);
+        setSheetMsg("Apps Script copied to clipboard. Paste into Extensions -> Apps Script.", false);
+      } catch (_) {
+        setSheetMsg("Clipboard blocked. Use google-apps-script.gs from the GitHub repo.", true);
+      }
+    });
+
+    document.getElementById("saveSheetBtn").addEventListener("click", async () => {
+      const rawUrl = document.getElementById("fSheetUrl").value.trim();
+      const pin = document.getElementById("fSheetPin").value.trim();
+      if (!rawUrl || !safeUrl(rawUrl)) {
+        setSheetMsg("Enter a valid Apps Script Web App URL starting with https://.", true);
+        return;
+      }
+      saveSheetConfig({ url: rawUrl, pin });
+      setSheetMsg("Testing connection and syncing...", false);
+      const ok = await pullFromSheet(false);
+      if (ok) closeSheetModal();
+      else setSheetMsg("Could not sync. Check that Web App is deployed with 'Anyone' access.", true);
+    });
+
+    document.getElementById("sheetPullBtn").addEventListener("click", async () => {
+      const rawUrl = document.getElementById("fSheetUrl").value.trim();
+      if (rawUrl && safeUrl(rawUrl)) saveSheetConfig({ url: rawUrl, pin: document.getElementById("fSheetPin").value.trim() });
+      if (!sheetConfig.url) { setSheetMsg("Enter a Web App URL first.", true); return; }
+      const ok = await pullFromSheet(false);
+      setSheetMsg(ok ? `Pulled ${places.length} entries from Google Sheet.` : "Pull failed.", !ok);
+    });
+
+    document.getElementById("sheetPushBtn").addEventListener("click", async () => {
+      const rawUrl = document.getElementById("fSheetUrl").value.trim();
+      if (rawUrl && safeUrl(rawUrl)) saveSheetConfig({ url: rawUrl, pin: document.getElementById("fSheetPin").value.trim() });
+      if (!sheetConfig.url) { setSheetMsg("Enter a Web App URL first.", true); return; }
+      const ok = await pushToSheet({ action: "replaceAll", places }, false);
+      setSheetMsg(ok ? `Pushed all ${places.length} entries to Google Sheet.` : "Push failed. Check URL and Edit PIN.", !ok);
+    });
+
+    document.getElementById("disconnectSheetBtn").addEventListener("click", () => {
+      saveSheetConfig({ url: "", pin: "" });
+      document.getElementById("fSheetUrl").value = "";
+      document.getElementById("fSheetPin").value = "";
+      setSheetMsg("Disconnected. Edits now save locally only.", false);
+    });
+
+    document.getElementById("cancelSheetBtn").addEventListener("click", closeSheetModal);
+    sheetBackdrop.addEventListener("click", (e) => { if (e.target === sheetBackdrop) closeSheetModal(); });
+
+    // Confirm Modal
+    const confirmBackdrop = document.getElementById("confirmModalBackdrop");
     function openConfirm({ title, message, confirmLabel, onConfirm }) {
       document.getElementById("confirmTitle").textContent = title;
       document.getElementById("confirmMessage").textContent = message;
@@ -2160,11 +2320,7 @@
       pendingConfirmAction = onConfirm;
       confirmBackdrop.classList.add("open");
     }
-
-    function closeConfirm() {
-      confirmBackdrop.classList.remove("open");
-      pendingConfirmAction = null;
-    }
+    function closeConfirm() { confirmBackdrop.classList.remove("open"); pendingConfirmAction = null; }
 
     document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirm);
     document.getElementById("confirmProceedBtn").addEventListener("click", () => {
@@ -2172,9 +2328,7 @@
       closeConfirm();
       if (fn) fn();
     });
-    confirmBackdrop.addEventListener("click", (e) => {
-      if (e.target === confirmBackdrop) closeConfirm();
-    });
+    confirmBackdrop.addEventListener("click", (e) => { if (e.target === confirmBackdrop) closeConfirm(); });
 
     function askDeleteEntry(id) {
       const idx = places.findIndex((p) => p.id === id);
@@ -2189,8 +2343,9 @@
           if (curIdx === -1) return;
           const [removed] = places.splice(curIdx, 1);
           lastDeleted = { item: removed, index: curIdx };
-          savePlaces();
+          savePlacesLocal();
           rerenderAll();
+          pushToSheet({ action: "delete", id: removed.id });
           showToast(`Deleted "${removed.name}"`, true);
         }
       });
@@ -2199,30 +2354,114 @@
     function askResetDefaults() {
       openConfirm({
         title: "Reset to Default Dataset",
-        message: "Restore all 44 original entries and discard local additions, edits, and deletions?",
+        message: "Restore all 44 original entries and discard additions, edits, and deletions?",
         confirmLabel: "Reset Defaults",
         onConfirm: () => {
-          localStorage.removeItem(STORAGE_KEY);
-          places = cloneDefaults();
+          localStorage.removeItem(STORAGE_KEY_DELTAS);
+          places = DEFAULT_PLACES.map((p) => normalizePlace(p));
           lastDeleted = null;
-          updateStorageNote();
+          if (window.location.hash.includes("edits=")) history.replaceState(null, "", window.location.pathname + window.location.search);
           rerenderAll();
+          pushToSheet({ action: "replaceAll", places });
           showToast("Restored default 44 entries", false);
         }
       });
     }
 
-    // Export / Import JSON
-    function exportJson() {
-      const blob = new Blob([JSON.stringify(places, null, 2)], { type: "application/json" });
+    // Copy Shareable Link (WhatsApp-ready: includes Google Sheet query or Delta Hash)
+    async function copyShareLink() {
+      const base = window.location.origin + window.location.pathname;
+      let shareUrl = base;
+      if (sheetConfig.url) {
+        const params = new URLSearchParams();
+        if (sheetConfig.url !== DEFAULT_SHEET_URL) params.set("sheet", sheetConfig.url);
+        const qs = params.toString();
+        shareUrl = qs ? `${base}?${qs}` : base;
+      } else {
+        const delta = computeDelta(places);
+        if (delta.u.length > 0 || delta.d.length > 0) {
+          shareUrl = `${base}#edits=${encodeDelta(delta)}`;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast(sheetConfig.url ? "Copied live Google Sheet map link for WhatsApp" : "Copied updated WhatsApp link", false);
+      } catch (_) {
+        window.prompt("Copy this link for WhatsApp:", shareUrl);
+      }
+    }
+
+    // Exports: KML, CSV, JSON
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "sisley-regional-map-entries.json";
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+    }
+
+    function exportKml() {
+      const folderOrder = [
+        { key: "official", label: "Official Boutique / Spa" },
+        { key: "retail", label: "Confirmed Retailers" },
+        { key: "dutyfree", label: "Airport Duty-Free" },
+        { key: "verify", label: "Call Ahead / Online Only" },
+        { key: "gap", label: "No-Store Coverage Gaps" }
+      ];
+      const styles = folderOrder.map((f) => `
+    <Style id="st-${f.key}">
+      <IconStyle><color>${KML_COLORS[f.key]}</color><scale>1.1</scale></IconStyle>
+    </Style>`).join("");
+
+      const folders = folderOrder.map((f) => {
+        const items = places.filter((p) => p.category === f.key);
+        const placemarks = items.map((p) => {
+          const descParts = [p.typeLabel, p.territory, p.address, p.phone ? `Phone: ${p.phone}` : "", p.notes, p.url, p.lastVerified ? `Verified: ${p.lastVerified}` : ""].filter(Boolean);
+          return `
+      <Placemark>
+        <name>${esc(p.name)}</name>
+        <description>${esc(descParts.join(" | "))}</description>
+        <styleUrl>#st-${f.key}</styleUrl>
+        <Point><coordinates>${Number(p.lng)},${Number(p.lat)},0</coordinates></Point>
+      </Placemark>`;
+        }).join("");
+        return `
+    <Folder>
+      <name>${esc(f.label)}</name>${placemarks}
+    </Folder>`;
+      }).join("");
+
+      const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Sisley Paris Regional Map</name>${styles}${folders}
+  </Document>
+</kml>`;
+      downloadBlob(kml, "sisley-paris-regional-map.kml", "application/vnd.google-earth.kml+xml");
+      showToast("Exported sisley-paris-regional-map.kml (ready for Google Maps)", false);
+    }
+
+    function csvCell(v) {
+      const s = String(v == null ? "" : v);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportCsv() {
+      const cols = ["id", "region", "territory", "name", "category", "typeLabel", "lat", "lng", "address", "phone", "notes", "url", "lastVerified"];
+      const lines = [cols.join(",")];
+      places.forEach((p) => {
+        lines.push(cols.map((c) => csvCell(p[c])).join(","));
+      });
+      downloadBlob(lines.join("\n"), "sisley-paris-regional-map.csv", "text/csv;charset=utf-8");
+      showToast("Exported sisley-paris-regional-map.csv", false);
+    }
+
+    function exportJson() {
+      downloadBlob(JSON.stringify(places, null, 2), "sisley-regional-map-entries.json", "application/json");
       showToast("Exported sisley-regional-map-entries.json", false);
     }
 
@@ -2231,26 +2470,14 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        const text = await file.text();
-        const data = JSON.parse(text);
+        const data = JSON.parse(await file.text());
         if (!Array.isArray(data)) throw new Error("Invalid format");
-        const valid = data.filter((p) => p && p.name && p.territory && typeof Number(p.lat) === "number" && !Number.isNaN(Number(p.lat)) && !Number.isNaN(Number(p.lng)));
+        const valid = data.filter((p) => p && p.name && p.territory && !Number.isNaN(Number(p.lat)) && !Number.isNaN(Number(p.lng)));
         if (!valid.length) throw new Error("No valid entries");
-        places = valid.map((p, i) => ({
-          id: p.id || `imp-${Date.now()}-${i}`,
-          region: ["caribbean", "central", "south", "gap"].includes(p.region) ? p.region : "caribbean",
-          territory: String(p.territory),
-          name: String(p.name),
-          category: ["official", "retail", "dutyfree", "verify", "gap"].includes(p.category) ? p.category : "retail",
-          typeLabel: String(p.typeLabel || DEFAULT_LABELS[p.category] || "Confirmed Retail"),
-          lat: Number(p.lat),
-          lng: Number(p.lng),
-          address: String(p.address || ""),
-          notes: String(p.notes || ""),
-          url: safeUrl(p.url || "")
-        }));
-        savePlaces();
+        places = valid.map((p, i) => normalizePlace(p, i));
+        savePlacesLocal();
         rerenderAll();
+        pushToSheet({ action: "replaceAll", places });
         showToast(`Imported ${places.length} entries`, false);
       } catch (_) {
         showToast("Import failed: choose a valid exported JSON file", false);
@@ -2259,29 +2486,53 @@
       }
     });
 
-    // Global Escape key closes active modal or pick mode
+    // Search wiring
+    const searchInput = document.getElementById("searchInput");
+    const searchClearBtn = document.getElementById("searchClearBtn");
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      searchClearBtn.classList.toggle("visible", searchQuery.length > 0);
+      renderTables();
+      refreshVisibility();
+    });
+    searchClearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      searchClearBtn.classList.remove("visible");
+      renderTables();
+      refreshVisibility();
+      searchInput.focus();
+    });
+
+    // Global Escape
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if (confirmBackdrop.classList.contains("open")) {
-        closeConfirm();
-      } else if (entryBackdrop.classList.contains("open")) {
-        closeEntryModal();
-      } else if (pickingLocation) {
-        endPickMode(true);
-      }
+      if (confirmBackdrop.classList.contains("open")) closeConfirm();
+      else if (sheetBackdrop.classList.contains("open")) closeSheetModal();
+      else if (entryBackdrop.classList.contains("open")) closeEntryModal();
+      else if (pickingLocation) endPickMode(true);
     });
 
     // Wire buttons
     document.getElementById("headerAddBtn").addEventListener("click", () => openEntryModal(null));
     document.getElementById("sideAddBtn").addEventListener("click", () => openEntryModal(null));
-    document.getElementById("exportBtn").addEventListener("click", exportJson);
-    document.getElementById("mobileExportBtn").addEventListener("click", exportJson);
-    document.getElementById("importBtn").addEventListener("click", () => importInput.click());
+    document.getElementById("headerShareBtn").addEventListener("click", copyShareLink);
+    document.getElementById("sideShareBtn").addEventListener("click", copyShareLink);
+    document.getElementById("syncStatusPill").addEventListener("click", openSheetModal);
+    document.getElementById("sideSheetBtn").addEventListener("click", openSheetModal);
+    document.getElementById("mobileSheetBtn").addEventListener("click", openSheetModal);
+    document.getElementById("exportKmlBtn").addEventListener("click", exportKml);
+    document.getElementById("mobileKmlBtn").addEventListener("click", exportKml);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("mobileCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+    document.getElementById("mobileJsonBtn").addEventListener("click", exportJson);
+    document.getElementById("importJsonBtn").addEventListener("click", () => importInput.click());
     document.getElementById("mobileImportBtn").addEventListener("click", () => importInput.click());
     document.getElementById("resetBtn").addEventListener("click", askResetDefaults);
     document.getElementById("mobileResetBtn").addEventListener("click", askResetDefaults);
 
-    // Wire filter chips
+    // Filter chips
     document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.getAttribute("data-filter");
@@ -2292,32 +2543,29 @@
           activeFilters.add(key);
           btn.setAttribute("aria-pressed", "true");
         }
+        renderTables();
         refreshVisibility();
       });
     });
 
-    // Wire region zoom presets
+    // Region zoom presets
     document.querySelectorAll(".chip-region").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.getAttribute("data-view");
         document.querySelectorAll(".chip-region").forEach((b) => b.classList.remove("active-region"));
         btn.classList.add("active-region");
-        if (map && VIEWS[key]) {
-          map.flyTo(VIEWS[key].center, VIEWS[key].zoom, { duration: 0.7 });
-        }
+        if (map && VIEWS[key]) map.flyTo(VIEWS[key].center, VIEWS[key].zoom, { duration: 0.7 });
       });
     });
 
     // Theme toggles
-    document.getElementById("themeToggle").addEventListener("click", () => {
-      applyTheme(currentTheme === "dark" ? "light" : "dark");
-    });
+    document.getElementById("themeToggle").addEventListener("click", () => applyTheme(currentTheme === "dark" ? "light" : "dark"));
     document.getElementById("mobileThemeLink").addEventListener("click", (e) => {
       e.preventDefault();
       applyTheme(currentTheme === "dark" ? "light" : "dark");
     });
 
-    // Scroll spy for fixed sidebar and mobile top bar
+    // Scroll spy
     const sections = Array.from(document.querySelectorAll("section.dir-section"));
     const desktopLinks = Array.from(document.querySelectorAll("#desktopToc .toc-link"));
     const mobileLinks = Array.from(document.querySelectorAll("#mobileToc a[href^='#sec-']"));
@@ -2325,21 +2573,29 @@
     function updateScrollSpy() {
       const scrollPos = window.scrollY + 120;
       let currentId = sections[0].id;
-      for (const sec of sections) {
-        if (sec.offsetTop <= scrollPos) currentId = sec.id;
-      }
+      for (const sec of sections) if (sec.offsetTop <= scrollPos) currentId = sec.id;
       desktopLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${currentId}`));
       mobileLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${currentId}`));
     }
     window.addEventListener("scroll", updateScrollSpy, { passive: true });
 
     // Boot
-    updateStorageNote();
+    const init = loadInitialPlaces();
+    places = init.list;
     syncCounts();
     applyTheme(currentTheme);
     renderTables();
     initMap();
     updateScrollSpy();
+
+    if (init.fromShareLink) {
+      showToast("Loaded shared edits from WhatsApp link", false);
+    }
+    if (sheetConfig.url) {
+      pullFromSheet(true);
+    } else {
+      updateSyncPill("local", "Local Mode");
+    }
   </script>
 </body>
 </html>
