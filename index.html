@@ -417,6 +417,14 @@
       border-radius: var(--radius);
       padding: 11px 14px;
       box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stat-card-top {
+      display: flex;
+      flex-direction: column;
     }
     .stat-num {
       font-size: 22px;
@@ -428,6 +436,36 @@
       font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
+    }
+    .stat-action-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.14s, color 0.14s, background 0.14s;
+    }
+    .stat-action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .stat-action-btn svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     /* Map card & controls (controls stay strictly in place) */
@@ -1063,6 +1101,9 @@
       gap: 3px;
     }
     .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       padding: 6px 12px;
       border-radius: 7px;
       border: none;
@@ -1074,10 +1115,105 @@
       white-space: nowrap;
       transition: background 0.14s, color 0.14s;
     }
+    .mode-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
     .mode-btn:hover { color: var(--text); }
     .mode-btn.active {
       background: var(--accent);
       color: #ffffff;
+    }
+
+    /* Discreet floating color legend inside map bottom-left */
+    .map-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .map-legend {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 410;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11px;
+      color: var(--text);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+      max-width: 220px;
+    }
+    [data-theme="dark"] .map-legend {
+      background: rgba(20, 22, 26, 0.78);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .map-legend-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .map-legend-toggle {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+    .map-legend-toggle:hover { color: var(--text); }
+    .map-legend-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 5px;
+    }
+    .map-legend.collapsed .map-legend-items { display: none; }
+    .map-legend-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
+    .map-legend-row .dot {
+      width: 8px;
+      height: 8px;
+    }
+
+    .score-bar-track {
+      position: relative;
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: visible;
+    }
+    .bench-tick {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+      opacity: 0.75;
+      pointer-events: none;
     }
     .mode-panel-hidden { display: none !important; }
 
@@ -1307,20 +1443,20 @@
     </div>
 
     <div class="sidebar-section sidebar-legend">
-      <div class="legend-title" id="sidebarLegendTitle">Pin Legend</div>
-      <div id="legendStoreItems">
+      <div class="legend-title" id="sidebarLegendTitle">Market Potential Legend</div>
+      <div id="legendStoreItems" style="display:none">
         <div class="legend-item"><span class="dot" style="background:var(--c-official)"></span> Official Boutique / Spa</div>
         <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Confirmed Retailer</div>
         <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Airport Duty-Free</div>
         <div class="legend-item"><span class="dot" style="background:var(--c-verify)"></span> Call Ahead / Online Only</div>
         <div class="legend-item"><span class="dot gap"></span> No Confirmed Store (Gap)</div>
       </div>
-      <div id="legendMarketItems" style="display:none">
-        <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Top White Space (0 Sisley)</div>
-        <div class="legend-item"><span class="dot" style="background:var(--c-official)"></span> Benchmark (MQ / GP = 1.0x)</div>
-        <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Strong Active Market</div>
-        <div class="legend-item"><span class="dot" style="background:var(--c-verify)"></span> Selective / Niche</div>
-        <div class="legend-item"><span class="dot" style="background:var(--c-gap)"></span> Watchlist / Friction</div>
+      <div id="legendMarketItems">
+        <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Top White Space (100+)</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c-official)"></span> Benchmark (MQ / GP = 100)</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Market (100+)</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c-verify)"></span> Selective / Niche (75-99)</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c-gap)"></span> Watchlist (&lt;75)</div>
       </div>
       <button class="side-btn full" id="themeToggle" type="button" style="margin-top:4px" title="Switch between light and dark map colors">Switch to Dark Mode</button>
     </div>
@@ -1367,20 +1503,44 @@
 
     <div class="stats-strip">
       <div class="stat-card">
-        <div class="stat-num" id="statOfficial" style="color:var(--c-official)">5</div>
-        <div class="stat-label">Official Flagship &amp; Spas</div>
+        <div class="stat-card-top">
+          <div class="stat-num" id="statOfficial" style="color:var(--c-official)">5</div>
+          <div class="stat-label">Official Flagship &amp; Spas</div>
+        </div>
+        <button class="stat-action-btn" id="statBtnOfficial" type="button" title="Switch to Store Map and show only official Sisley boutiques and spas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          Filter map
+        </button>
       </div>
       <div class="stat-card">
-        <div class="stat-num" id="statRetail" style="color:var(--c-retail)">18</div>
-        <div class="stat-label">Confirmed Retail Hubs</div>
+        <div class="stat-card-top">
+          <div class="stat-num" id="statRetail" style="color:var(--c-retail)">18</div>
+          <div class="stat-label">Confirmed Retail Hubs</div>
+        </div>
+        <button class="stat-action-btn" id="statBtnRetail" type="button" title="Switch to Store Map and show only confirmed local perfumeries and department stores">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          Filter map
+        </button>
       </div>
       <div class="stat-card">
-        <div class="stat-num" id="statDutyFree" style="color:var(--c-dutyfree)">4</div>
-        <div class="stat-label">Verified Airport Duty-Free</div>
+        <div class="stat-card-top">
+          <div class="stat-num" id="statDutyFree" style="color:var(--c-dutyfree)">4</div>
+          <div class="stat-label">Verified Airport Duty-Free</div>
+        </div>
+        <button class="stat-action-btn" id="statBtnDutyFree" type="button" title="Switch to Store Map and show only verified airport duty-free shops">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          Filter map
+        </button>
       </div>
       <div class="stat-card">
-        <div class="stat-num" id="statGaps" style="color:var(--c-gap)">13</div>
-        <div class="stat-label">Mapped No-Store Markets</div>
+        <div class="stat-card-top">
+          <div class="stat-num" id="statGaps" style="color:var(--c-gap)">13</div>
+          <div class="stat-label">Mapped No-Store Markets</div>
+        </div>
+        <button class="stat-action-btn" id="statBtnWhiteSpace" type="button" title="Open Market Potential filtered to untapped White Space markets with 0 local Sisley stores">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+          Rank white space
+        </button>
       </div>
     </div>
 
@@ -1391,13 +1551,19 @@
           <div class="control-row">
             <span class="row-label">View</span>
             <div class="mode-switch" role="tablist" aria-label="Map view mode">
-              <button class="mode-btn active" id="modeStoresBtn" data-map-mode="stores" type="button" title="Show individual Sisley stores, spas, duty-free counters, and gaps">Store Map</button>
-              <button class="mode-btn" id="modeMarketsBtn" data-map-mode="markets" type="button" title="Show territory wealth and Sisley expansion potential bubbles benchmarked against Martinique and Guadeloupe">Market Potential</button>
+              <button class="mode-btn active" id="modeMarketsBtn" data-map-mode="markets" type="button" title="Show territory wealth and Sisley expansion potential bubbles indexed to Martinique and Guadeloupe = 100">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+                Market Potential
+              </button>
+              <button class="mode-btn" id="modeStoresBtn" data-map-mode="stores" type="button" title="Show individual Sisley stores, spas, duty-free counters, and coverage gaps">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                Store Map
+              </button>
             </div>
-            <span class="visible-readout" id="visibleReadout">Showing 44 of 44 pins</span>
+            <span class="visible-readout" id="visibleReadout">Showing 32 of 32 markets</span>
           </div>
 
-          <div class="control-row" id="storeSearchRow">
+          <div class="control-row mode-panel-hidden" id="storeSearchRow">
             <span class="row-label">Search</span>
             <div class="search-wrap">
               <input class="search-input" id="searchInput" type="search" placeholder="Filter by city, island, store, phone, or notes..." autocomplete="off" />
@@ -1405,7 +1571,7 @@
             </div>
           </div>
 
-          <div class="control-row" id="storeFilterRow" role="group" aria-label="Filter by channel">
+          <div class="control-row mode-panel-hidden" id="storeFilterRow" role="group" aria-label="Filter by channel">
             <span class="row-label">Filter</span>
             <button class="chip" data-filter="official" aria-pressed="true" type="button" title="Show or hide official Sisley standalone boutiques and hotel spas">
               <span class="dot" style="background:var(--c-official)"></span> Official Boutique/Spa <span class="chip-count" data-count="official">5</span>
@@ -1424,12 +1590,12 @@
             </button>
           </div>
 
-          <div class="control-row mode-panel-hidden" id="marketMapFilterRow" role="group" aria-label="Filter market bubbles">
+          <div class="control-row" id="marketMapFilterRow" role="group" aria-label="Filter market bubbles">
             <span class="row-label">Show</span>
             <button class="chip chip-mkt-filter" data-mkt-filter="all" aria-pressed="true" type="button" title="Show all 32 scored territories on the map">All Markets (32)</button>
             <button class="chip chip-mkt-filter" data-mkt-filter="whitespace" aria-pressed="false" type="button" title="Show only untapped markets with zero confirmed local Sisley walk-in stores">White Space Only</button>
-            <button class="chip chip-mkt-filter" data-mkt-filter="top" aria-pressed="false" type="button" title="Show only high-opportunity territories scoring 68 or higher">Top Priority (68+)</button>
-            <button class="chip chip-mkt-filter" data-mkt-filter="benchmarks" aria-pressed="false" type="button" title="Highlight Martinique and Guadeloupe (1.0x reference baseline)">Benchmarks (MQ/GP)</button>
+            <button class="chip chip-mkt-filter" data-mkt-filter="top" aria-pressed="false" type="button" title="Show only territories indexing at or above the Martinique &amp; Guadeloupe benchmark (100+)">Above MQ/GP (100+)</button>
+            <button class="chip chip-mkt-filter" data-mkt-filter="benchmarks" aria-pressed="false" type="button" title="Highlight Martinique and Guadeloupe (Index 100 reference baseline)">Benchmarks (MQ/GP)</button>
           </div>
 
           <div class="control-row" role="group" aria-label="Zoom to subregion">
@@ -1448,9 +1614,18 @@
           <button id="cancelPickBtn" type="button" title="Exit map picker and go back to the form">Cancel Pick</button>
         </div>
 
-        <div id="map">
-          <div class="map-fallback" id="mapFallback">
-            Map tiles require an internet connection to load Leaflet and Esri basemaps. All entries remain editable in the tables below.
+        <div class="map-wrap">
+          <div id="map">
+            <div class="map-fallback" id="mapFallback">
+              Map tiles require an internet connection to load Leaflet and Esri basemaps. All entries remain editable in the tables below.
+            </div>
+          </div>
+          <div class="map-legend" id="mapLegend" aria-label="Map color legend">
+            <div class="map-legend-head">
+              <span id="mapLegendTitle">Market Index</span>
+              <button class="map-legend-toggle" id="mapLegendToggle" type="button" aria-label="Collapse or expand legend" title="Hide or show the map color legend">&minus;</button>
+            </div>
+            <div class="map-legend-items" id="mapLegendItems"></div>
           </div>
         </div>
       </div>
@@ -1459,8 +1634,8 @@
     <!-- Section 2: Market Potential & Wealth Ranking -->
     <section id="sec-markets" class="dir-section">
       <div class="section-head">
-        <h2>Market Potential &amp; Wealth Ranking (vs. Martinique &amp; Guadeloupe)</h2>
-        <span class="section-note">Martinique &amp; Guadeloupe = 1.0x baseline. Click any territory to inspect it on the map.</span>
+        <h2>Market Potential &amp; Wealth Index (Martinique &amp; Guadeloupe = 100)</h2>
+        <span class="section-note">100 = MQ/GP average. Above 100 = stronger combined luxury demand; below 100 = smaller. Click any row to locate.</span>
       </div>
 
       <div class="market-controls">
@@ -1474,10 +1649,10 @@
 
         <div class="control-row" role="group" aria-label="Filter ranking table">
           <span class="row-label">Filter</span>
-          <button class="chip chip-mkt-filter" data-mkt-filter="all" aria-pressed="true" type="button" title="Show all 32 territories ranked from highest to lowest score">All Markets (32)</button>
+          <button class="chip chip-mkt-filter" data-mkt-filter="all" aria-pressed="true" type="button" title="Show all 32 territories ranked from highest to lowest index">All Markets (32)</button>
           <button class="chip chip-mkt-filter" data-mkt-filter="whitespace" aria-pressed="false" type="button" title="Show only untapped markets with zero confirmed local Sisley walk-in stores">White Space Only</button>
-          <button class="chip chip-mkt-filter" data-mkt-filter="top" aria-pressed="false" type="button" title="Show only high-opportunity territories scoring 68 or higher">Top Priority (68+)</button>
-          <button class="chip chip-mkt-filter" data-mkt-filter="benchmarks" aria-pressed="false" type="button" title="Show only Martinique and Guadeloupe (1.0x baseline)">Benchmarks (MQ/GP)</button>
+          <button class="chip chip-mkt-filter" data-mkt-filter="top" aria-pressed="false" type="button" title="Show only territories indexing at or above the Martinique &amp; Guadeloupe benchmark (100+)">Above MQ/GP (100+)</button>
+          <button class="chip chip-mkt-filter" data-mkt-filter="benchmarks" aria-pressed="false" type="button" title="Show only Martinique and Guadeloupe (Index 100 reference baseline)">Benchmarks (MQ/GP)</button>
         </div>
 
         <details class="adv-details">
@@ -1517,7 +1692,7 @@
           <thead>
             <tr>
               <th>Rank &amp; Territory</th>
-              <th>Score &amp; vs. MQ/GP</th>
+              <th>Index (MQ/GP = 100)</th>
               <th>Wealth &amp; Stayover Tourism</th>
               <th>Peer Brands &amp; Live Sisley Doors</th>
               <th>Commercial Takeaway</th>
@@ -1777,21 +1952,21 @@
       <div class="modal-body">
         <div class="help-sec">
           <h4>1. How to discover new markets (Market Potential)</h4>
-          <p>Use this view to compare islands and countries against <strong>Martinique and Guadeloupe (1.0x baseline)</strong> and spot wealthy territories where Sisley Paris is missing.</p>
+          <p>The app opens directly in <strong>Market Potential</strong> view so you can compare all 32 territories against <strong>Martinique and Guadeloupe (Index 100 baseline)</strong> and spot wealthy markets where Sisley Paris is missing.</p>
           <ul>
-            <li><strong>Switch the map view:</strong> Tap <strong>Market Potential</strong> right above the map (or jump to the <strong>Market Potential</strong> section) to see color-coded opportunity bubbles and the ranked table.</li>
-            <li><strong>Read the score and "vs. MQ/GP":</strong> Every territory gets a <strong>0 to 100 score</strong> across 5 signals (Local Wealth, Luxury Tourism &amp; Spas, Peer Luxury Brands, Access from MQ/GP, and White Space). A score like <strong>1.3x</strong> with <strong>0 Sisley doors</strong> signals stronger combined luxury demand than Martinique/Guadeloupe with open room to enter.</li>
-            <li><strong>Try the 4 Focus buttons:</strong> Tap <em>Balanced</em>, <em>5-Star Spas &amp; Resorts</em>, <em>Local Perfumeries</em>, or <em>Easy from MQ / GP</em> to re-rank the list based on the type of partner you want to approach next.</li>
-            <li><strong>Filter to White Space Only:</strong> One tap hides markets that already have local Sisley walk-in stores so you focus purely on untapped opportunities.</li>
-            <li><strong>Look past raw GDP:</strong> Territories marked <strong>Oil-skewed</strong> (like Guyana) look wealthy on paper from offshore oil, though luxury beauty retail is still small. Always check the <strong>Peer Brands</strong> column (Chanel, Dior, La Mer, Penha, John Bull) to confirm people already buy luxury cosmetics there.</li>
+            <li><strong>Read the Index (MQ/GP = 100):</strong> Martinique and Guadeloupe average to <strong>100</strong> (your known home baseline). A territory at <strong>125</strong> (+25%) has stronger combined luxury signals than MQ/GP; a territory at <strong>80</strong> (-20%) is smaller. The amber tick line on each bar marks the <strong>100</strong> baseline.</li>
+            <li><strong>Try the 4 Focus buttons:</strong> Tap <em>Balanced</em>, <em>5-Star Spas &amp; Resorts</em>, <em>Local Perfumeries</em>, or <em>Easy from MQ / GP</em> to re-rank territories based on the partner type you want to target next.</li>
+            <li><strong>Filter to White Space Only:</strong> One tap hides territories that already have local Sisley walk-in stores so you focus strictly on untapped opportunities.</li>
+            <li><strong>Switch to Store Map anytime:</strong> Tap <strong>Store Map</strong> right beside <strong>Market Potential</strong> (or click the <em>Filter map</em> button on any top KPI card) to inspect individual shops, spas, and duty-free counters.</li>
+            <li><strong>Look past raw GDP:</strong> Territories marked <strong>Oil-skewed</strong> (like Guyana) look rich on paper from offshore oil, though luxury beauty retail is still small. Always check the <strong>Peer Brands</strong> column (Chanel, Dior, La Mer, Penha, John Bull) to confirm buyers already spend on luxury cosmetics there.</li>
             <li><strong>Live updates:</strong> Whenever you add or delete a Sisley store on the map, that territory's live door count and White Space score update automatically.</li>
           </ul>
           <div class="help-key">
-            <div class="help-key-item"><span class="dot" style="background:var(--c-retail)"></span> Top White Space (0 Sisley)</div>
-            <div class="help-key-item"><span class="dot" style="background:var(--c-official)"></span> Benchmark (MQ / GP = 1.0x)</div>
-            <div class="help-key-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Strong Active Market</div>
-            <div class="help-key-item"><span class="dot" style="background:var(--c-verify)"></span> Selective / Niche Potential</div>
-            <div class="help-key-item"><span class="dot" style="background:var(--c-gap)"></span> Watchlist / Friction</div>
+            <div class="help-key-item"><span class="dot" style="background:var(--c-retail)"></span> Top White Space (100+ &amp; 0 Sisley)</div>
+            <div class="help-key-item"><span class="dot" style="background:var(--c-official)"></span> Benchmark (MQ / GP Avg = 100)</div>
+            <div class="help-key-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Market (100+ &amp; Has Sisley)</div>
+            <div class="help-key-item"><span class="dot" style="background:var(--c-verify)"></span> Selective / Niche (75-99)</div>
+            <div class="help-key-item"><span class="dot" style="background:var(--c-gap)"></span> Watchlist / Friction (&lt;75)</div>
           </div>
         </div>
 
@@ -3300,7 +3475,7 @@ function doPost(e) {
       proximity: { local: 20, tourism: 20, peers: 15, access: 35, space: 10 }
     };
 
-    let mapMode = "stores"; // "stores" | "markets"
+    let mapMode = "markets"; // Default primary view: Market Potential
     let marketFilter = "all"; // "all" | "whitespace" | "top" | "benchmarks"
     let marketWeights = { ...MARKET_PRESETS.balanced };
     const marketMarkersById = new Map();
@@ -3334,7 +3509,7 @@ function doPost(e) {
 
     function evaluateMarkets() {
       const wSum = (marketWeights.local + marketWeights.tourism + marketWeights.peers + marketWeights.access + marketWeights.space) || 1;
-      const scored = MARKET_PROFILES.map((m) => {
+      const rawList = MARKET_PROFILES.map((m) => {
         const doors = countLiveDoorsForMarket(m);
         const whiteSpace = computeWhiteSpaceScore(m, doors);
         const rawScore = (
@@ -3344,35 +3519,47 @@ function doPost(e) {
           m.access * marketWeights.access +
           whiteSpace * marketWeights.space
         ) / wSum;
-        const score = Math.round(rawScore);
-        const isWhiteSpace = !m.isBenchmark && doors.fullDoors === 0;
-        let tier = "watch", tierLabel = "Watchlist", color = "#64748b";
-        if (m.isBenchmark) {
-          tier = "bench"; tierLabel = "Benchmark (1.0x)"; color = "#d97706";
-        } else if (score >= 68 && isWhiteSpace) {
-          tier = "top"; tierLabel = "Top White Space"; color = "#059669";
-        } else if (score >= 68 && !isWhiteSpace) {
-          tier = "active"; tierLabel = "Active Market"; color = "#2563eb";
-        } else if (score >= 52) {
-          tier = "selective"; tierLabel = "Selective / Niche"; color = "#7c3aed";
-        }
-        return { ...m, doors, whiteSpace, score, isWhiteSpace, tier, tierLabel, color };
+        return { ...m, doors, whiteSpace, rawScore };
       });
 
-      const benches = scored.filter((x) => x.isBenchmark);
-      const benchAvg = benches.length ? benches.reduce((s, x) => s + x.score, 0) / benches.length : 70;
-      scored.forEach((item) => {
-        item.ratio = benchAvg > 0 ? item.score / benchAvg : 1;
+      // Re-index so Martinique & Guadeloupe average = 100
+      const benches = rawList.filter((x) => x.isBenchmark);
+      const benchAvg = benches.length ? benches.reduce((s, x) => s + x.rawScore, 0) / benches.length : 70;
+
+      const scored = rawList.map((item) => {
+        const index = benchAvg > 0 ? Math.round((item.rawScore / benchAvg) * 100) : 100;
+        const delta = index - 100;
+        const isWhiteSpace = !item.isBenchmark && item.doors.fullDoors === 0;
+        let tier = "watch", tierLabel = "Watchlist", color = "#64748b";
+        if (item.isBenchmark) {
+          tier = "bench"; tierLabel = "Benchmark (MQ/GP)"; color = "#d97706";
+        } else if (index >= 100 && isWhiteSpace) {
+          tier = "top"; tierLabel = "Top White Space"; color = "#059669";
+        } else if (index >= 100 && !isWhiteSpace) {
+          tier = "active"; tierLabel = "Active Market"; color = "#2563eb";
+        } else if (index >= 75) {
+          tier = "selective"; tierLabel = "Selective / Niche"; color = "#7c3aed";
+        }
+        return { ...item, index, delta, isWhiteSpace, tier, tierLabel, color };
       });
-      scored.sort((a, b) => b.score - a.score);
-      return { scored, benchAvg };
+
+      scored.sort((a, b) => b.index - a.index);
+      const maxIndex = Math.max(120, scored.length ? scored[0].index : 120);
+      return { scored, benchAvg, maxIndex };
     }
 
     function marketMatchesFilter(item) {
       if (marketFilter === "whitespace") return item.isWhiteSpace;
-      if (marketFilter === "top") return item.score >= 68;
+      if (marketFilter === "top") return item.index >= 100;
       if (marketFilter === "benchmarks") return item.isBenchmark;
       return true;
+    }
+
+    function formatDeltaText(item) {
+      if (item.isBenchmark) return "MQ/GP avg = 100";
+      if (item.delta > 0) return `+${item.delta}% vs MQ/GP`;
+      if (item.delta < 0) return `${item.delta}% vs MQ/GP`;
+      return "Equal to MQ/GP";
     }
 
     function formatDoorsBadge(d) {
@@ -3383,7 +3570,7 @@ function doPost(e) {
     }
 
     function makeMarketPopupHtml(item) {
-      const ratioStr = item.isBenchmark ? "1.0x Baseline" : `${item.ratio.toFixed(1)}x vs. MQ/GP`;
+      const deltaStr = formatDeltaText(item);
       const skewHtml = item.oilSkew ? `<span class="skew-tag">Oil-skewed GDP</span>` : "";
       const bar = (label, val) => `
         <div class="pillar-row">
@@ -3394,8 +3581,8 @@ function doPost(e) {
       return `
         <div class="popup-box">
           <span class="badge tier-${item.tier}">${esc(item.tierLabel)}</span>${skewHtml}
-          <div class="popup-title">${esc(item.name)} &middot; ${item.score}/100</div>
-          <div class="popup-sub">${esc(ratioStr)} &middot; ${esc(formatDoorsBadge(item.doors))}</div>
+          <div class="popup-title">${esc(item.name)} &middot; Index ${item.index}</div>
+          <div class="popup-sub">${esc(deltaStr)} &middot; ${esc(formatDoorsBadge(item.doors))}</div>
           <div class="popup-sub">Pop: <strong>${esc(item.popLabel)}</strong> &middot; GDP/cap: <strong>${esc(item.gdpLabel)}</strong> &middot; Stayovers: <strong>${esc(item.stayoverLabel)}</strong></div>
           <div class="pillar-bars">
             ${bar("Local Wealth", item.localWealth)}
@@ -3419,20 +3606,45 @@ function doPost(e) {
 
       const { scored } = evaluateMarkets();
       scored.forEach((item) => {
-        const radius = Math.max(7, Math.min(18, Math.round(5 + item.score * 0.13)));
+        const radius = Math.max(7, Math.min(18, Math.round(4 + item.index * 0.105)));
         const marker = L.circleMarker([item.lat, item.lng], {
           radius,
           color: item.isBenchmark ? "#ffffff" : item.color,
           weight: item.isBenchmark ? 3 : 2,
           fillColor: item.color,
-          fillOpacity: item.tier === "watch" ? 0.35 : 0.72
+          fillOpacity: item.tier === "watch" ? 0.35 : 0.74
         });
         marker.bindPopup(makeMarketPopupHtml(item), { maxWidth: 310 });
-        marker.bindTooltip(`${item.name}: ${item.score}/100 (${item.ratio.toFixed(1)}x vs MQ/GP)`, { direction: "top", offset: [0, -6] });
+        marker.bindTooltip(`${item.name}: Index ${item.index} (${formatDeltaText(item)})`, { direction: "top", offset: [0, -6] });
         marketMarkersById.set(item.id, { marker, data: item });
       });
 
       syncMapLayerMode();
+    }
+
+    function renderOnMapLegend() {
+      const titleEl = document.getElementById("mapLegendTitle");
+      const itemsEl = document.getElementById("mapLegendItems");
+      if (!titleEl || !itemsEl) return;
+      if (mapMode === "markets") {
+        titleEl.textContent = "Index (MQ/GP = 100)";
+        itemsEl.innerHTML = `
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Top White Space (100+)</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-official)"></span> Benchmark (MQ/GP = 100)</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Market (100+)</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-verify)"></span> Selective / Niche (75-99)</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-gap)"></span> Watchlist (&lt;75)</div>
+        `;
+      } else {
+        titleEl.textContent = "Store Pins";
+        itemsEl.innerHTML = `
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-official)"></span> Official Boutique / Spa</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Confirmed Retailer</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-dutyfree)"></span> Airport Duty-Free</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-verify)"></span> Call Ahead / Online</div>
+          <div class="map-legend-row"><span class="dot gap"></span> No Confirmed Store</div>
+        `;
+      }
     }
 
     function syncMapLayerMode() {
@@ -3445,6 +3657,7 @@ function doPost(e) {
       document.getElementById("sidebarLegendTitle").textContent = isMarkets ? "Market Potential Legend" : "Pin Legend";
       document.getElementById("legendStoreItems").style.display = isMarkets ? "none" : "block";
       document.getElementById("legendMarketItems").style.display = isMarkets ? "block" : "none";
+      renderOnMapLegend();
 
       if (map) {
         if (isMarkets) {
@@ -3471,6 +3684,19 @@ function doPost(e) {
       syncMapLayerMode();
     }
 
+    function isolateStoreCategory(cat) {
+      setMapMode("stores");
+      activeFilters.clear();
+      activeFilters.add(cat);
+      document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === cat));
+      });
+      renderTables();
+      refreshVisibility();
+      document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast("Filtered Store Map (tap any filter chip to show more categories)", false);
+    }
+
     function focusMarket(id) {
       setMapMode("markets");
       const entry = marketMarkersById.get(id);
@@ -3489,8 +3715,9 @@ function doPost(e) {
     function renderMarkets() {
       const tbody = document.getElementById("tbody-markets");
       if (!tbody) return;
-      const { scored } = evaluateMarkets();
+      const { scored, maxIndex } = evaluateMarkets();
       const filtered = scored.filter(marketMatchesFilter);
+      const tickPct = Math.min(96, Math.round((100 / maxIndex) * 100));
       document.getElementById("tocCountMarkets").textContent = scored.length;
       tbody.innerHTML = "";
 
@@ -3507,8 +3734,9 @@ function doPost(e) {
           focusMarket(item.id);
         });
 
-        const ratioClass = item.isBenchmark ? "bench" : (item.ratio >= 1.05 ? "above" : "");
-        const ratioText = item.isBenchmark ? "1.0x baseline" : `${item.ratio.toFixed(1)}x MQ/GP`;
+        const ratioClass = item.isBenchmark ? "bench" : (item.index >= 100 ? "above" : "");
+        const deltaText = formatDeltaText(item);
+        const barPct = Math.min(100, Math.round((item.index / maxIndex) * 100));
         const skewHtml = item.oilSkew ? `<span class="skew-tag" title="Headline GDP is inflated by offshore oil rather than household luxury retail">Oil-skewed</span>` : "";
 
         tr.innerHTML = `
@@ -3522,10 +3750,13 @@ function doPost(e) {
           <td>
             <div class="score-cell">
               <div class="score-top">
-                <span class="score-big" style="color:${item.color}">${item.score}</span>
-                <span class="ratio-pill ${ratioClass}">${esc(ratioText)}</span>
+                <span class="score-big" style="color:${item.color}">${item.index}</span>
+                <span class="ratio-pill ${ratioClass}">${esc(deltaText)}</span>
               </div>
-              <div class="score-bar-track"><div class="score-bar-fill" style="width:${item.score}%;background:${item.color}"></div></div>
+              <div class="score-bar-track" title="Amber mark shows the 100 Martinique/Guadeloupe baseline">
+                <div class="score-bar-fill" style="width:${barPct}%;background:${item.color}"></div>
+                <span class="bench-tick" style="left:${tickPct}%"></span>
+              </div>
             </div>
           </td>
           <td>
@@ -3564,6 +3795,30 @@ function doPost(e) {
       document.querySelectorAll(".chip-mkt-filter").forEach((b) => {
         b.setAttribute("aria-pressed", String(b.getAttribute("data-mkt-filter") === marketFilter));
       });
+    }
+
+    // Wire KPI stat card buttons & discreet on-map legend toggle
+    document.getElementById("statBtnOfficial").addEventListener("click", () => isolateStoreCategory("official"));
+    document.getElementById("statBtnRetail").addEventListener("click", () => isolateStoreCategory("retail"));
+    document.getElementById("statBtnDutyFree").addEventListener("click", () => isolateStoreCategory("dutyfree"));
+    document.getElementById("statBtnWhiteSpace").addEventListener("click", () => {
+      setMapMode("markets");
+      marketFilter = "whitespace";
+      syncMarketFilterChips();
+      renderMarkets();
+      syncMapLayerMode();
+      document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    const mapLegend = document.getElementById("mapLegend");
+    const mapLegendToggle = document.getElementById("mapLegendToggle");
+    mapLegendToggle.addEventListener("click", () => {
+      const collapsed = mapLegend.classList.toggle("collapsed");
+      mapLegendToggle.textContent = collapsed ? "+" : "\u2212";
+    });
+    if (window.innerWidth <= 720) {
+      mapLegend.classList.add("collapsed");
+      mapLegendToggle.textContent = "+";
     }
 
     // Wire Market Potential controls
