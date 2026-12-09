@@ -907,6 +907,71 @@
       gap: 6px;
     }
 
+    /* Smart floating tooltip (desktop fine pointers only, never clipped) */
+    .app-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 200;
+      max-width: 260px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--text);
+      color: var(--surface);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    .app-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Help modal formatting */
+    .help-sec {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .help-sec h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .help-sec p {
+      margin: 0 0 6px;
+      color: var(--text-muted);
+    }
+    .help-sec p:last-child { margin-bottom: 0; }
+    .help-sec ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+    }
+    .help-sec li { margin-bottom: 5px; }
+    .help-sec li:last-child { margin-bottom: 0; }
+    .help-sec strong { color: var(--text); }
+    .help-key {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .help-key-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
     @media (max-width: 960px) {
       .toc-sidebar { display: none; }
       .mobile-toc { display: flex; }
@@ -959,23 +1024,24 @@
     <div class="sidebar-section">
       <div class="legend-title">Actions</div>
       <div class="sidebar-actions">
-        <button class="side-btn full" id="sideAddBtn" type="button">+ Add Entry</button>
-        <button class="side-btn full" id="sideShareBtn" type="button">Copy Share Link</button>
+        <button class="side-btn full" id="sideAddBtn" type="button" title="Add a new shop, spa, or duty-free location to the map">+ Add Entry</button>
+        <button class="side-btn" id="sideShareBtn" type="button" title="Copy a WhatsApp-ready link that includes your latest edits">Share Link</button>
+        <button class="side-btn" id="sideHelpBtn" type="button" title="Open a plain-English guide on editing, sharing, and using this map">? Help</button>
       </div>
       <details class="adv-details">
-        <summary>Advanced tools</summary>
+        <summary title="Show or hide Google Sheet sync, file exports, backup import, and reset">Advanced tools</summary>
         <div class="adv-body">
-          <button class="sync-pill" id="syncStatusPill" type="button" style="width:100%" title="Configure Google Sheet database sync">
+          <button class="sync-pill" id="syncStatusPill" type="button" style="width:100%" title="Shows whether edits save only on this device or sync live to a Google Sheet. Click to configure.">
             <span class="sync-dot"></span>
             <span id="syncStatusText">Local Mode</span>
           </button>
           <div class="sidebar-actions">
-            <button class="side-btn full" id="sideSheetBtn" type="button">Google Sheet Sync</button>
-            <button class="side-btn" id="exportKmlBtn" type="button">Export KML</button>
-            <button class="side-btn" id="exportCsvBtn" type="button">Export CSV</button>
-            <button class="side-btn" id="exportJsonBtn" type="button">Export JSON</button>
-            <button class="side-btn" id="importJsonBtn" type="button">Import JSON</button>
-            <button class="side-btn full danger" id="resetBtn" type="button">Reset Defaults</button>
+            <button class="side-btn full" id="sideSheetBtn" type="button" title="Connect a Google Sheet so edits save automatically across devices">Google Sheet Sync</button>
+            <button class="side-btn" id="exportKmlBtn" type="button" title="Download a KML file you can import directly into Google Maps">Export KML</button>
+            <button class="side-btn" id="exportCsvBtn" type="button" title="Download all places as a spreadsheet CSV file">Export CSV</button>
+            <button class="side-btn" id="exportJsonBtn" type="button" title="Save a backup file of all current places and edits">Export JSON</button>
+            <button class="side-btn" id="importJsonBtn" type="button" title="Load or restore a JSON backup file saved earlier">Import JSON</button>
+            <button class="side-btn full danger" id="resetBtn" type="button" title="Erase local changes and restore the original 44 entries">Reset Defaults</button>
           </div>
         </div>
       </details>
@@ -988,7 +1054,7 @@
       <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Airport Duty-Free</div>
       <div class="legend-item"><span class="dot" style="background:var(--c-verify)"></span> Call Ahead / Online Only</div>
       <div class="legend-item"><span class="dot gap"></span> No Confirmed Store (Gap)</div>
-      <button class="side-btn full" id="themeToggle" type="button" style="margin-top:4px">Switch to Dark Mode</button>
+      <button class="side-btn full" id="themeToggle" type="button" style="margin-top:4px" title="Switch between light and dark map colors">Switch to Dark Mode</button>
     </div>
   </aside>
 
@@ -999,6 +1065,7 @@
     <a href="#sec-central">Central America</a>
     <a href="#sec-south">N. South America</a>
     <a href="#sec-gaps">Gaps &amp; Traps</a>
+    <a href="#help" id="mobileHelpLink">? Help</a>
     <a href="#toggle-theme" id="mobileThemeLink">Theme</a>
   </nav>
 
@@ -1011,21 +1078,22 @@
         </p>
       </div>
       <div class="header-actions">
-        <button class="btn-secondary" id="headerShareBtn" type="button">Copy Share Link</button>
-        <button class="btn-primary" id="headerAddBtn" type="button">+ Add Entry</button>
+        <button class="btn-secondary" id="headerHelpBtn" type="button" title="Open a quick guide on how to browse, edit, and share this map">? Help</button>
+        <button class="btn-secondary" id="headerShareBtn" type="button" title="Copy a link with your edits to paste straight into WhatsApp">Copy Share Link</button>
+        <button class="btn-primary" id="headerAddBtn" type="button" title="Add a new store, spa, or duty-free location to the map">+ Add Entry</button>
       </div>
     </header>
 
     <details class="adv-details mobile-adv">
-      <summary>Advanced tools</summary>
+      <summary title="Show or hide Google Sheet sync, file exports, backup import, and reset">Advanced tools</summary>
       <div class="adv-body">
         <div class="mobile-adv-grid">
-          <button class="side-btn full" id="mobileSheetBtn" type="button">Google Sheet Sync</button>
-          <button class="side-btn" id="mobileKmlBtn" type="button">Export KML</button>
-          <button class="side-btn" id="mobileCsvBtn" type="button">Export CSV</button>
-          <button class="side-btn" id="mobileJsonBtn" type="button">Export JSON</button>
-          <button class="side-btn" id="mobileImportBtn" type="button">Import JSON</button>
-          <button class="side-btn full danger" id="mobileResetBtn" type="button">Reset Defaults</button>
+          <button class="side-btn full" id="mobileSheetBtn" type="button" title="Connect a Google Sheet so edits save automatically across devices">Google Sheet Sync</button>
+          <button class="side-btn" id="mobileKmlBtn" type="button" title="Download a KML file to import into Google Maps">Export KML</button>
+          <button class="side-btn" id="mobileCsvBtn" type="button" title="Download all places as a spreadsheet CSV file">Export CSV</button>
+          <button class="side-btn" id="mobileJsonBtn" type="button" title="Save a backup file of all current places and edits">Export JSON</button>
+          <button class="side-btn" id="mobileImportBtn" type="button" title="Load or restore a JSON backup file saved earlier">Import JSON</button>
+          <button class="side-btn full danger" id="mobileResetBtn" type="button" title="Erase local changes and restore the original 44 entries">Reset Defaults</button>
         </div>
       </div>
     </details>
@@ -1057,44 +1125,44 @@
             <span class="row-label">Search</span>
             <div class="search-wrap">
               <input class="search-input" id="searchInput" type="search" placeholder="Filter by city, island, store, phone, or notes..." autocomplete="off" />
-              <button class="search-clear" id="searchClearBtn" type="button" aria-label="Clear search">&times;</button>
+              <button class="search-clear" id="searchClearBtn" type="button" aria-label="Clear search" title="Clear the search filter">&times;</button>
             </div>
             <span class="visible-readout" id="visibleReadout">Showing 44 of 44 pins</span>
           </div>
 
           <div class="control-row" role="group" aria-label="Filter by channel">
             <span class="row-label">Filter</span>
-            <button class="chip" data-filter="official" aria-pressed="true" type="button">
+            <button class="chip" data-filter="official" aria-pressed="true" type="button" title="Show or hide official Sisley standalone boutiques and hotel spas">
               <span class="dot" style="background:var(--c-official)"></span> Official Boutique/Spa <span class="chip-count" data-count="official">5</span>
             </button>
-            <button class="chip" data-filter="retail" aria-pressed="true" type="button">
+            <button class="chip" data-filter="retail" aria-pressed="true" type="button" title="Show or hide confirmed local perfumeries, department stores, and pharmacies">
               <span class="dot" style="background:var(--c-retail)"></span> Confirmed Retail <span class="chip-count" data-count="retail">18</span>
             </button>
-            <button class="chip" data-filter="dutyfree" aria-pressed="true" type="button">
+            <button class="chip" data-filter="dutyfree" aria-pressed="true" type="button" title="Show or hide international airport duty-free shops (flight required)">
               <span class="dot" style="background:var(--c-dutyfree)"></span> Airport Duty-Free <span class="chip-count" data-count="dutyfree">4</span>
             </button>
-            <button class="chip" data-filter="verify" aria-pressed="true" type="button">
+            <button class="chip" data-filter="verify" aria-pressed="true" type="button" title="Show or hide stores where you should call ahead to confirm stock, or direct online shipping">
               <span class="dot" style="background:var(--c-verify)"></span> Call Ahead / Online <span class="chip-count" data-count="verify">4</span>
             </button>
-            <button class="chip" data-filter="gap" aria-pressed="true" type="button">
+            <button class="chip" data-filter="gap" aria-pressed="true" type="button" title="Show or hide territories where no physical store was found">
               <span class="dot gap"></span> No-Store Gaps <span class="chip-count" data-count="gap">13</span>
             </button>
           </div>
 
           <div class="control-row" role="group" aria-label="Zoom to subregion">
             <span class="row-label">Zoom</span>
-            <button class="chip chip-region active-region" data-view="all" type="button">Full Region</button>
-            <button class="chip chip-region" data-view="french-antilles" type="button">French Antilles</button>
-            <button class="chip chip-region" data-view="abc-dr-cayman" type="button">Aruba / DR / Cayman</button>
-            <button class="chip chip-region" data-view="central" type="button">Central America</button>
-            <button class="chip chip-region" data-view="colombia-ecuador" type="button">Colombia &amp; Ecuador</button>
-            <button class="chip chip-region" data-view="guianas" type="button">Guianas</button>
+            <button class="chip chip-region active-region" data-view="all" type="button" title="Reset zoom to see the entire map">Full Region</button>
+            <button class="chip chip-region" data-view="french-antilles" type="button" title="Zoom into St. Barts, St. Martin, Guadeloupe, and Martinique">French Antilles</button>
+            <button class="chip chip-region" data-view="abc-dr-cayman" type="button" title="Zoom into Aruba, Dominican Republic, Puerto Rico, and Grand Cayman">Aruba / DR / Cayman</button>
+            <button class="chip chip-region" data-view="central" type="button" title="Zoom into Panama, Costa Rica, and Central America">Central America</button>
+            <button class="chip chip-region" data-view="colombia-ecuador" type="button" title="Zoom into Colombia and Ecuador">Colombia &amp; Ecuador</button>
+            <button class="chip chip-region" data-view="guianas" type="button" title="Zoom into Guyana, Suriname, and French Guiana">Guianas</button>
           </div>
         </div>
 
         <div class="pick-banner" id="pickBanner">
           <span>Tap anywhere on the map to set the pin coordinates.</span>
-          <button id="cancelPickBtn" type="button">Cancel Pick</button>
+          <button id="cancelPickBtn" type="button" title="Exit map picker and go back to the form">Cancel Pick</button>
         </div>
 
         <div id="map">
@@ -1267,7 +1335,7 @@
               <label for="fAddress">Address / Location Details *</label>
               <div class="input-with-btn">
                 <input id="fAddress" name="address" type="text" required placeholder="Street, mall, or city" />
-                <button class="btn-secondary" id="geocodeBtn" type="button" style="padding:7px 11px;font-size:12.5px">Find Coords</button>
+                <button class="btn-secondary" id="geocodeBtn" type="button" style="padding:7px 11px;font-size:12.5px" title="Automatically find map coordinates from the address and territory">Find Coords</button>
               </div>
               <div class="geo-status" id="geoStatus"></div>
             </div>
@@ -1282,7 +1350,7 @@
             <div class="field full">
               <div class="helper-row">
                 <span>Need exact coordinates? Click the map or use Find Coords above.</span>
-                <button class="btn-secondary" id="pickOnMapBtn" type="button" style="padding:6px 10px;font-size:12px">Pick on Map</button>
+                <button class="btn-secondary" id="pickOnMapBtn" type="button" style="padding:6px 10px;font-size:12px" title="Close this window briefly so you can tap the exact spot on the map">Pick on Map</button>
               </div>
             </div>
             <div class="field full">
@@ -1293,9 +1361,9 @@
           <div class="dup-warn" id="dupWarnBox"></div>
         </div>
         <div class="modal-footer">
-          <button class="btn-secondary spacer" id="modalDeleteBtn" type="button" style="display:none;color:var(--danger);border-color:var(--danger-soft)">Delete</button>
-          <button class="btn-secondary" id="cancelEntryBtn" type="button">Cancel</button>
-          <button class="btn-primary" id="saveEntryBtn" type="submit">Add Entry</button>
+          <button class="btn-secondary spacer" id="modalDeleteBtn" type="button" style="display:none;color:var(--danger);border-color:var(--danger-soft)" title="Remove this location from the map">Delete</button>
+          <button class="btn-secondary" id="cancelEntryBtn" type="button" title="Discard changes and close this window">Cancel</button>
+          <button class="btn-primary" id="saveEntryBtn" type="submit" title="Save this location and update the map">Add Entry</button>
         </div>
       </form>
     </div>
@@ -1317,9 +1385,9 @@
             <li>Paste the deployed <code>/exec</code> URL below and click <strong>Save &amp; Sync</strong> (or click <strong>Push All to Sheet</strong> to seed the 44 entries).</li>
           </ol>
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn-secondary" id="copyScriptBtn" type="button" style="padding:6px 10px;font-size:12px">Copy Apps Script</button>
-            <button class="btn-secondary" id="sheetPullBtn" type="button" style="padding:6px 10px;font-size:12px">Pull from Sheet</button>
-            <button class="btn-secondary" id="sheetPushBtn" type="button" style="padding:6px 10px;font-size:12px">Push All to Sheet</button>
+            <button class="btn-secondary" id="copyScriptBtn" type="button" style="padding:6px 10px;font-size:12px" title="Copy the Google Apps Script code to paste into your spreadsheet">Copy Apps Script</button>
+            <button class="btn-secondary" id="sheetPullBtn" type="button" style="padding:6px 10px;font-size:12px" title="Download the latest rows from your connected Google Sheet">Pull from Sheet</button>
+            <button class="btn-secondary" id="sheetPushBtn" type="button" style="padding:6px 10px;font-size:12px" title="Overwrite your Google Sheet with all entries currently shown on this map">Push All to Sheet</button>
           </div>
         </div>
 
@@ -1334,9 +1402,72 @@
         <div class="geo-status" id="sheetStatusMsg"></div>
       </div>
       <div class="modal-footer">
-        <button class="btn-secondary spacer" id="disconnectSheetBtn" type="button" style="color:var(--danger);border-color:var(--danger-soft)">Disconnect</button>
-        <button class="btn-secondary" id="cancelSheetBtn" type="button">Cancel</button>
-        <button class="btn-primary" id="saveSheetBtn" type="button">Save &amp; Sync</button>
+        <button class="btn-secondary spacer" id="disconnectSheetBtn" type="button" style="color:var(--danger);border-color:var(--danger-soft)" title="Stop syncing with Google Sheets and switch back to local-only mode">Disconnect</button>
+        <button class="btn-secondary" id="cancelSheetBtn" type="button" title="Close without changing sync settings">Cancel</button>
+        <button class="btn-primary" id="saveSheetBtn" type="button" title="Save this Google Sheet URL and pull live entries now">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & User Guide Modal (Plain-English for non-technical users) -->
+  <div class="modal-backdrop" id="helpModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="helpModalTitle">How to Use, Update &amp; Share This Map</h3>
+      </div>
+      <div class="modal-body">
+        <div class="help-sec">
+          <h4>1. Finding stores &amp; getting directions</h4>
+          <ul>
+            <li><strong>Tap any dot on the map</strong> (or any store in the tables below) to open its address, phone number, notes, and a direct <strong>Google Maps</strong> button for directions.</li>
+            <li><strong>Search box:</strong> Type any island, city, mall, store name, or phone number to narrow down both the map and the list right away.</li>
+            <li><strong>Filter pills:</strong> Tap any colored pill above the map to hide or show that category. For example, tap <strong>No-Store Gaps</strong> to hide grey circles and show only places where you can buy.</li>
+            <li><strong>Zoom shortcuts:</strong> Tap buttons like <em>French Antilles</em> or <em>Colombia &amp; Ecuador</em> to jump straight to that area.</li>
+          </ul>
+          <div class="help-key">
+            <div class="help-key-item"><span class="dot" style="background:var(--c-official)"></span> Official Boutique or Spa</div>
+            <div class="help-key-item"><span class="dot" style="background:var(--c-retail)"></span> Confirmed Local Store</div>
+            <div class="help-key-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Airport Duty-Free (Flight Needed)</div>
+            <div class="help-key-item"><span class="dot" style="background:var(--c-verify)"></span> Call Ahead or Online Shipping</div>
+            <div class="help-key-item"><span class="dot gap"></span> No Store Found (Coverage Gap)</div>
+          </div>
+        </div>
+
+        <div class="help-sec">
+          <h4>2. Ways to update the map</h4>
+          <ul>
+            <li><strong>Correct an existing store:</strong> Tap <strong>Edit</strong> on any row or inside its map popup. You can fix the address, add a phone number, update stock notes, or move the pin.</li>
+            <li><strong>Add a new place:</strong> Tap <strong>+ Add Entry</strong> at the top. Fill in the name, territory, and address, then set the pin location either by tapping <strong>Find Coords</strong> (automatic lookup) or <strong>Pick on Map</strong> (tap the exact spot yourself).</li>
+            <li><strong>Remove a closed or wrong place:</strong> Tap <strong>Delete</strong> and confirm. If you remove something by mistake, tap <strong>Undo</strong> on the bar that appears at the bottom right.</li>
+            <li><strong>Automatic Google Sheet updates (optional):</strong> If the map owner connected a Google Sheet under <em>Advanced tools</em>, every add, edit, or delete saves to that spreadsheet automatically.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h4>3. How saving &amp; sharing work (and their limits)</h4>
+          <ul>
+            <li><strong>Without a Google Sheet connected:</strong> Your edits stay saved <strong>only on the phone or computer you used</strong>. The person who sent you the link will not see your edits until you send them back.</li>
+            <li><strong>Sending your edits back on WhatsApp:</strong> After editing, tap <strong>Copy Share Link</strong> and paste the new link into WhatsApp. Opening that link loads your exact changes.</li>
+            <li><strong>Limit 1 (old links do not auto-update):</strong> In local mode, each time you make new edits you must tap <strong>Copy Share Link</strong> again and send the fresh link.</li>
+            <li><strong>Limit 2 (Private / Incognito tabs):</strong> Safari Private Browsing or Chrome Incognito erases local edits as soon as you close the tab. Use a normal browser window to keep edits.</li>
+            <li><strong>Limit 3 (editing at the same time):</strong> Without a connected Google Sheet, if two people edit separately and share links, opening the newer link replaces the other person's local edits.</li>
+            <li><strong>Limit 4 (very large edit lists):</strong> Adding dozens of brand-new places with long notes can make a share link too long for some chat apps. For heavy ongoing updates, ask the map owner to connect <em>Google Sheet Sync</em> under <em>Advanced tools</em>.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h4>4. Helpful tips for smooth everyday use</h4>
+          <ul>
+            <li><strong>Opening from WhatsApp:</strong> If the map feels cramped inside WhatsApp's built-in viewer, tap the <strong>Safari</strong> or <strong>Chrome</strong> icon in the corner to open it in your full browser.</li>
+            <li><strong>Check newly added pins:</strong> Automatic address lookup (<strong>Find Coords</strong>) can occasionally place a street on the wrong island if two places share a name. Glance at where the pin lands and use <strong>Edit &rarr; Pick on Map</strong> to fine-tune it.</li>
+            <li><strong>Call ahead on purple pins &amp; check stock:</strong> Luxury lines like <em>Sisleÿa</em> or <em>Hair Rituel</em> often vary by counter. Tap any blue phone number to call straight from your phone.</li>
+            <li><strong>Airport Duty-Free (blue pins):</strong> These shops sit past airport security and require an international flight; many let you pre-check stock online before flying.</li>
+            <li><strong>Advanced tools (safe to ignore):</strong> Google Sheet sync, KML/CSV/JSON exports, and Reset live inside the collapsed <em>Advanced tools</em> drawer so they stay out of your way.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="closeHelpBtn" type="button" title="Close this help guide">Got It</button>
       </div>
     </div>
   </div>
@@ -1351,8 +1482,8 @@
         <p id="confirmMessage" style="margin:0;font-size:14px;color:var(--text-muted)"></p>
       </div>
       <div class="modal-footer">
-        <button class="btn-secondary" id="confirmCancelBtn" type="button">Cancel</button>
-        <button class="btn-danger" id="confirmProceedBtn" type="button">Delete Entry</button>
+        <button class="btn-secondary" id="confirmCancelBtn" type="button" title="Cancel and keep everything as is">Cancel</button>
+        <button class="btn-danger" id="confirmProceedBtn" type="button" title="Confirm and carry out this action">Delete Entry</button>
       </div>
     </div>
   </div>
@@ -1361,8 +1492,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastText"></span>
-    <button id="toastUndoBtn" type="button" style="display:none">Undo</button>
+    <button id="toastUndoBtn" type="button" style="display:none" title="Restore the entry you just deleted">Undo</button>
   </div>
+
+  <div id="appTooltip" class="app-tooltip" role="tooltip" aria-hidden="true"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
@@ -1869,8 +2002,8 @@ function doPost(e) {
           ${siteLink}
         </div>
         <div class="popup-actions">
-          <button class="pin-btn" data-pop-edit="${esc(p.id)}" type="button">Edit</button>
-          <button class="pin-btn del-btn" data-pop-del="${esc(p.id)}" type="button">Delete</button>
+          <button class="pin-btn" data-pop-edit="${esc(p.id)}" type="button" title="Edit this place's name, address, phone, notes, or pin location">Edit</button>
+          <button class="pin-btn del-btn" data-pop-del="${esc(p.id)}" type="button" title="Remove this place from the map (you can Undo right after)">Delete</button>
         </div>
       `;
 
@@ -2014,9 +2147,9 @@ function doPost(e) {
 
         const actionsHtml = `
           <div class="row-actions">
-            <button class="pin-btn" data-act="locate" type="button">Locate</button>
-            <button class="pin-btn" data-act="edit" type="button">Edit</button>
-            <button class="pin-btn del-btn" data-act="delete" type="button">Delete</button>
+            <button class="pin-btn" data-act="locate" type="button" title="Zoom the map to this place and open its details">Locate</button>
+            <button class="pin-btn" data-act="edit" type="button" title="Correct this place's details or pin location">Edit</button>
+            <button class="pin-btn del-btn" data-act="delete" type="button" title="Remove this entry from the map (Undo available)">Delete</button>
           </div>
         `;
 
@@ -2562,10 +2695,81 @@ function doPost(e) {
       searchInput.focus();
     });
 
+    // Help modal wiring
+    const helpBackdrop = document.getElementById("helpModalBackdrop");
+    function openHelpModal() { helpBackdrop.classList.add("open"); }
+    function closeHelpModal() { helpBackdrop.classList.remove("open"); }
+    document.getElementById("headerHelpBtn").addEventListener("click", openHelpModal);
+    document.getElementById("sideHelpBtn").addEventListener("click", openHelpModal);
+    document.getElementById("mobileHelpLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      openHelpModal();
+    });
+    document.getElementById("closeHelpBtn").addEventListener("click", closeHelpModal);
+    helpBackdrop.addEventListener("click", (e) => { if (e.target === helpBackdrop) closeHelpModal(); });
+
+    // Smart floating tooltips on fine-pointer desktop devices (no clipping, no stuck mobile hover)
+    const appTooltip = document.getElementById("appTooltip");
+    const hasFinePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    let tipTarget = null;
+
+    function hideTooltip() {
+      tipTarget = null;
+      appTooltip.classList.remove("visible");
+      appTooltip.setAttribute("aria-hidden", "true");
+    }
+
+    function showTooltipFor(el) {
+      if (!hasFinePointer || !el) return;
+      const tip = el.getAttribute("data-tip") || el.getAttribute("title");
+      if (!tip) return;
+      if (el.hasAttribute("title")) {
+        el.setAttribute("data-tip", tip);
+        el.removeAttribute("title");
+      }
+      tipTarget = el;
+      appTooltip.textContent = tip;
+      appTooltip.setAttribute("aria-hidden", "false");
+      appTooltip.style.left = "0px";
+      appTooltip.style.top = "0px";
+      appTooltip.classList.add("visible");
+
+      const rect = el.getBoundingClientRect();
+      const tipRect = appTooltip.getBoundingClientRect();
+      const margin = 8;
+      let left = rect.left + (rect.width - tipRect.width) / 2;
+      left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin));
+      let top = rect.top - tipRect.height - 8;
+      if (top < margin) top = rect.bottom + 8;
+      appTooltip.style.left = `${Math.round(left)}px`;
+      appTooltip.style.top = `${Math.round(top)}px`;
+    }
+
+    if (hasFinePointer) {
+      document.addEventListener("mouseover", (e) => {
+        const el = e.target && e.target.closest ? e.target.closest("[title],[data-tip]") : null;
+        if (el) showTooltipFor(el);
+        else if (tipTarget) hideTooltip();
+      });
+      document.addEventListener("mouseout", (e) => {
+        if (!tipTarget) return;
+        const related = e.relatedTarget;
+        if (!related || !tipTarget.contains(related)) hideTooltip();
+      });
+      document.addEventListener("focusin", (e) => {
+        const el = e.target && e.target.closest ? e.target.closest("[title],[data-tip]") : null;
+        if (el) showTooltipFor(el);
+      });
+      document.addEventListener("focusout", hideTooltip);
+      document.addEventListener("click", hideTooltip);
+      window.addEventListener("scroll", hideTooltip, { passive: true });
+    }
+
     // Global Escape
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if (confirmBackdrop.classList.contains("open")) closeConfirm();
+      else if (helpBackdrop.classList.contains("open")) closeHelpModal();
       else if (sheetBackdrop.classList.contains("open")) closeSheetModal();
       else if (entryBackdrop.classList.contains("open")) closeEntryModal();
       else if (pickingLocation) endPickMode(true);
