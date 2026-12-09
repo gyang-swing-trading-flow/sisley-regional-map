@@ -861,10 +861,56 @@
       border-top: 1px solid var(--border);
     }
 
+    /* Collapsible Advanced tools (hidden by default for non-technical users) */
+    .adv-details {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .adv-details > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .adv-details > summary::-webkit-details-marker { display: none; }
+    .adv-details > summary::after {
+      content: "\25B8";
+      font-size: 11px;
+      transition: transform 0.15s;
+    }
+    .adv-details[open] > summary::after {
+      transform: rotate(90deg);
+    }
+    .adv-details > summary:hover { color: var(--text); }
+    .adv-body {
+      padding: 0 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mobile-adv {
+      display: none;
+      margin-bottom: 14px;
+      background: var(--surface);
+    }
+    .mobile-adv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
     @media (max-width: 960px) {
       .toc-sidebar { display: none; }
       .mobile-toc { display: flex; }
-      .mobile-data-tools { display: flex; }
+      .mobile-adv { display: block; }
       .sync-pill { min-width: 118px; }
       .main { margin-left: 0; padding: 16px 14px 56px; }
       section.dir-section { scroll-margin-top: 64px; }
@@ -911,17 +957,28 @@
     </nav>
 
     <div class="sidebar-section">
-      <div class="legend-title">Database &amp; Sharing</div>
+      <div class="legend-title">Actions</div>
       <div class="sidebar-actions">
         <button class="side-btn full" id="sideAddBtn" type="button">+ Add Entry</button>
-        <button class="side-btn full" id="sideSheetBtn" type="button">Google Sheet Sync</button>
         <button class="side-btn full" id="sideShareBtn" type="button">Copy Share Link</button>
-        <button class="side-btn" id="exportKmlBtn" type="button">Export KML</button>
-        <button class="side-btn" id="exportCsvBtn" type="button">Export CSV</button>
-        <button class="side-btn" id="exportJsonBtn" type="button">Export JSON</button>
-        <button class="side-btn" id="importJsonBtn" type="button">Import JSON</button>
-        <button class="side-btn full danger" id="resetBtn" type="button">Reset Defaults</button>
       </div>
+      <details class="adv-details">
+        <summary>Advanced tools</summary>
+        <div class="adv-body">
+          <button class="sync-pill" id="syncStatusPill" type="button" style="width:100%" title="Configure Google Sheet database sync">
+            <span class="sync-dot"></span>
+            <span id="syncStatusText">Local Mode</span>
+          </button>
+          <div class="sidebar-actions">
+            <button class="side-btn full" id="sideSheetBtn" type="button">Google Sheet Sync</button>
+            <button class="side-btn" id="exportKmlBtn" type="button">Export KML</button>
+            <button class="side-btn" id="exportCsvBtn" type="button">Export CSV</button>
+            <button class="side-btn" id="exportJsonBtn" type="button">Export JSON</button>
+            <button class="side-btn" id="importJsonBtn" type="button">Import JSON</button>
+            <button class="side-btn full danger" id="resetBtn" type="button">Reset Defaults</button>
+          </div>
+        </div>
+      </details>
     </div>
 
     <div class="sidebar-section sidebar-legend">
@@ -950,27 +1007,28 @@
       <div>
         <h1>Where to Buy Sisley Paris: Caribbean, Central America &amp; Northern South America</h1>
         <p class="subtitle">
-          Verified boutiques, spas, authorized perfumeries, airport duty-free counters, and coverage gaps. Search, edit, add, or delete entries and sync live to a Google Sheet or share via WhatsApp link.
+          Verified boutiques, spas, authorized perfumeries, airport duty-free counters, and coverage gaps. Search, add, edit, or delete places right on the map.
         </p>
       </div>
       <div class="header-actions">
-        <button class="sync-pill" id="syncStatusPill" type="button" title="Configure Google Sheet database sync">
-          <span class="sync-dot"></span>
-          <span id="syncStatusText">Local Mode</span>
-        </button>
         <button class="btn-secondary" id="headerShareBtn" type="button">Copy Share Link</button>
         <button class="btn-primary" id="headerAddBtn" type="button">+ Add Entry</button>
       </div>
     </header>
 
-    <div class="mobile-data-tools">
-      <button class="side-btn" id="mobileSheetBtn" type="button">Google Sheet</button>
-      <button class="side-btn" id="mobileKmlBtn" type="button">Export KML</button>
-      <button class="side-btn" id="mobileCsvBtn" type="button">Export CSV</button>
-      <button class="side-btn" id="mobileJsonBtn" type="button">Export JSON</button>
-      <button class="side-btn" id="mobileImportBtn" type="button">Import JSON</button>
-      <button class="side-btn danger" id="mobileResetBtn" type="button">Reset</button>
-    </div>
+    <details class="adv-details mobile-adv">
+      <summary>Advanced tools</summary>
+      <div class="adv-body">
+        <div class="mobile-adv-grid">
+          <button class="side-btn full" id="mobileSheetBtn" type="button">Google Sheet Sync</button>
+          <button class="side-btn" id="mobileKmlBtn" type="button">Export KML</button>
+          <button class="side-btn" id="mobileCsvBtn" type="button">Export CSV</button>
+          <button class="side-btn" id="mobileJsonBtn" type="button">Export JSON</button>
+          <button class="side-btn" id="mobileImportBtn" type="button">Import JSON</button>
+          <button class="side-btn full danger" id="mobileResetBtn" type="button">Reset Defaults</button>
+        </div>
+      </div>
+    </details>
 
     <div class="stats-strip">
       <div class="stat-card">
