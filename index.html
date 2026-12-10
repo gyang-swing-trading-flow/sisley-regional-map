@@ -2290,6 +2290,8 @@
     }
     .quick-lookup-pill.live .ql-dot { background: var(--ok); }
     .quick-lookup-pill.live { color: var(--ok); border-color: rgba(15, 138, 101, 0.32); }
+    .quick-lookup-pill.err .ql-dot { background: var(--danger); }
+    .quick-lookup-pill.err { color: var(--danger); border-color: rgba(220, 38, 38, 0.4); }
     .quick-lookup-status {
       font-size: 11.5px;
       color: var(--text-muted);
@@ -8006,6 +8008,9 @@ function doPost(e) {
 
     let gPlacesLibPromise = null;
     let gPlacesLoadedKey = "";
+    let gPlacesSdkKeyInDom = "";
+    let gPlacesStatus = "none"; // "none" | "unverified" | "live" | "error"
+    let gPlacesLastError = "";
     let gPlacesSessionToken = null;
     let placeDebounceTimer = null;
     let placeRequestSeq = 0;
@@ -8021,6 +8026,26 @@ function doPost(e) {
       return (DEFAULT_GOOGLE_PLACES_KEY || "").trim();
     }
 
+    function diagnoseGooglePlacesError(err) {
+      const raw = String((err && err.message) || err || "Google Places request failed.");
+      const low = raw.toLowerCase();
+      if (low.includes("api key not valid") || low.includes("invalid api key") || low.includes("api_key_invalid")) {
+        return "API key not valid: verify you copied the full AIza... key (no spaces), that Google Cloud billing is active on that project, and wait 2 minutes if the key was just created.";
+      }
+      if (low.includes("referer") || low.includes("referrer") || low.includes("blocked")) {
+        return "Blocked by Website restriction: in Google Cloud Credentials, allow https://gyang-swing-trading-flow.github.io/* (and note local file:// pages cannot pass HTTP referrer checks).";
+      }
+      if (low.includes("not been used") || low.includes("disabled") || low.includes("permission_denied") || low.includes("request_denied")) {
+        return "Places API (New) is not enabled or allowed on this key: enable both 'Maps JavaScript API' and 'Places API (New)' in Google Cloud Console and add both to this key's API restrictions.";
+      }
+      return raw;
+    }
+
+    function isGoogleKeyAuthError(err) {
+      const low = String((err && err.message) || err || "").toLowerCase();
+      return low.includes("api key") || low.includes("referer") || low.includes("referrer") || low.includes("blocked") || low.includes("denied") || low.includes("not been used") || low.includes("disabled") || low.includes("rejected");
+    }
+
     function setQuickLookupStatus(msg, state = "") {
       quickLookupStatus.textContent = msg;
       quickLookupStatus.className = "quick-lookup-status" + (state ? " " + state : "");
@@ -8033,15 +8058,37 @@ function doPost(e) {
         : "Search Google Places (e.g. Sandy Lane Spa Barbados) or paste a Google Maps URL...";
     }
 
-    function syncQuickLookupKeyPill() {
+    function syncQuickLookupKeyPill(preserveStatusMsg = false) {
       const key = getGooglePlacesKey();
       const hasKey = Boolean(key);
-      quickLookupModePill.classList.toggle("live", hasKey);
-      quickLookupModeText.textContent = hasKey ? "Google Places live" : "Connect Google Places";
       if (!hasKey) {
-        setQuickLookupStatus("Connect your Google Places API (New) key (or paste any Google Maps URL above).");
+        gPlacesStatus = "none";
+        gPlacesLastError = "";
+      } else if (gPlacesStatus === "none") {
+        gPlacesStatus = "unverified";
+      }
+
+      quickLookupModePill.classList.toggle("live", gPlacesStatus === "live");
+      quickLookupModePill.classList.toggle("err", gPlacesStatus === "error");
+
+      if (gPlacesStatus === "live") {
+        quickLookupModeText.textContent = "Google Places live";
+      } else if (gPlacesStatus === "error") {
+        quickLookupModeText.textContent = "Key invalid · Fix";
+      } else if (gPlacesStatus === "unverified") {
+        quickLookupModeText.textContent = "Google Places key saved";
       } else {
-        setQuickLookupStatus("Pick a Google Places suggestion to auto-fill all fields and Google rating.");
+        quickLookupModeText.textContent = "Connect Google Places";
+      }
+
+      if (!preserveStatusMsg) {
+        if (!hasKey) {
+          setQuickLookupStatus("Connect your Google Places API (New) key (or paste any Google Maps URL above).");
+        } else if (gPlacesStatus === "error") {
+          setQuickLookupStatus(gPlacesLastError || "Google Places key rejected. Click 'Key invalid · Fix' above.", "err");
+        } else {
+          setQuickLookupStatus("Pick a Google Places suggestion to auto-fill all fields and Google rating.");
+        }
       }
     }
 
@@ -8072,6 +8119,10 @@ function doPost(e) {
       if (!apiKey) return Promise.reject(new Error("NO_KEY"));
       if (gPlacesLibPromise && gPlacesLoadedKey === apiKey) return gPlacesLibPromise;
 
+      if (window.google && window.google.maps && gPlacesSdkKeyInDom && gPlacesSdkKeyInDom !== apiKey) {
+        return Promise.reject(new Error("RELOAD_REQUIRED"));
+      }
+
       gPlacesLoadedKey = apiKey;
       gPlacesLibPromise = new Promise((resolve, reject) => {
         const finishImport = async () => {
@@ -8083,6 +8134,7 @@ function doPost(e) {
             if (!lib || !lib.AutocompleteSuggestion || !lib.Place) {
               throw new Error("Places API (New) library is unavailable for this key.");
             }
+            gPlacesSdkKeyInDom = apiKey;
             resolve(lib);
           } catch (err) {
             gPlacesLibPromise = null;
@@ -8405,6 +8457,11 @@ function doPost(e) {
 
         const res = await AutocompleteSuggestion.fetchAutocompleteSuggestions(req);
         if (seq !== placeRequestSeq) return;
+        if (gPlacesStatus !== "live") {
+          gPlacesStatus = "live";
+          gPlacesLastError = "";
+          syncQuickLookupKeyPill(true);
+        }
         const list = (res && Array.isArray(res.suggestions))
           ? res.suggestions.map((s) => s.placePrediction).filter(Boolean)
           : [];
@@ -8443,7 +8500,13 @@ function doPost(e) {
       } catch (err) {
         if (seq !== placeRequestSeq) return;
         closePlaceSuggest();
-        setQuickLookupStatus(err && err.message ? err.message : "Google Places search failed.", "err");
+        const diag = diagnoseGooglePlacesError(err);
+        if (isGoogleKeyAuthError(err)) {
+          gPlacesStatus = "error";
+          gPlacesLastError = diag;
+          syncQuickLookupKeyPill(true);
+        }
+        setQuickLookupStatus(diag, "err");
       }
     }
 
@@ -8520,6 +8583,8 @@ function doPost(e) {
       try { localStorage.removeItem(STORAGE_KEY_GPLACES); } catch (_) {}
       gPlacesLibPromise = null;
       gPlacesLoadedKey = "";
+      gPlacesStatus = "none";
+      gPlacesLastError = "";
       gPlacesSessionToken = null;
       document.getElementById("fGooglePlacesKey").value = "";
       syncQuickLookupKeyPill();
@@ -8528,23 +8593,49 @@ function doPost(e) {
     });
 
     document.getElementById("savePlacesKeyBtn").addEventListener("click", async () => {
-      const key = document.getElementById("fGooglePlacesKey").value.trim();
-      if (!key) {
+      const rawKey = document.getElementById("fGooglePlacesKey").value.trim().replace(/^['"]+|['"]+$/g, "");
+      if (!rawKey) {
         setPlacesKeyMsg("Enter a Google Places API key first (or click Remove Key).", true);
+        return;
+      }
+      if (!/^AIza[0-9A-Za-z_-]{25,}$/.test(rawKey)) {
+        setPlacesKeyMsg("That does not look like a Google Maps API key (keys start with 'AIza' and are ~39 characters, with no spaces).", true);
         return;
       }
       const btn = document.getElementById("savePlacesKeyBtn");
       btn.disabled = true;
-      setPlacesKeyMsg("Testing Google Places API (New)...", false);
+
+      // Google Maps JS SDK cannot swap API keys inside the same loaded page; save and reload cleanly
+      if (window.google && window.google.maps && gPlacesSdkKeyInDom && gPlacesSdkKeyInDom !== rawKey) {
+        try { localStorage.setItem(STORAGE_KEY_GPLACES, rawKey); } catch (_) {}
+        setPlacesKeyMsg("Saved new API key. Reloading page to apply it cleanly...", false);
+        setTimeout(() => window.location.reload(), 350);
+        return;
+      }
+
+      setPlacesKeyMsg("Running live Google Places API (New) test...", false);
       try {
-        await ensureGooglePlacesLib(key);
-        try { localStorage.setItem(STORAGE_KEY_GPLACES, key); } catch (_) {}
+        const { AutocompleteSuggestion, AutocompleteSessionToken } = await ensureGooglePlacesLib(rawKey);
+        const testToken = new AutocompleteSessionToken();
+        await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+          input: "Barbados",
+          sessionToken: testToken
+        });
+        try { localStorage.setItem(STORAGE_KEY_GPLACES, rawKey); } catch (_) {}
+        gPlacesStatus = "live";
+        gPlacesLastError = "";
         syncQuickLookupKeyPill();
-        setPlacesKeyMsg("Google Places API (New) connected and ready!", false);
-        showToast("Google Places API connected", false);
-        setTimeout(() => closePlacesKeyModal(), 450);
+        setPlacesKeyMsg("Verified live! Google Places API (New) responded cleanly.", false);
+        showToast("Google Places API verified live", false);
+        setTimeout(() => closePlacesKeyModal(), 500);
       } catch (err) {
-        setPlacesKeyMsg(err && err.message ? err.message : "Could not connect Google Places API.", true);
+        const diag = diagnoseGooglePlacesError(err);
+        gPlacesStatus = "error";
+        gPlacesLastError = diag;
+        gPlacesLibPromise = null;
+        gPlacesLoadedKey = "";
+        syncQuickLookupKeyPill();
+        setPlacesKeyMsg(diag, true);
       } finally {
         btn.disabled = false;
       }
