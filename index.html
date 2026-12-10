@@ -5030,8 +5030,24 @@ function doPost(e) {
         phone: String(p.phone || "").trim(),
         notes: String(p.notes || "").trim(),
         url: safeUrl(p.url || ""),
-        lastVerified: String(p.lastVerified || "").trim()
+        lastVerified: cleanDateString(p.lastVerified)
       };
+    }
+
+    function cleanDateString(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const isoPrefix = s.match(/^(\d{4}-\d{2}-\d{2})T/);
+      if (isoPrefix) return isoPrefix[1];
+      const d = new Date(s);
+      if (!Number.isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+      return s;
     }
 
     // UTF-8 safe Base64URL for Delta Share Links (#edits=...)
@@ -11371,9 +11387,13 @@ function doPost(e) {
         const cnt = Array.from(contactsByDoorId.values()).filter(hasAnyContactFields).length;
         if (banner) {
           banner.className = "vault-status-banner is-ok";
-          banner.innerHTML = contactsSyncMode === "sheet"
-            ? `<strong>Unlocked · Google Sheet Private Contacts</strong> (${cnt} contacts synced live across your devices).`
-            : `<strong>Unlocked · Local Encrypted Browser Vault</strong> (${cnt} contacts stored AES-256 encrypted on this device; redeploy <code>google-apps-script.gs</code> then tap <strong>Push All to Sheet</strong> to sync across devices).`;
+          if (contactsSyncMode === "sheet" && cnt === 0) {
+            banner.innerHTML = `<strong>Connected &middot; Google Sheet Contacts tab is empty (0 contacts).</strong> Tap <strong>Import Contacts CSV</strong> below and select <code>state/public-contacts-seed.csv</code> once to populate all 111+ contacts into your Google Sheet for every device.`;
+          } else if (contactsSyncMode === "sheet") {
+            banner.innerHTML = `<strong>Unlocked &middot; Google Sheet Private Contacts</strong> (${cnt} contacts synced live across your devices).`;
+          } else {
+            banner.innerHTML = `<strong>Unlocked &middot; Local Encrypted Browser Vault</strong> (${cnt} contacts stored AES-256 encrypted on this device; redeploy <code>google-apps-script.gs</code> then tap <strong>Push All to Sheet</strong> to sync across devices).`;
+          }
         }
       } else {
         if (lockedPane) lockedPane.style.display = "block";
@@ -11428,19 +11448,49 @@ function doPost(e) {
       }
 
       if (sheetResult && sheetResult.ok && Array.isArray(sheetResult.contacts)) {
+        // Safely merge any existing local encrypted contacts so upgrading to a brand-new empty Sheet tab NEVER wipes local contacts!
+        let localBackup = [];
+        try {
+          const localRes = await loadContactsFromLocalVault(cleanPass);
+          if (localRes && Array.isArray(localRes.list)) localBackup = localRes.list;
+        } catch (_) {}
+
         contactsByDoorId = new Map();
-        sheetResult.contacts.forEach((c) => { if (c && c.doorId) contactsByDoorId.set(c.doorId, c); });
+        localBackup.forEach((c) => {
+          if (c && c.doorId && hasAnyContactFields(c)) {
+            contactsByDoorId.set(c.doorId, { ...c, verifiedDate: cleanDateString(c.verifiedDate) });
+          }
+        });
+        sheetResult.contacts.forEach((c) => {
+          if (c && c.doorId) {
+            contactsByDoorId.set(c.doorId, { ...c, verifiedDate: cleanDateString(c.verifiedDate) });
+          }
+        });
+
         contactsPasscode = cleanPass;
         contactsUnlocked = true;
         contactsSyncMode = "sheet";
         persistContactsUnlockChoice(cleanPass, silent);
-        try { await saveContactsToLocalVault(cleanPass); } catch (_) {}
+
+        // If the Sheet Contacts tab was empty (0 rows) while local vault had saved contacts, auto-migrate them up to Google Sheets!
+        const mergedList = Array.from(contactsByDoorId.values()).filter(hasAnyContactFields);
+        if (sheetResult.contacts.length === 0 && mergedList.length > 0) {
+          try {
+            await postContactsAction({ action: "bulkUpsertContacts", passcode: cleanPass, contacts: mergedList });
+            showToast(`Migrated ${mergedList.length} saved local contacts to your Google Sheet Contacts tab`, false);
+          } catch (_) {}
+        }
+        if (mergedList.length > 0) {
+          try { await saveContactsToLocalVault(cleanPass); } catch (_) {}
+        }
         updateContactsVaultButtons();
         renderPartners();
         renderPeers();
         if (!silent) {
           openContactsVaultModal();
-          showToast(`Unlocked ${contactsByDoorId.size} private contacts from Google Sheet`, false);
+          showToast(mergedList.length > 0
+            ? `Unlocked ${mergedList.length} private contacts from Google Sheet`
+            : "Google Sheet Contacts tab is empty (0 rows) - click Import Contacts CSV to populate it", false);
         }
         return true;
       }

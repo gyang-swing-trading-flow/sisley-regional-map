@@ -4,7 +4,6 @@ _Updated: 2026-12-10_
 ## Needs you
 | ID | Item | Role | Since | What's needed |
 |---|---|---|---|---|
-| N-002 | Activate cloud sync for Private Contacts tab (60s) | atlas-ui | 2026-12-10 | Paste updated `google-apps-script.gs` into your live Google Sheet Apps Script, set `CONTACTS_PASSCODE`, redeploy new version (same `/exec` URL), unlock in app, and import `state/public-contacts-seed.csv` (175/178 doors enriched). |
 | N-001 | Connect Google Places API (New) key (optional) | atlas-ui | 2026-12-10 | Create an `AIzaSy...` API key in Google Cloud Credentials (restricted to `https://gyang-swing-trading-flow.github.io/*` + `Maps JavaScript API` & `Places API (New)`) and paste into `Advanced tools -> Google Places Key` (or share to embed for WhatsApp users). |
 
 ## Running
@@ -18,7 +17,8 @@ _Updated: 2026-12-10_
 ## Done (latest 20)
 | ID | Task | Role | Finished | Result |
 |---|---|---|---|---|
-| D-016 | Option 2 Workspace Persistence + all 5 companion improvements: per-user auto-remember across refresh (`sisley_ui_profiles_v1`), named local Profile Switcher, 1-click `#view=` Shareable View Link, instant non-jerky map restore, 24h search expiry + 0-match Reset button, `Reset Workspace View`, and opt-in Keep Contacts Unlocked toggle | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`C-001 PASS`, P-003 docs synced) |
+| D-017 | Fix empty Google Sheet `Contacts` tab overwriting local vault on first cloud unlock (safe merge + auto-migrate local contacts up to Sheet) and format Google Sheet date strings cleanly (`YYYY-MM-DD`) | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`C-001 PASS`, P-003 docs synced) |
+| D-016 | Option 2 Workspace Persistence + all 5 companion improvements: per-user auto-remember across refresh (`sisley_ui_profiles_v1`), named local Profile Switcher, 1-click `#view=` Shareable View Link, instant non-jerky map restore, 24h search expiry + 0-match Reset button, `Reset Workspace View`, and opt-in Keep Contacts Unlocked toggle | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`8761530`, `C-001 PASS`, P-003 docs synced) |
 | D-015 | Switch unlocked Contacts Vault footer button from `Cancel` to primary `Done` and preserve import confirmation message | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`95bd40a`, `C-001 PASS`, P-003 docs synced) |
 | D-014 | Contact Photos & Smart Placeholders (Option 3 + all recommendations): `38x38px` circular avatars (`object-position: 50% 20%`, `onerror` fallback to gold initials/silhouette vs building icon), `Cmd+V` paste & upload `96x96` compressor, `Find Photo` link, clickable alt-email chips, `photoUrl` in `google-apps-script.gs`, and 10 verified open-press portraits in `state/public-contacts-seed.csv` | market-researcher, atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`255e525`, `C-001 PASS`, zero PII in GitHub, P-003 docs synced) |
 | D-013 | Private Contacts Vault (Option 3: passcode-gated Google Sheet `Contacts` tab + AES-256 local vault fallback + inline Edit + CSV import/export) & public enrichment of all 178 doors (`scripts/enrich_public_contacts.py` -> gitignored `state/public-contacts-seed.csv`: 49 named leaders, 83 public dept emails, 15 WhatsApp numbers, 168 phones) | market-researcher, atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`20e431c`, `C-001 PASS`, `$0` spend, zero PII in GitHub, P-003 docs synced) |
