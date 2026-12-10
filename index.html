@@ -1011,24 +1011,54 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field.full { grid-column: 1 / -1; }
-    .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
-    .field input, .field select, .field textarea {
+    .field,
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field.full,
+    .field-group.full { grid-column: 1 / -1; }
+    .field label,
+    .field-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .field input,
+    .field select,
+    .field textarea,
+    .field-group input,
+    .field-group select,
+    .field-group textarea,
+    .modal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    .modal select:not(.card-stage-select),
+    .modal textarea {
       width: 100%;
-      padding: 8px 10px;
+      padding: 8px 11px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
       font-family: inherit;
       font-size: 13.5px;
+      line-height: 1.35;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
     }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: 2px solid var(--accent-soft);
+    .modal input:not([type="checkbox"]):not([type="radio"]):not([type="file"])::placeholder,
+    .modal textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus,
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus,
+    .modal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+    .modal select:not(.card-stage-select):focus,
+    .modal textarea:focus {
+      outline: none;
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
-    .field textarea { resize: vertical; min-height: 60px; }
+    .field textarea,
+    .field-group textarea,
+    .modal textarea { resize: vertical; min-height: 64px; }
+    .modal .suggest-wrap input { padding-right: 32px; }
     .input-with-btn { display: flex; gap: 6px; align-items: stretch; }
     .input-with-btn input { flex: 1; min-width: 0; }
     .helper-row {
@@ -3732,6 +3762,27 @@
       color: var(--accent);
       transform: translateX(2px);
     }
+    .plist-status-cell {
+      white-space: nowrap;
+    }
+    .plist-brands-cell {
+      max-width: 270px;
+    }
+    .plist-brands-cell .peer-brand-row {
+      margin: 0;
+      gap: 4px;
+    }
+    .plist-brands-cell .peer-brand-pill {
+      font-size: 10.5px;
+      padding: 1px 6px;
+    }
+    .peer-promote-btn.is-row-compact {
+      min-width: 78px;
+      justify-content: center;
+      padding: 4px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
 
     /* Partner Detail Stepper Modal */
     .modal.modal-detail {
@@ -3877,6 +3928,8 @@
       .partner-list-row td.plist-fit-cell { order: 5; }
       .partner-list-row td.plist-g-cell { order: 6; }
       .partner-list-row td.plist-hearts-cell { order: 7; margin-top: 2px; }
+      .partner-list-row td.plist-status-cell { order: 3; margin-left: auto; }
+      .partner-list-row td.plist-brands-cell { order: 5; flex: 1 1 100%; max-width: none; }
       .partner-list-row td.plist-act-cell {
         order: 8;
         margin-left: auto;
@@ -4079,12 +4132,12 @@
         <span class="row-label">Filters</span>
         <div class="sticky-dock-pills" id="stickyDockPills"></div>
         <div class="sticky-dock-actions">
-          <div class="view-mode-switch is-dock-compact" id="stickyDockLayoutSwitch" role="group" aria-label="Target Partners display layout" style="display:none">
-            <button class="view-mode-switch-btn" type="button" data-partner-layout="cards" aria-pressed="true" title="View Target Partners as rich cards">
+          <div class="view-mode-switch is-dock-compact" id="stickyDockLayoutSwitch" role="group" aria-label="Directory display layout" style="display:none">
+            <button class="view-mode-switch-btn" type="button" data-dock-layout="cards" aria-pressed="true" title="View doors as rich cards">
               <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1"></rect><rect x="9.5" y="1.5" width="5" height="5" rx="1"></rect><rect x="1.5" y="9.5" width="5" height="5" rx="1"></rect><rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect></svg>
               <span>Cards</span>
             </button>
-            <button class="view-mode-switch-btn" type="button" data-partner-layout="list" aria-pressed="false" title="View Target Partners as a compact triage list (click any line for full details)">
+            <button class="view-mode-switch-btn" type="button" data-dock-layout="list" aria-pressed="false" title="View doors as a compact triage list (click any line for full details)">
               <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="8" x2="14" y2="8"></line><line x1="2" y1="12.5" x2="14" y2="12.5"></line></svg>
               <span>List</span>
             </button>
@@ -4521,9 +4574,21 @@
           </div>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--border)">
-          <span class="partner-readout" id="peerListReadout">Showing 42 verified peer doors</span>
-          <button class="side-btn" id="peerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset all Peer Radar filters">Reset All</button>
+        <div class="partner-summary-bar">
+          <span class="partner-readout" id="peerListReadout">Showing 50 verified peer doors</span>
+          <div class="partner-summary-right">
+            <button class="side-btn" id="peerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset all Peer Radar filters">Reset All</button>
+            <div class="view-mode-switch" id="peerViewModeSwitch" role="group" aria-label="Peer Radar display layout">
+              <button class="view-mode-switch-btn" id="peerViewCardsBtn" type="button" data-peer-layout="cards" aria-pressed="true" title="Display Peer Radar doors as full cards">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1"></rect><rect x="9.5" y="1.5" width="5" height="5" rx="1"></rect><rect x="1.5" y="9.5" width="5" height="5" rx="1"></rect><rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect></svg>
+                <span>Cards</span>
+              </button>
+              <button class="view-mode-switch-btn" id="peerViewListBtn" type="button" data-peer-layout="list" aria-pressed="false" title="Display Peer Radar doors as a compact triage list (click any line to open full peer door dossier)">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="8" x2="14" y2="8"></line><line x1="2" y1="12.5" x2="14" y2="12.5"></line></svg>
+                <span>List</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -4670,10 +4735,11 @@
       </div>
       <div class="detail-modal-body" id="partnerDetailBody"></div>
       <div class="modal-footer">
-        <button class="btn-secondary" id="partnerDetailLocateBtn" type="button" title="Close dossier and zoom to this partner on the map">Locate on Map</button>
+        <button class="btn-secondary" id="partnerDetailLocateBtn" type="button" title="Close dossier and zoom to this door on the map">Locate on Map</button>
         <button class="btn-secondary" id="partnerDetailEditBtn" type="button" title="Edit this partner's details, notes, website, or pin location">Edit Partner</button>
         <button class="btn-secondary spacer" id="partnerDetailDeleteBtn" type="button" style="color:var(--danger)" title="Remove this target partner (Undo available)">Delete</button>
-        <button class="btn-primary" id="partnerDetailDoneBtn" type="button" title="Close partner dossier (Esc)">Done</button>
+        <button class="peer-promote-btn spacer" id="peerDetailPromoteBtn" type="button" style="display:none" title="Promote this verified peer door to Target Partners or open it in its linked view">+ Add to Target Partners</button>
+        <button class="btn-primary" id="partnerDetailDoneBtn" type="button" title="Close dossier (Esc)">Done</button>
       </div>
     </div>
   </div>
@@ -5026,7 +5092,7 @@
               <a class="btn-secondary" id="cPhotoFindLink" href="https://www.google.com/imghp" target="_blank" rel="noopener" style="padding:4px 9px;font-size:11.5px;text-decoration:none" title="Search Google Images for this executive's portrait, then copy &amp; press Cmd+V here">Find Photo &nearr;</a>
               <button class="btn-secondary" id="cPhotoClearBtn" type="button" style="padding:4px 9px;font-size:11.5px;display:none" title="Remove photo and show placeholder avatar">Clear</button>
             </div>
-            <input id="cPhotoUrlInput" name="atlas_c_photo" type="url" autocomplete="new-password" data-lpignore="true" placeholder="Paste photo URL or press Cmd+V anywhere to paste an image..." style="font-size:11.5px;padding:5px 8px" />
+            <input id="cPhotoUrlInput" name="atlas_c_photo" type="url" autocomplete="new-password" data-lpignore="true" placeholder="Paste photo URL or press Cmd+V anywhere to paste an image..." style="font-size:12px;padding:6px 10px" />
           </div>
         </div>
         <div class="form-grid">
@@ -8095,6 +8161,7 @@ function doPost(e) {
     let partnerViewMode = "cards"; // "cards" | "list"
     let lastRenderedPartners = [];
     let activePartnerDetailId = null;
+    let activeDetailModalKind = "partner"; // "partner" | "peer"
 
     function partnerStageColor(stage) {
       const s = String(stage || "").trim().toLowerCase();
@@ -8861,10 +8928,22 @@ function doPost(e) {
       });
     }
 
+    function syncDockLayoutSwitchButtons() {
+      const dockSwitch = document.getElementById("stickyDockLayoutSwitch");
+      if (!dockSwitch) return;
+      const show = mapMode === "partners" || mapMode === "peers";
+      dockSwitch.style.display = show ? "inline-flex" : "none";
+      const curMode = mapMode === "peers" ? (typeof peerViewMode !== "undefined" ? peerViewMode : "cards") : partnerViewMode;
+      dockSwitch.querySelectorAll("[data-dock-layout]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-dock-layout") === curMode));
+      });
+    }
+
     function syncPartnerViewModeButtons() {
       document.querySelectorAll("[data-partner-layout]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-partner-layout") === partnerViewMode));
       });
+      syncDockLayoutSwitchButtons();
     }
 
     function setPartnerViewMode(mode, saveNow = true) {
@@ -8982,7 +9061,10 @@ function doPost(e) {
     function syncActiveDetailRowHighlight() {
       document.querySelectorAll(".partner-list-row.is-detail-active").forEach((r) => r.classList.remove("is-detail-active"));
       if (!activePartnerDetailId) return;
-      const row = document.querySelector(`.partner-list-row[data-partner-card-id="${CSS.escape(activePartnerDetailId)}"]`);
+      const sel = activeDetailModalKind === "peer"
+        ? `.partner-list-row[data-peer-card-id="${CSS.escape(activePartnerDetailId)}"]`
+        : `.partner-list-row[data-partner-card-id="${CSS.escape(activePartnerDetailId)}"]`;
+      const row = document.querySelector(sel);
       if (row) row.classList.add("is-detail-active");
     }
 
@@ -8990,6 +9072,44 @@ function doPost(e) {
       const backdrop = document.getElementById("partnerDetailModalBackdrop");
       const body = document.getElementById("partnerDetailBody");
       if (!backdrop || !body || !activePartnerDetailId) return;
+
+      const posEl = document.getElementById("partnerDetailPosBadge");
+      const titleEl = document.getElementById("partnerDetailModalTitle");
+      const prevBtn = document.getElementById("partnerDetailPrevBtn");
+      const nextBtn = document.getElementById("partnerDetailNextBtn");
+      const editBtn = document.getElementById("partnerDetailEditBtn");
+      const delBtn = document.getElementById("partnerDetailDeleteBtn");
+      const peerPromBtn = document.getElementById("peerDetailPromoteBtn");
+      const locBtn = document.getElementById("partnerDetailLocateBtn");
+
+      if (activeDetailModalKind === "peer") {
+        const list = typeof lastRenderedPeers !== "undefined" ? lastRenderedPeers : [];
+        const idx = list.findIndex((item) => item.id === activePartnerDetailId);
+        const d = idx >= 0 ? list[idx] : PEER_DOORS.find((item) => item.id === activePartnerDetailId);
+        if (!d) { closePartnerDetailModal(); return; }
+        const { scored } = evaluateMarkets();
+        const idxMap = new Map(scored.map((m) => [m.name, m.index]));
+        const st = getPeerDoorStatus(d);
+        if (titleEl) titleEl.textContent = "Peer Door Dossier";
+        if (posEl) posEl.textContent = idx >= 0 ? `#${idx + 1} of ${list.length}` : "Dossier";
+        if (prevBtn) prevBtn.disabled = idx <= 0;
+        if (nextBtn) nextBtn.disabled = idx < 0 || idx >= list.length - 1;
+        if (editBtn) editBtn.style.display = "none";
+        if (delBtn) delBtn.style.display = "none";
+        if (locBtn) locBtn.style.display = "inline-flex";
+        if (peerPromBtn) {
+          peerPromBtn.style.display = "inline-flex";
+          peerPromBtn.className = "peer-promote-btn spacer" + (st.kind !== "new" ? " linked" : "");
+          peerPromBtn.innerHTML = st.kind === "new"
+            ? "+ Add to Target Partners"
+            : (st.kind === "target" ? "View in Targets &rarr;" : "View Store &rarr;");
+        }
+        body.innerHTML = "";
+        body.appendChild(buildPeerCardElement(d, idx >= 0 ? idx : 0, idxMap, { inModal: true }));
+        syncActiveDetailRowHighlight();
+        return;
+      }
+
       const idx = lastRenderedPartners.findIndex((item) => item.id === activePartnerDetailId);
       const p = idx >= 0 ? lastRenderedPartners[idx] : places.find((item) => item.id === activePartnerDetailId);
       if (!p) {
@@ -8998,15 +9118,15 @@ function doPost(e) {
       }
       const { scored } = evaluateMarkets();
       const total = lastRenderedPartners.length;
-      const posEl = document.getElementById("partnerDetailPosBadge");
-      const titleEl = document.getElementById("partnerDetailModalTitle");
-      const prevBtn = document.getElementById("partnerDetailPrevBtn");
-      const nextBtn = document.getElementById("partnerDetailNextBtn");
 
       if (titleEl) titleEl.textContent = "Partner Dossier";
       if (posEl) posEl.textContent = idx >= 0 ? `#${idx + 1} of ${total}` : "Dossier";
       if (prevBtn) prevBtn.disabled = idx <= 0;
       if (nextBtn) nextBtn.disabled = idx < 0 || idx >= total - 1;
+      if (editBtn) editBtn.style.display = "inline-flex";
+      if (delBtn) delBtn.style.display = "inline-flex";
+      if (peerPromBtn) peerPromBtn.style.display = "none";
+      if (locBtn) locBtn.style.display = "inline-flex";
 
       body.innerHTML = "";
       body.appendChild(buildPartnerCardElement(p, idx >= 0 ? idx : 0, scored, { inModal: true }));
@@ -9016,7 +9136,17 @@ function doPost(e) {
     function openPartnerDetailModal(partnerId) {
       const backdrop = document.getElementById("partnerDetailModalBackdrop");
       if (!backdrop || !partnerId) return;
+      activeDetailModalKind = "partner";
       activePartnerDetailId = partnerId;
+      renderPartnerDetailModalContent();
+      backdrop.classList.add("open");
+    }
+
+    function openPeerDetailModal(doorId) {
+      const backdrop = document.getElementById("partnerDetailModalBackdrop");
+      if (!backdrop || !doorId) return;
+      activeDetailModalKind = "peer";
+      activePartnerDetailId = doorId;
       renderPartnerDetailModalContent();
       backdrop.classList.add("open");
     }
@@ -9029,14 +9159,21 @@ function doPost(e) {
     }
 
     function stepPartnerDetail(delta) {
-      if (!activePartnerDetailId || !lastRenderedPartners.length) return;
-      const curIdx = lastRenderedPartners.findIndex((item) => item.id === activePartnerDetailId);
+      if (!activePartnerDetailId) return;
+      const list = activeDetailModalKind === "peer"
+        ? (typeof lastRenderedPeers !== "undefined" ? lastRenderedPeers : [])
+        : lastRenderedPartners;
+      if (!list.length) return;
+      const curIdx = list.findIndex((item) => item.id === activePartnerDetailId);
       if (curIdx === -1) return;
       const nextIdx = curIdx + delta;
-      if (nextIdx < 0 || nextIdx >= lastRenderedPartners.length) return;
-      activePartnerDetailId = lastRenderedPartners[nextIdx].id;
+      if (nextIdx < 0 || nextIdx >= list.length) return;
+      activePartnerDetailId = list[nextIdx].id;
       renderPartnerDetailModalContent();
-      const row = document.querySelector(`.partner-list-row[data-partner-card-id="${CSS.escape(activePartnerDetailId)}"]`);
+      const sel = activeDetailModalKind === "peer"
+        ? `.partner-list-row[data-peer-card-id="${CSS.escape(activePartnerDetailId)}"]`
+        : `.partner-list-row[data-partner-card-id="${CSS.escape(activePartnerDetailId)}"]`;
+      const row = document.querySelector(sel);
       if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
@@ -9247,19 +9384,29 @@ function doPost(e) {
         });
       }
 
-      if (activePartnerDetailId) {
+      if (activePartnerDetailId && activeDetailModalKind === "partner") {
         renderPartnerDetailModalContent();
       }
     }
 
-    // Wire Cards | List switches (main summary bar + scrolled desktop sticky dock)
+    // Wire Cards | List switches (Target Partners summary bar, Peer Radar summary bar, and scrolled desktop sticky dock)
     document.querySelectorAll("[data-partner-layout]").forEach((btn) => {
       btn.addEventListener("click", () => {
         setPartnerViewMode(btn.getAttribute("data-partner-layout"), true);
       });
     });
+    document.querySelectorAll("[data-dock-layout]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextLayout = btn.getAttribute("data-dock-layout");
+        if (mapMode === "peers" && typeof setPeerViewMode === "function") {
+          setPeerViewMode(nextLayout, true);
+        } else {
+          setPartnerViewMode(nextLayout, true);
+        }
+      });
+    });
 
-    // Wire Partner Detail Stepper Modal controls
+    // Wire Partner / Peer Dossier Stepper Modal controls
     const partnerDetailBackdropEl = document.getElementById("partnerDetailModalBackdrop");
     if (partnerDetailBackdropEl) {
       partnerDetailBackdropEl.addEventListener("click", (e) => {
@@ -9271,15 +9418,29 @@ function doPost(e) {
       document.getElementById("partnerDetailNextBtn").addEventListener("click", () => stepPartnerDetail(1));
       document.getElementById("partnerDetailLocateBtn").addEventListener("click", () => {
         const id = activePartnerDetailId;
+        const kind = activeDetailModalKind;
         closePartnerDetailModal();
-        if (id) focusPartner(id);
+        if (!id) return;
+        if (kind === "peer") focusPeerDoor(id);
+        else focusPartner(id);
       });
       document.getElementById("partnerDetailEditBtn").addEventListener("click", () => {
-        if (activePartnerDetailId) openEntryModal(activePartnerDetailId);
+        if (activePartnerDetailId && activeDetailModalKind === "partner") openEntryModal(activePartnerDetailId);
       });
       document.getElementById("partnerDetailDeleteBtn").addEventListener("click", () => {
-        if (activePartnerDetailId) askDeleteEntry(activePartnerDetailId);
+        if (activePartnerDetailId && activeDetailModalKind === "partner") askDeleteEntry(activePartnerDetailId);
       });
+      const peerPromBtnEl = document.getElementById("peerDetailPromoteBtn");
+      if (peerPromBtnEl) {
+        peerPromBtnEl.addEventListener("click", () => {
+          const id = activePartnerDetailId;
+          if (!id || activeDetailModalKind !== "peer") return;
+          const d = PEER_DOORS.find((item) => item.id === id);
+          const st = d ? getPeerDoorStatus(d) : null;
+          if (st && st.kind !== "new") closePartnerDetailModal();
+          promotePeerToTarget(id);
+        });
+      }
     }
 
     function syncPartnerFilterChips() {
@@ -11527,6 +11688,8 @@ function doPost(e) {
     let peerNewOnly = false;
     let peerSearchQuery = "";
     let peerSortBy = "overlap";
+    let peerViewMode = "cards"; // "cards" | "list"
+    let lastRenderedPeers = [];
 
     function renderSisleyBrandPillHtml(withTips) {
       const tipAttrs = withTips
@@ -11935,6 +12098,209 @@ function doPost(e) {
       syncMapLayerMode();
     }
 
+    function syncPeerViewModeButtons() {
+      document.querySelectorAll("[data-peer-layout]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-peer-layout") === peerViewMode));
+      });
+      if (typeof syncDockLayoutSwitchButtons === "function") syncDockLayoutSwitchButtons();
+    }
+
+    function setPeerViewMode(mode, saveNow = true) {
+      const next = mode === "list" ? "list" : "cards";
+      if (peerViewMode === next) {
+        syncPeerViewModeButtons();
+        return;
+      }
+      peerViewMode = next;
+      syncPeerViewModeButtons();
+      renderPeers();
+      if (saveNow && typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
+    }
+
+    function setPeerSortFromColumn(colSortKey) {
+      if (!["overlap", "gRating", "gReviews", "index", "territory"].includes(colSortKey)) return;
+      peerSortBy = colSortKey;
+      const sel = document.getElementById("peerSortSelect");
+      if (sel) sel.value = peerSortBy;
+      renderPeers();
+      syncMapLayerMode();
+      if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
+    }
+
+    function buildPeerCardElement(d, idx, idxMap, opts = {}) {
+      const inModal = Boolean(opts.inModal);
+      const st = getPeerDoorStatus(d);
+      const { gRating, gReviews } = getPeerDoorLiveRating(d);
+      const gPillHtml = renderGoogleRatingPill(gRating, gReviews);
+      const mktIdx = idxMap.get(d.territory);
+      const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Index ${mktIdx}</span>` : "";
+      const brandsHtml = renderDoorBrandPillsHtml(d.brands, st.kind === "sisley", true);
+      const href = safeUrl(d.url);
+      const siteBtn = href
+        ? `<a class="partner-url-btn" href="${esc(href)}" target="_blank" rel="noopener" title="Open official website">${ICON_GLOBE}<span>${esc(domainOf(href))} &nearr;</span></a>`
+        : "";
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.name + " " + d.territory)}&center=${d.lat},${d.lng}`;
+      const telHref = d.phone ? `tel:${d.phone.replace(/[^+\d]/g, "")}` : "";
+      const phoneHtml = d.phone ? `<a class="partner-sub-link" href="${esc(telHref)}">${esc(d.phone)}</a>` : "";
+
+      const actionBtnLabel = st.kind === "new"
+        ? "+ Add to Target Partners"
+        : (st.kind === "target" ? "View in Targets &rarr;" : "View Store &rarr;");
+      const actionBtnTip = st.kind === "new"
+        ? "Promote this verified peer door into your Target Partners list with its Google rating, phone, and website (syncs live to Google Sheet)"
+        : (st.kind === "target" ? "Jump directly to this partner in your Target Partners view" : "Jump to this active Sisley store in Store Map");
+
+      const peerContactKey = (d.linkedPlaceId && st.kind !== "sisley") ? d.linkedPlaceId : d.id;
+      const peerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(peerContactKey, d.name, d.territory, false) : "";
+      const peerContactActHtml = typeof renderDoorContactActionBtnHtml === "function" ? renderDoorContactActionBtnHtml(peerContactKey, d.name, d.territory) : "";
+
+      const card = document.createElement("article");
+      card.className = inModal ? "partner-card in-detail-modal" : "partner-card";
+      if (!inModal) card.setAttribute("data-peer-card-id", d.id);
+      card.innerHTML = `
+        <div class="partner-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+              <span class="partner-rank-num">#${idx + 1}</span>
+              <span class="partner-terr">${esc(d.territory)}</span>
+              ${idxPill}
+              <span class="partner-channel-tag">${esc(d.channel)}</span>
+            </div>
+            <h3 class="partner-name">${esc(d.name)}</h3>
+          </div>
+          <span class="peer-status-badge ${st.cls}">${esc(st.label)}</span>
+        </div>
+        <div class="peer-brand-row">${brandsHtml}${gPillHtml}</div>
+        ${peerContactHtml}
+        <div class="partner-addr">${esc(d.address)}</div>
+        <div class="partner-notes">${esc(d.sourceNote)}</div>
+        <div class="partner-links">
+          ${siteBtn}
+          <a class="partner-sub-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener" title="Open in Google Maps">Google Maps &nearr;</a>
+          ${peerContactActHtml}
+          ${phoneHtml}
+        </div>
+        <div class="partner-footer">
+          <button class="peer-promote-btn${st.kind !== "new" ? " linked" : ""}" data-peer-promote="${esc(d.id)}" type="button" title="${esc(actionBtnTip)}">${actionBtnLabel}</button>
+          <div class="row-actions">
+            <button class="icon-btn" data-peer-locate="${esc(d.id)}" type="button" aria-label="Locate peer door on map" title="Locate: zoom map to ${esc(d.name)}">${ICON_LOCATE}</button>
+          </div>
+        </div>
+      `;
+      card.querySelector("[data-peer-promote]").addEventListener("click", () => promotePeerToTarget(d.id));
+      card.querySelector("[data-peer-locate]").addEventListener("click", () => {
+        if (inModal) closePartnerDetailModal();
+        focusPeerDoor(d.id);
+      });
+      return card;
+    }
+
+    function renderPeersListTable(grid, filtered, idxMap) {
+      const wrap = document.createElement("div");
+      wrap.className = "partner-list-wrap";
+      const sortCols = [
+        { label: "#", key: "overlap", cls: "plist-rank", tip: "Sort by Golden Doors (Most Peers First)" },
+        { label: "Door & Territory", key: "territory", cls: "plist-main", tip: "Sort alphabetically by Territory (A to Z)" },
+        { label: "Status", key: "overlap", cls: "plist-status-cell", tip: "Sort by Golden Doors & Overlap" },
+        { label: "Peer Brands", key: "overlap", cls: "plist-brands-cell", tip: "Sort by Peer Brand Count" },
+        { label: "Google", key: "gRating", cls: "plist-g-cell", tip: "Sort by Google Rating (High to Low)" },
+        { label: "", key: "", cls: "plist-act-cell", tip: "" }
+      ];
+      const thHtml = sortCols.map((c) => {
+        if (!c.key) return `<th class="${c.cls}" aria-label="Actions"></th>`;
+        const isSorted = peerSortBy === c.key || (c.label === "Door & Territory" && peerSortBy === "index");
+        return `<th class="${c.cls} sortable-col${isSorted ? " is-sorted" : ""}" data-peer-list-sort="${c.key}" title="${esc(c.tip)}">${esc(c.label)}<span class="sort-arrow" aria-hidden="true">&#9662;</span></th>`;
+      }).join("");
+
+      const table = document.createElement("table");
+      table.className = "partner-list-table";
+      table.setAttribute("aria-label", "Peer Radar compact triage list");
+      table.innerHTML = `<thead><tr>${thHtml}</tr></thead><tbody></tbody>`;
+      table.querySelectorAll("th[data-peer-list-sort]").forEach((th) => {
+        th.addEventListener("click", () => {
+          setPeerSortFromColumn(th.getAttribute("data-peer-list-sort"));
+        });
+      });
+
+      const tbody = table.querySelector("tbody");
+      filtered.forEach((d, idx) => {
+        const st = getPeerDoorStatus(d);
+        const { gRating, gReviews } = getPeerDoorLiveRating(d);
+        const gPillHtml = renderGoogleRatingPill(gRating, gReviews) || `<span style="color:var(--text-muted);font-size:11px">-</span>`;
+        const mktIdx = idxMap.get(d.territory);
+        const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Idx ${mktIdx}</span>` : "";
+        const brandsHtml = renderDoorBrandPillsHtml(d.brands, st.kind === "sisley", true);
+
+        const peerContactKey = (d.linkedPlaceId && st.kind !== "sisley") ? d.linkedPlaceId : d.id;
+        const doorContact = (typeof contactsUnlocked !== "undefined" && contactsUnlocked && typeof contactsByDoorId !== "undefined")
+          ? contactsByDoorId.get(peerContactKey)
+          : null;
+        const hasContact = doorContact && typeof hasAnyContactFields === "function" && hasAnyContactFields(doorContact);
+        const contactDotHtml = hasContact
+          ? `<span class="plist-contact-dot" title="Private contact saved: ${esc(doorContact.contactName || doorContact.email || doorContact.deptEmail || "View in dossier")}">Contact</span>`
+          : "";
+
+        const shortActionLabel = st.kind === "new" ? "+ Add" : (st.kind === "target" ? "Targets &rarr;" : "Store &rarr;");
+        const shortActionTip = st.kind === "new"
+          ? "Promote this verified peer door into Target Partners in 1 click"
+          : (st.kind === "target" ? "Open in Target Partners" : "Open in Store Map");
+
+        const tr = document.createElement("tr");
+        tr.className = "partner-list-row" + (activeDetailModalKind === "peer" && activePartnerDetailId === d.id ? " is-detail-active" : "");
+        tr.setAttribute("data-peer-card-id", d.id);
+        tr.setAttribute("tabindex", "0");
+        tr.setAttribute("title", `Click to open full peer door dossier for ${d.name}`);
+        tr.innerHTML = `
+          <td class="plist-rank">#${idx + 1}</td>
+          <td class="plist-main">
+            <div class="plist-name-line">
+              <span class="plist-name">${esc(d.name)}</span>
+              ${contactDotHtml}
+            </div>
+            <div class="plist-sub">
+              <span class="plist-terr">${esc(d.territory)}</span>
+              ${idxPill}
+              <span class="partner-channel-tag">${esc(d.channel)}</span>
+            </div>
+          </td>
+          <td class="plist-status-cell"><span class="peer-status-badge ${st.cls}">${esc(st.label)}</span></td>
+          <td class="plist-brands-cell"><div class="peer-brand-row">${brandsHtml}</div></td>
+          <td class="plist-g-cell">${gPillHtml}</td>
+          <td class="plist-act-cell">
+            <div class="plist-act-wrap">
+              <button class="peer-promote-btn is-row-compact${st.kind !== "new" ? " linked" : ""}" data-peer-promote="${esc(d.id)}" type="button" title="${esc(shortActionTip)}">${shortActionLabel}</button>
+              <button class="icon-btn" data-peer-locate="${esc(d.id)}" type="button" aria-label="Locate ${esc(d.name)} on map" title="Locate on map">${ICON_LOCATE}</button>
+              <span class="plist-open-chevron" aria-hidden="true">&#8250;</span>
+            </div>
+          </td>
+        `;
+        tr.querySelector("[data-peer-promote]").addEventListener("click", (e) => {
+          e.stopPropagation();
+          promotePeerToTarget(d.id);
+        });
+        tr.querySelector("[data-peer-locate]").addEventListener("click", (e) => {
+          e.stopPropagation();
+          focusPeerDoor(d.id);
+        });
+        tr.addEventListener("click", (e) => {
+          if (e.target.closest("select, button, a")) return;
+          if (e.target.closest("[data-tip-kind]") && window.matchMedia && window.matchMedia("(hover: none)").matches) return;
+          openPeerDetailModal(d.id);
+        });
+        tr.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            if (e.target !== tr) return;
+            e.preventDefault();
+            openPeerDetailModal(d.id);
+          }
+        });
+        tbody.appendChild(tr);
+      });
+
+      wrap.appendChild(table);
+      grid.appendChild(wrap);
+    }
+
     function renderPeers() {
       const grid = document.getElementById("peersGrid");
       if (!grid) return;
@@ -11947,8 +12313,10 @@ function doPost(e) {
       renderPeerBrandChips();
       populatePeerTerritorySelect(scored);
       renderPeerMatrix(scored);
+      syncPeerViewModeButtons();
 
       const filtered = sortPeerDoors(PEER_DOORS.filter(peerMatchesAllFilters), scored);
+      lastRenderedPeers = filtered;
       const terrsShown = new Set(filtered.map((d) => d.territory)).size;
       const readout = document.getElementById("peerListReadout");
       if (readout) {
@@ -11973,77 +12341,34 @@ function doPost(e) {
       if (typeof renderStickyFilterDock === "function") renderStickyFilterDock();
 
       grid.innerHTML = "";
+      grid.classList.toggle("is-list-mode", peerViewMode === "list");
       if (!filtered.length) {
+        grid.classList.remove("is-list-mode");
         grid.innerHTML = `<div class="partner-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px"><div style="margin-bottom:10px">No verified peer doors match your current filters.</div><button class="btn-secondary" type="button" data-empty-reset-peers="1">Reset Peer Filters</button></div>`;
         const rb = grid.querySelector("[data-empty-reset-peers]");
         if (rb) rb.addEventListener("click", resetPeerFilters);
+        if (activePartnerDetailId && activeDetailModalKind === "peer") closePartnerDetailModal();
         return;
       }
 
-      filtered.forEach((d, idx) => {
-        const st = getPeerDoorStatus(d);
-        const { gRating, gReviews } = getPeerDoorLiveRating(d);
-        const gPillHtml = renderGoogleRatingPill(gRating, gReviews);
-        const mktIdx = idxMap.get(d.territory);
-        const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Index ${mktIdx}</span>` : "";
-        const brandsHtml = renderDoorBrandPillsHtml(d.brands, st.kind === "sisley", true);
-        const href = safeUrl(d.url);
-        const siteBtn = href
-          ? `<a class="partner-url-btn" href="${esc(href)}" target="_blank" rel="noopener" title="Open official website">${ICON_GLOBE}<span>${esc(domainOf(href))} &nearr;</span></a>`
-          : "";
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.name + " " + d.territory)}&center=${d.lat},${d.lng}`;
-        const telHref = d.phone ? `tel:${d.phone.replace(/[^+\d]/g, "")}` : "";
-        const phoneHtml = d.phone ? `<a class="partner-sub-link" href="${esc(telHref)}">${esc(d.phone)}</a>` : "";
+      if (peerViewMode === "list") {
+        renderPeersListTable(grid, filtered, idxMap);
+      } else {
+        filtered.forEach((d, idx) => {
+          grid.appendChild(buildPeerCardElement(d, idx, idxMap, { inModal: false }));
+        });
+      }
 
-        const actionBtnLabel = st.kind === "new"
-          ? "+ Add to Target Partners"
-          : (st.kind === "target" ? "View in Targets &rarr;" : "View Store &rarr;");
-        const actionBtnTip = st.kind === "new"
-          ? "Promote this verified peer door into your Target Partners list with its Google rating, phone, and website (syncs live to Google Sheet)"
-          : (st.kind === "target" ? "Jump directly to this partner in your Target Partners view" : "Jump to this active Sisley store in Store Map");
-
-        const peerContactKey = (d.linkedPlaceId && st.kind !== "sisley") ? d.linkedPlaceId : d.id;
-        const peerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(peerContactKey, d.name, d.territory, false) : "";
-        const peerContactActHtml = typeof renderDoorContactActionBtnHtml === "function" ? renderDoorContactActionBtnHtml(peerContactKey, d.name, d.territory) : "";
-
-        const card = document.createElement("article");
-        card.className = "partner-card";
-        card.setAttribute("data-peer-card-id", d.id);
-        card.innerHTML = `
-          <div class="partner-head">
-            <div>
-              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-                <span class="partner-rank-num">#${idx + 1}</span>
-                <span class="partner-terr">${esc(d.territory)}</span>
-                ${idxPill}
-                <span class="partner-channel-tag">${esc(d.channel)}</span>
-              </div>
-              <h3 class="partner-name">${esc(d.name)}</h3>
-            </div>
-            <span class="peer-status-badge ${st.cls}">${esc(st.label)}</span>
-          </div>
-          <div class="peer-brand-row">${brandsHtml}${gPillHtml}</div>
-          ${peerContactHtml}
-          <div class="partner-addr">${esc(d.address)}</div>
-          <div class="partner-notes">${esc(d.sourceNote)}</div>
-          <div class="partner-links">
-            ${siteBtn}
-            <a class="partner-sub-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener" title="Open in Google Maps">Google Maps &nearr;</a>
-            ${peerContactActHtml}
-            ${phoneHtml}
-          </div>
-          <div class="partner-footer">
-            <button class="peer-promote-btn${st.kind !== "new" ? " linked" : ""}" data-peer-promote="${esc(d.id)}" type="button" title="${esc(actionBtnTip)}">${actionBtnLabel}</button>
-            <div class="row-actions">
-              <button class="icon-btn" data-peer-locate="${esc(d.id)}" type="button" aria-label="Locate peer door on map" title="Locate: zoom map to ${esc(d.name)}">${ICON_LOCATE}</button>
-            </div>
-          </div>
-        `;
-        card.querySelector("[data-peer-promote]").addEventListener("click", () => promotePeerToTarget(d.id));
-        card.querySelector("[data-peer-locate]").addEventListener("click", () => focusPeerDoor(d.id));
-        grid.appendChild(card);
-      });
+      if (activePartnerDetailId && activeDetailModalKind === "peer") {
+        renderPartnerDetailModalContent();
+      }
     }
+
+    document.querySelectorAll("[data-peer-layout]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setPeerViewMode(btn.getAttribute("data-peer-layout"), true);
+      });
+    });
 
     // Wire Peer Radar controls
     const peerFiltersToggleBtn = document.getElementById("peerFiltersToggleBtn");
@@ -12946,6 +13271,7 @@ function doPost(e) {
         peerSisleyOverlapOnly,
         peerNewOnly,
         peerSortBy,
+        peerViewMode,
         peerSearchQuery,
         peerMatrixOpen: pmDet ? Boolean(pmDet.open) : (window.innerWidth > 720),
         storeCategories: Array.from(activeFilters),
@@ -13049,6 +13375,8 @@ function doPost(e) {
         if (["overlap", "gRating", "gReviews", "index", "territory"].includes(st.peerSortBy)) {
           peerSortBy = st.peerSortBy;
         }
+        peerViewMode = st.peerViewMode === "list" ? "list" : "cards";
+        if (typeof syncPeerViewModeButtons === "function") syncPeerViewModeButtons();
         peerSearchQuery = searchExpired ? "" : String(st.peerSearchQuery || "");
 
         const prInp = document.getElementById("peerSearchInput");
@@ -13145,6 +13473,8 @@ function doPost(e) {
         partnerViewMode = "cards";
         syncPartnerViewModeButtons();
         resetPeerFilters();
+        peerViewMode = "cards";
+        if (typeof syncPeerViewModeButtons === "function") syncPeerViewModeButtons();
         overlayStoresOnPartners = false;
         const ovBtn = document.getElementById("overlayStoresToggle");
         if (ovBtn) ovBtn.setAttribute("aria-pressed", "false");
@@ -13554,10 +13884,7 @@ function doPost(e) {
         stickyDockResetBtnEl.style.display = pills.length > 0 ? "inline-flex" : "none";
         stickyDockResetBtnEl.onclick = () => { if (onResetAll) onResetAll(); };
       }
-      const dockLayoutSwitch = document.getElementById("stickyDockLayoutSwitch");
-      if (dockLayoutSwitch) {
-        dockLayoutSwitch.style.display = mapMode === "partners" ? "inline-flex" : "none";
-      }
+      if (typeof syncDockLayoutSwitchButtons === "function") syncDockLayoutSwitchButtons();
       if (stickyDockPopoverEl && stickyDockPopoverEl.classList.contains("open")) {
         renderStickyDockPopoverContent();
       }
