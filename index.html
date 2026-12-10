@@ -1126,21 +1126,74 @@
       gap: 10px;
       max-width: calc(100vw - 32px);
     }
-    /* Centered 5-Second Floating KPI Update Alert (keeps map locked; dismiss via button, outside click, Esc, or 5s bar) */
+    /* On-Map 5-Second Floating KPI Update Alert (anchored bottom-center of .map-wrap directly above KPI strip; dismiss via button, outside click, Esc, manual scroll-down, or 5s bar) */
     @keyframes kpiAlertProgress {
       from { transform: scaleX(1); }
       to { transform: scaleX(0); }
     }
+    @keyframes kpiAlertArriveDark {
+      0% {
+        background: rgba(21, 24, 29, 0.96);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(216, 162, 68, 0.25);
+      }
+      24% {
+        background: rgba(62, 48, 22, 0.97);
+        border-color: #f4d38c;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 0 0 4px rgba(216, 162, 68, 0.36);
+      }
+      48% {
+        background: rgba(25, 27, 32, 0.96);
+        border-color: var(--accent);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(216, 162, 68, 0.25);
+      }
+      72% {
+        background: rgba(54, 42, 20, 0.97);
+        border-color: #f0ca7a;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(216, 162, 68, 0.3);
+      }
+      100% {
+        background: rgba(21, 24, 29, 0.96);
+        border-color: var(--accent);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(216, 162, 68, 0.25);
+      }
+    }
+    @keyframes kpiAlertArriveLight {
+      0% {
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 16px 36px rgba(24, 23, 21, 0.18), 0 0 0 1px rgba(138, 93, 14, 0.22);
+      }
+      24% {
+        background: rgba(251, 240, 213, 0.99);
+        border-color: #8a5d0e;
+        box-shadow: 0 16px 38px rgba(24, 23, 21, 0.22), 0 0 0 4px rgba(180, 128, 36, 0.32);
+      }
+      48% {
+        background: rgba(255, 255, 255, 0.98);
+        border-color: var(--accent);
+        box-shadow: 0 16px 36px rgba(24, 23, 21, 0.18), 0 0 0 1px rgba(138, 93, 14, 0.22);
+      }
+      72% {
+        background: rgba(252, 243, 222, 0.99);
+        border-color: #9e6b14;
+        box-shadow: 0 16px 38px rgba(24, 23, 21, 0.2), 0 0 0 3px rgba(180, 128, 36, 0.26);
+      }
+      100% {
+        background: rgba(255, 255, 255, 0.98);
+        border-color: var(--accent);
+        box-shadow: 0 16px 36px rgba(24, 23, 21, 0.18), 0 0 0 1px rgba(138, 93, 14, 0.22);
+      }
+    }
     .kpi-update-alert {
-      position: fixed;
+      position: absolute;
       left: 50%;
-      bottom: 22px;
-      transform: translateX(-50%) translateY(12px);
-      z-index: 1250;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 850;
       display: none;
       align-items: center;
       gap: 10px;
-      max-width: calc(100vw - 28px);
+      width: max-content;
+      max-width: calc(100% - 24px);
       padding: 10px 12px 12px 14px;
       border-radius: 12px;
       border: 1px solid var(--accent);
@@ -1165,6 +1218,18 @@
     .kpi-update-alert.visible {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+    .kpi-update-alert.is-arriving {
+      animation: kpiAlertArriveDark 0.95s ease-out both;
+    }
+    [data-theme="light"] .kpi-update-alert.is-arriving {
+      animation: kpiAlertArriveLight 0.95s ease-out both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .kpi-update-alert.is-arriving,
+      [data-theme="light"] .kpi-update-alert.is-arriving {
+        animation: none;
+      }
     }
     .kpi-alert-dot {
       width: 8px;
@@ -1245,14 +1310,23 @@
     .kpi-update-alert.is-paused .kpi-alert-bar {
       animation-play-state: paused;
     }
-    @media (min-width: 961px) {
+    @media (min-width: 961px) and (max-width: 1380px) {
       .kpi-update-alert {
-        left: calc(50% + 124px);
+        left: auto;
+        right: 14px;
+        bottom: 24px;
+        transform: translateY(10px);
+        max-width: calc(100% - 248px);
+      }
+      .kpi-update-alert.visible {
+        transform: translateY(0);
       }
     }
     @media (max-width: 640px) {
       .kpi-update-alert {
-        bottom: 14px;
+        bottom: 10px;
+        width: calc(100% - 20px);
+        max-width: calc(100% - 20px);
         flex-wrap: wrap;
         padding: 10px 12px 12px;
       }
@@ -4876,6 +4950,16 @@
             </div>
             <div class="map-legend-items" id="mapLegendItems"></div>
           </div>
+          <!-- On-Map 5-Second KPI Filter Update Alert (directly above KPI strip) -->
+          <div class="kpi-update-alert" id="kpiUpdateAlert" role="status" aria-live="polite">
+            <span class="kpi-alert-dot" aria-hidden="true"></span>
+            <span class="kpi-alert-msg" id="kpiAlertMsg">Data below updated. Scroll down to view.</span>
+            <div class="kpi-alert-actions">
+              <button class="kpi-alert-jump-btn" id="kpiAlertJumpBtn" type="button" title="Scroll smoothly down to the updated list">Scroll to list &darr;</button>
+              <button class="kpi-alert-close-btn" id="kpiAlertCloseBtn" type="button" aria-label="Dismiss alert" title="Dismiss (Esc)">&times;</button>
+            </div>
+            <span class="kpi-alert-bar" id="kpiAlertBar" aria-hidden="true"></span>
+          </div>
         </div>
       </div>
     </section>
@@ -5909,17 +5993,6 @@
         <button class="btn-primary" id="closeHelpBtn" type="button" title="Close this help guide">Got It</button>
       </div>
     </div>
-  </div>
-
-  <!-- Centered 5-Second KPI Filter Update Alert -->
-  <div class="kpi-update-alert" id="kpiUpdateAlert" role="status" aria-live="polite">
-    <span class="kpi-alert-dot" aria-hidden="true"></span>
-    <span class="kpi-alert-msg" id="kpiAlertMsg">Data below updated. Scroll down to view.</span>
-    <div class="kpi-alert-actions">
-      <button class="kpi-alert-jump-btn" id="kpiAlertJumpBtn" type="button" title="Scroll smoothly down to the updated list">Scroll to list &darr;</button>
-      <button class="kpi-alert-close-btn" id="kpiAlertCloseBtn" type="button" aria-label="Dismiss alert" title="Dismiss (Esc)">&times;</button>
-    </div>
-    <span class="kpi-alert-bar" id="kpiAlertBar" aria-hidden="true"></span>
   </div>
 
   <!-- Contact Portrait Hover Peek (desktop 180ms hover intent) -->
@@ -10799,21 +10872,24 @@ function doPost(e) {
     const BTN_ICON_TREND = `<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>`;
     const BTN_ICON_FILTER = `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>`;
 
-    // Centered 5-Second KPI Filter Update Alert Controller
+    // On-Map 5-Second KPI Filter Update Alert Controller
     const kpiAlertEl = document.getElementById("kpiUpdateAlert");
     const kpiAlertMsgEl = document.getElementById("kpiAlertMsg");
     const kpiAlertJumpBtnEl = document.getElementById("kpiAlertJumpBtn");
     const kpiAlertCloseBtnEl = document.getElementById("kpiAlertCloseBtn");
     let kpiAlertTimer = null;
+    let kpiAlertArriveTimer = null;
     let kpiAlertRemainingMs = 5000;
     let kpiAlertStartedAt = 0;
     let kpiAlertTargetSel = "";
+    let kpiAlertShownScrollY = 0;
 
     function dismissKpiUpdateAlert() {
       if (kpiAlertTimer) { clearTimeout(kpiAlertTimer); kpiAlertTimer = null; }
+      if (kpiAlertArriveTimer) { clearTimeout(kpiAlertArriveTimer); kpiAlertArriveTimer = null; }
       kpiAlertRemainingMs = 5000;
       if (!kpiAlertEl) return;
-      kpiAlertEl.classList.remove("visible", "is-counting", "is-paused");
+      kpiAlertEl.classList.remove("visible", "is-counting", "is-paused", "is-arriving");
       setTimeout(() => {
         if (!kpiAlertEl.classList.contains("visible")) kpiAlertEl.classList.remove("open");
       }, 190);
@@ -10832,20 +10908,31 @@ function doPost(e) {
     function showKpiUpdateAlert({ msgHtml, targetSelector, jumpLabel }) {
       if (!kpiAlertEl) return;
       if (kpiAlertTimer) { clearTimeout(kpiAlertTimer); kpiAlertTimer = null; }
+      if (kpiAlertArriveTimer) { clearTimeout(kpiAlertArriveTimer); kpiAlertArriveTimer = null; }
       kpiAlertTargetSel = targetSelector || "";
+      kpiAlertShownScrollY = window.scrollY || window.pageYOffset || 0;
       if (kpiAlertMsgEl) kpiAlertMsgEl.innerHTML = msgHtml || "Data below updated. Scroll down to view.";
       if (kpiAlertJumpBtnEl) {
         kpiAlertJumpBtnEl.style.display = kpiAlertTargetSel ? "inline-flex" : "none";
         kpiAlertJumpBtnEl.innerHTML = `${esc(jumpLabel || "Scroll to list")} &darr;`;
       }
-      kpiAlertEl.classList.remove("is-counting", "is-paused");
+      kpiAlertEl.classList.remove("is-counting", "is-paused", "is-arriving");
       kpiAlertEl.classList.add("open");
       void kpiAlertEl.offsetWidth;
-      kpiAlertEl.classList.add("visible", "is-counting");
+      kpiAlertEl.classList.add("visible", "is-counting", "is-arriving");
+      kpiAlertArriveTimer = setTimeout(() => {
+        kpiAlertArriveTimer = null;
+        if (kpiAlertEl) kpiAlertEl.classList.remove("is-arriving");
+      }, 1000);
       scheduleKpiAlertAutoDismiss(5000);
     }
 
     if (kpiAlertEl) {
+      ["mousedown", "pointerdown", "touchstart", "dblclick", "click"].forEach((evtName) => {
+        kpiAlertEl.addEventListener(evtName, (e) => {
+          e.stopPropagation();
+        });
+      });
       kpiAlertEl.addEventListener("mouseenter", () => {
         if (!kpiAlertEl.classList.contains("visible") || !kpiAlertTimer) return;
         const elapsed = Date.now() - kpiAlertStartedAt;
@@ -10880,6 +10967,11 @@ function doPost(e) {
       if (e.target && e.target.closest && (e.target.closest("#kpiUpdateAlert") || e.target.closest(".stat-card"))) return;
       dismissKpiUpdateAlert();
     });
+    window.addEventListener("scroll", () => {
+      if (!kpiAlertEl || !kpiAlertEl.classList.contains("open")) return;
+      const curY = window.scrollY || window.pageYOffset || 0;
+      if (curY > kpiAlertShownScrollY + 120) dismissKpiUpdateAlert();
+    }, { passive: true });
 
     function applyMarketQuickFilter(key) {
       const toggleOff = mapMode === "markets" && marketFilter === key;
