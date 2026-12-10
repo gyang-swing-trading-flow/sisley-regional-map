@@ -4,6 +4,7 @@ _Updated: 2026-12-10_
 ## Needs you
 | ID | Item | Role | Since | What's needed |
 |---|---|---|---|---|
+| N-002 | Activate cloud sync for Private Contacts tab (60s) | atlas-ui | 2026-12-10 | Paste updated `google-apps-script.gs` into your live Google Sheet Apps Script, set `CONTACTS_PASSCODE`, redeploy new version (same `/exec` URL), unlock in app, and import `state/public-contacts-seed.csv` (175/178 doors enriched). |
 | N-001 | Connect Google Places API (New) key (optional) | atlas-ui | 2026-12-10 | Create an `AIzaSy...` API key in Google Cloud Credentials (restricted to `https://gyang-swing-trading-flow.github.io/*` + `Maps JavaScript API` & `Places API (New)`) and paste into `Advanced tools -> Google Places Key` (or share to embed for WhatsApp users). |
 
 ## Running
@@ -17,7 +18,8 @@ _Updated: 2026-12-10_
 ## Done (latest 20)
 | ID | Task | Role | Finished | Result |
 |---|---|---|---|---|
-| D-012 | Option 3 Targeted Hybrid: 1-click Hunt Presets, `Peer-Proven First` sort, Multi-Door Operator Groups roll-up, 49-door `PARTNER_INTEL` overlay (spa brands + wallet tier + open slot), `Find Buyer` LinkedIn links, and +5 verified Peer Radar doors (50 doors / 22 territories) | market-researcher, atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`C-001 PASS`, `$0.01` free Apify credit, P-003 docs synced) |
+| D-013 | Private Contacts Vault (Option 3: passcode-gated Google Sheet `Contacts` tab + AES-256 local vault fallback + inline Edit + CSV import/export) & public enrichment of all 178 doors (`scripts/enrich_public_contacts.py` -> gitignored `state/public-contacts-seed.csv`: 49 named leaders, 83 public dept emails, 15 WhatsApp numbers, 168 phones) | market-researcher, atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`C-001 PASS`, `$0` spend, zero PII in GitHub, P-003 docs synced) |
+| D-012 | Option 3 Targeted Hybrid: 1-click Hunt Presets, `Peer-Proven First` sort, Multi-Door Operator Groups roll-up, 49-door `PARTNER_INTEL` overlay (spa brands + wallet tier + open slot), `Find Buyer` LinkedIn links, and +5 verified Peer Radar doors (50 doors / 22 territories) | market-researcher, atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`3d54ed6`, `C-001 PASS`, `$0.01` free Apify credit, P-003 docs synced) |
 | D-011 | Show `Sisley Paris` brand pill right next to every overlapping peer (keeping `Active Sisley` badge) across Peer Radar, Store Map, and Target Partners + 1-click `Sisley + Peer Overlap` focus chip | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`c93fbeb`, `C-001 PASS`, P-003 docs synced) |
 | D-010 | Subtle spotlight prominence on Peer Radar `New B2B Discoveries` KPI card (`.is-spotlight` + `Ready to add` pill + full-card tap) | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`6d4ccad`, `C-001 PASS`, P-003 docs synced) |
 | D-009 | 4th View `Peer Radar` (Top 8 peers, 45 verified doors, 16 new B2B discoveries, Territory x Brand Matrix, 1-click promote) + `PEER_COMPETITORS.md` | market-researcher, atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`cf7384b`, `$0.08` free Apify credit, `C-001 PASS`) |

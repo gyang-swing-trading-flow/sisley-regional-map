@@ -2758,6 +2758,144 @@
         display: none;
       }
     }
+    /* ================= PRIVATE CONTACTS VAULT (OPTION 3: PASSCODE-GATED SHEET) ================= */
+    .contact-vault-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .contact-vault-btn.is-unlocked {
+      border-color: rgba(15, 138, 101, 0.45);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    .contact-card-box {
+      margin: 6px 0 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+    .contact-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .contact-person-name {
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .contact-person-role {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .contact-edit-mini {
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .contact-edit-mini:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .contact-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .contact-chip-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: none;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .contact-chip-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .contact-chip-link.is-wa {
+      border-color: rgba(15, 138, 101, 0.36);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    .contact-chip-link.is-email {
+      border-color: rgba(216, 162, 68, 0.34);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .contact-meta-foot {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .contact-locked-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .contact-locked-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      border-style: solid;
+    }
+    .vault-status-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .vault-status-banner.is-ok {
+      border-color: rgba(15, 138, 101, 0.38);
+      background: var(--ok-soft);
+      color: var(--text);
+    }
+    .vault-actions-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
     .peer-status-badge {
       display: inline-flex;
       align-items: center;
@@ -3366,6 +3504,10 @@
           <span class="section-note">150 curated B2B partners across all 30 expansion territories. Rated out of 5 stars (analyst fit) and 5 hearts (your personal pick, synced live).</span>
         </div>
         <div class="section-head-actions">
+          <button class="btn-secondary contact-vault-btn" id="partnersContactsVaultBtn" type="button" data-open-contacts-vault="1" title="Unlock or manage private Owner, GM, and Spa Director contacts (stored in your passcode-protected Google Sheet Contacts tab, never in public GitHub)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span class="cv-btn-label">Unlock Contacts</span>
+          </button>
           <button class="btn-secondary" id="shareShortlistBtn" type="button" title="Build a clean WhatsApp pitch brief or printable 1-page PDF from your favorites or filtered partners">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
             Share Shortlist
@@ -3510,6 +3652,12 @@
         <div>
           <h2>Peer Radar: Top 8 Luxury Competitors</h2>
           <span class="section-note">Verified authorized doors carrying Sisley's Top 8 ultra-prestige skincare &amp; spa peers (La Prairie, La Mer, Guerlain, Valmont, Cl&eacute; de Peau, Biologique Recherche, Natura Biss&eacute;, Augustinus Bader). Promote any new discovery to Target Partners in 1 click.</span>
+        </div>
+        <div class="section-head-actions">
+          <button class="btn-secondary contact-vault-btn" id="peersContactsVaultBtn" type="button" data-open-contacts-vault="1" title="Unlock or manage private Owner, GM, and Spa Director contacts for Peer Radar doors">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span class="cv-btn-label">Unlock Contacts</span>
+          </button>
         </div>
       </div>
 
@@ -3963,6 +4111,108 @@
         <button class="btn-secondary spacer" id="clearPlacesKeyBtn" type="button" style="color:var(--danger);border-color:var(--danger-soft)" title="Remove the saved Google Places API key from this browser">Remove Key</button>
         <button class="btn-secondary" id="cancelPlacesKeyBtn" type="button" title="Close without saving">Cancel</button>
         <button class="btn-primary" id="savePlacesKeyBtn" type="button" title="Save this key and test Google Places live">Save &amp; Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Private Contacts Vault Modal (Passcode-Gated Google Sheet Contacts Tab + Local AES-256 Vault) -->
+  <div class="modal-backdrop" id="contactsVaultModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="contactsVaultTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="contactsVaultTitle">Private Contacts Vault (Owner &amp; Manager Directory)</h3>
+      </div>
+      <div class="modal-body">
+        <div class="vault-status-banner" id="contactsVaultStatusBanner">
+          Owner, GM, and Spa Director emails and mobile numbers are kept strictly out of public GitHub. Enter your passcode to unlock your private Google Sheet <strong>Contacts</strong> tab (or encrypted local vault).
+        </div>
+
+        <div id="contactsVaultLockedPane">
+          <div class="field-group">
+            <label for="contactsPasscodeInput">Contacts Passcode</label>
+            <input id="contactsPasscodeInput" name="atlas_contacts_pass" type="password" autocomplete="new-password" data-lpignore="true" placeholder="Enter your Contacts passcode..." />
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Stored only for this browser tab session. Zero personal contacts live in public HTML.</div>
+          </div>
+          <div class="geo-status" id="contactsVaultMsg"></div>
+        </div>
+
+        <div id="contactsVaultUnlockedPane" style="display:none">
+          <div class="vault-actions-grid">
+            <button class="btn-secondary" id="contactsImportCsvBtn" type="button" title="Import public-contacts-seed.csv or an Apollo / Hunter / Lusha CSV export directly into your private vault">Import Contacts CSV</button>
+            <input type="file" id="contactsCsvFileInput" accept=".csv,text/csv" style="display:none" />
+            <button class="btn-secondary" id="contactsExportCsvBtn" type="button" title="Download a CSV backup of all private contacts">Export CSV</button>
+            <button class="btn-secondary" id="contactsSyncSheetBtn" type="button" title="Sync all local contacts up to your passcode-gated Google Sheet Contacts tab">Push All to Sheet</button>
+          </div>
+          <div class="geo-status" id="contactsVaultUnlockedMsg"></div>
+          <details class="adv-details" style="margin-top:10px">
+            <summary>
+              <span class="adv-summary-label">60-Second Cloud Sync Setup (Google Sheet Contacts Tab)</span>
+              <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div style="padding:10px 12px;font-size:11.5px;color:var(--text-muted);line-height:1.5">
+              1. Open your live Google Sheet &rarr; <strong>Extensions &rarr; Apps Script</strong>.<br />
+              2. Replace <code>Code.gs</code> with your updated local <code>google-apps-script.gs</code>.<br />
+              3. Set <code>const CONTACTS_PASSCODE = "your-secret";</code> near the top and Save.<br />
+              4. Click <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version &rarr; Deploy</strong> (same URL stays live).<br />
+              5. Unlock here with that passcode and tap <strong>Import Contacts CSV</strong> (selecting <code>state/public-contacts-seed.csv</code>).
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary spacer" id="contactsLockBtn" type="button" style="display:none;color:var(--danger);border-color:var(--danger-soft)" title="Lock the contacts vault and clear passcode from this tab">Lock Vault</button>
+        <button class="btn-secondary" id="contactsVaultCancelBtn" type="button" title="Close dialog">Cancel</button>
+        <button class="btn-primary" id="contactsVaultUnlockBtn" type="button" title="Unlock contacts with your passcode">Unlock Contacts</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Single Door Contact Modal -->
+  <div class="modal-backdrop" id="contactEditModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="contactEditTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="contactEditTitle">Edit Door Contact</h3>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px" id="contactEditDoorSub"></div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="cNameInput">Owner / Manager Full Name</label>
+            <input id="cNameInput" name="atlas_c_name" type="text" autocomplete="new-password" data-lpignore="true" placeholder="e.g. Irene Campana" />
+          </div>
+          <div class="field-group">
+            <label for="cRoleInput">Title / Role</label>
+            <input id="cRoleInput" name="atlas_c_role" type="text" autocomplete="new-password" data-lpignore="true" placeholder="e.g. Spa Director, General Manager, Owner" />
+          </div>
+          <div class="field-group">
+            <label for="cEmailInput">Direct Work Email</label>
+            <input id="cEmailInput" name="atlas_c_email" type="email" autocomplete="new-password" data-lpignore="true" placeholder="e.g. name@resort.com" />
+          </div>
+          <div class="field-group">
+            <label for="cDeptEmailInput">Official Dept. Email (Spa / Leasing)</label>
+            <input id="cDeptEmailInput" name="atlas_c_dept" type="email" autocomplete="new-password" data-lpignore="true" placeholder="e.g. spa@resort.com" />
+          </div>
+          <div class="field-group">
+            <label for="cMobileInput">Mobile Phone</label>
+            <input id="cMobileInput" name="atlas_c_mobile" type="tel" autocomplete="new-password" data-lpignore="true" placeholder="e.g. +1 246 555 0199" />
+          </div>
+          <div class="field-group">
+            <label for="cWhatsappInput">WhatsApp Number</label>
+            <input id="cWhatsappInput" name="atlas_c_wa" type="tel" autocomplete="new-password" data-lpignore="true" placeholder="e.g. +1 246 555 0199" />
+          </div>
+          <div class="field-group full">
+            <label for="cSourceInput">Source &amp; Verification Note</label>
+            <input id="cSourceInput" name="atlas_c_src" type="text" autocomplete="new-password" data-lpignore="true" placeholder="e.g. LinkedIn / Call / Official website" />
+          </div>
+          <div class="field-group full">
+            <label for="cNotesInput">Outreach Notes (Private)</label>
+            <textarea id="cNotesInput" name="atlas_c_notes" rows="2" placeholder="e.g. Best reached via WhatsApp mornings; interested in Q2 spa launch."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary spacer" id="contactEditDeleteBtn" type="button" style="color:var(--danger);border-color:var(--danger-soft)" title="Remove this saved contact">Remove</button>
+        <button class="btn-secondary" id="contactEditCancelBtn" type="button" title="Cancel without saving">Cancel</button>
+        <button class="btn-primary" id="contactEditSaveBtn" type="button" title="Save contact to your private vault and Google Sheet">Save Contact</button>
       </div>
     </div>
   </div>
@@ -6227,6 +6477,8 @@ function doPost(e) {
         return;
       }
       if (confirmBackdrop.classList.contains("open")) closeConfirm();
+      else if (document.getElementById("contactEditModalBackdrop").classList.contains("open")) closeContactEditModal();
+      else if (document.getElementById("contactsVaultModalBackdrop").classList.contains("open")) closeContactsVaultModal();
       else if (helpBackdrop.classList.contains("open")) closeHelpModal();
       else if (shortlistBackdrop && shortlistBackdrop.classList.contains("open")) closeShortlistModal();
       else if (typeof placesKeyBackdrop !== "undefined" && placesKeyBackdrop && placesKeyBackdrop.classList.contains("open")) closePlacesKeyModal();
@@ -7309,6 +7561,7 @@ function doPost(e) {
         ? `<div class="peer-brand-row" style="margin:2px 0 5px">${renderDoorBrandPillsHtml(partnerPeerMatch.brands, partnerPeerMatch.hasSisley, false)}</div>`
         : "";
       const partnerIntelRowHtml = renderPartnerIntelPillsHtml(p, false, false);
+      const partnerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(p.id, p.name, p.territory, true) : "";
       const buyerUrl = buildLinkedInBuyerUrl(p, channel);
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
       const href = safeUrl(p.url);
@@ -7330,6 +7583,7 @@ function doPost(e) {
         </div>
         ${partnerPeerRowHtml}
         ${partnerIntelRowHtml}
+        ${partnerContactHtml}
         <div class="popup-addr">${esc(p.address)}</div>
         <div class="popup-sub">${esc(cleanNotes)}</div>
         <div class="popup-links">
@@ -7766,6 +8020,7 @@ function doPost(e) {
           ? `<div class="peer-brand-row">${renderDoorBrandPillsHtml(partnerPeerMatch.brands, partnerPeerMatch.hasSisley, true)}</div>`
           : "";
         const partnerIntelHtml = renderPartnerIntelPillsHtml(p, true, true);
+        const partnerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(p.id, p.name, p.territory, false) : "";
         const buyerUrl = buildLinkedInBuyerUrl(p, channel);
 
         const card = document.createElement("article");
@@ -7793,12 +8048,14 @@ function doPost(e) {
           </div>
           ${partnerPeerHtml}
           ${partnerIntelHtml}
+          ${partnerContactHtml}
           <div class="partner-addr">${esc(p.address)}</div>
           <div class="partner-notes">${esc(cleanNotes)}</div>
           <div class="partner-links">
             ${siteBtn}
             <a class="partner-sub-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener" title="Open this partner's location in Google Maps">Google Maps &nearr;</a>
             <a class="partner-buyer-link" href="${esc(buyerUrl)}" target="_blank" rel="noopener" title="Open a live LinkedIn People search for the Spa Director, Beauty Buyer, or Leasing Director at ${esc(p.name)}">Find Buyer &nearr;</a>
+            ${typeof renderDoorContactActionBtnHtml === "function" ? renderDoorContactActionBtnHtml(p.id, p.name, p.territory) : ""}
             ${phoneHtml}
           </div>
           <div class="partner-footer">
@@ -10399,6 +10656,8 @@ function doPost(e) {
       const subCountLabel = isSisleyDoor
         ? `Sisley + ${door.brands.length} Peer Brand${door.brands.length === 1 ? "" : "s"}`
         : `${door.brands.length} Peer Brand${door.brands.length === 1 ? "" : "s"}`;
+      const peerContactKey = (door.linkedPlaceId && !isSisleyDoor) ? door.linkedPlaceId : door.id;
+      const peerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(peerContactKey, door.name, door.territory, true) : "";
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(door.name + " " + door.territory)}&center=${door.lat},${door.lng}`;
       const href = safeUrl(door.url);
       const siteLink = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(domainOf(href))} &nearr;</a>` : "";
@@ -10412,6 +10671,7 @@ function doPost(e) {
         <div class="popup-title">${esc(door.name)}</div>
         <div class="popup-sub">${esc(door.territory)} &middot; ${subCountLabel}</div>
         <div class="peer-brand-row" style="margin:6px 0">${brandsHtml}${gPill}</div>
+        ${peerContactHtml}
         <div class="popup-addr">${esc(door.address)}</div>
         <div class="popup-sub">${esc(door.sourceNote)}</div>
         <div class="popup-links">
@@ -10542,6 +10802,10 @@ function doPost(e) {
           ? "Promote this verified peer door into your Target Partners list with its Google rating, phone, and website (syncs live to Google Sheet)"
           : (st.kind === "target" ? "Jump directly to this partner in your Target Partners view" : "Jump to this active Sisley store in Store Map");
 
+        const peerContactKey = (d.linkedPlaceId && st.kind !== "sisley") ? d.linkedPlaceId : d.id;
+        const peerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(peerContactKey, d.name, d.territory, false) : "";
+        const peerContactActHtml = typeof renderDoorContactActionBtnHtml === "function" ? renderDoorContactActionBtnHtml(peerContactKey, d.name, d.territory) : "";
+
         const card = document.createElement("article");
         card.className = "partner-card";
         card.setAttribute("data-peer-card-id", d.id);
@@ -10559,11 +10823,13 @@ function doPost(e) {
             <span class="peer-status-badge ${st.cls}">${esc(st.label)}</span>
           </div>
           <div class="peer-brand-row">${brandsHtml}${gPillHtml}</div>
+          ${peerContactHtml}
           <div class="partner-addr">${esc(d.address)}</div>
           <div class="partner-notes">${esc(d.sourceNote)}</div>
           <div class="partner-links">
             ${siteBtn}
             <a class="partner-sub-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener" title="Open in Google Maps">Google Maps &nearr;</a>
+            ${peerContactActHtml}
             ${phoneHtml}
           </div>
           <div class="partner-footer">
@@ -10666,6 +10932,553 @@ function doPost(e) {
     const peerMatrixDetailsEl = document.getElementById("peerMatrixDetails");
     if (peerMatrixDetailsEl && window.innerWidth > 720) peerMatrixDetailsEl.open = true;
 
+    // ================= PRIVATE CONTACTS VAULT (PASSCODE-GATED SHEET + LOCAL AES-256) =================
+    const CONTACTS_LOCAL_KEY = "sisley_contacts_vault_v1";
+    const CONTACTS_SESSION_KEY = "sisley_contacts_pass_session_v1";
+    let contactsUnlocked = false;
+    let contactsPasscode = "";
+    let contactsSyncMode = "locked"; // "locked" | "sheet" | "local"
+    let contactsByDoorId = new Map();
+    let editingContactDoor = null;
+
+    function normalizePhoneDigits(raw) {
+      return String(raw || "").replace(/[^\d]/g, "");
+    }
+
+    function hasAnyContactFields(c) {
+      if (!c) return false;
+      return Boolean(
+        String(c.contactName || "").trim() ||
+        String(c.email || "").trim() ||
+        String(c.deptEmail || "").trim() ||
+        String(c.mobile || "").trim() ||
+        String(c.whatsapp || "").trim()
+      );
+    }
+
+    function renderDoorContactBlockHtml(doorId, doorName, territory, inPopup) {
+      if (!contactsUnlocked) return "";
+      const c = contactsByDoorId.get(doorId);
+      if (!hasAnyContactFields(c)) return "";
+      const bestEmail = c.email || c.deptEmail || "";
+      const altDept = (c.email && c.deptEmail && c.deptEmail !== c.email) ? c.deptEmail : "";
+      const bestWa = c.whatsapp || c.mobile || "";
+      const waDigits = normalizePhoneDigits(bestWa);
+      const waMsg = encodeURIComponent(`Hello${c.contactName ? " " + c.contactName.split(" ")[0] : ""}, I am reaching out regarding Sisley Paris luxury skincare & spa distribution for ${doorName}.`);
+      const mailSubj = encodeURIComponent(`Sisley Paris Partnership Inquiry - ${doorName}`);
+      const chips = [];
+      if (bestEmail) {
+        chips.push(`<a class="contact-chip-link is-email" href="mailto:${esc(bestEmail)}?subject=${mailSubj}" title="Compose email to ${esc(bestEmail)}">&#9993; ${esc(bestEmail)}</a>`);
+      }
+      if (altDept) {
+        chips.push(`<a class="contact-chip-link" href="mailto:${esc(altDept)}?subject=${mailSubj}" title="Official department email: ${esc(altDept)}">Dept: ${esc(altDept)}</a>`);
+      }
+      if (waDigits.length >= 8) {
+        chips.push(`<a class="contact-chip-link is-wa" href="https://wa.me/${esc(waDigits)}?text=${waMsg}" target="_blank" rel="noopener" title="Open WhatsApp chat with ${esc(bestWa)}">WhatsApp &nearr;</a>`);
+      }
+      if (c.mobile) {
+        chips.push(`<a class="contact-chip-link" href="tel:${esc(c.mobile.replace(/[^+\d]/g, ""))}" title="Call direct mobile ${esc(c.mobile)}">&#9742; ${esc(c.mobile)}</a>`);
+      }
+      const metaBits = [];
+      if (c.source) metaBits.push(c.source);
+      if (c.verifiedDate) metaBits.push(`Checked ${c.verifiedDate}`);
+      if (c.notes && !inPopup) metaBits.push(c.notes);
+      return `
+        <div class="contact-card-box">
+          <div class="contact-card-head">
+            <div>
+              <div class="contact-person-name">${esc(c.contactName || "Official Department Contact")}</div>
+              ${c.role ? `<div class="contact-person-role">${esc(c.role)}</div>` : ""}
+            </div>
+            <button class="contact-edit-mini" type="button" data-edit-contact-door="${esc(doorId)}" data-edit-contact-name="${esc(doorName)}" data-edit-contact-terr="${esc(territory)}" title="Edit owner/manager name, email, mobile, or WhatsApp">Edit</button>
+          </div>
+          ${chips.length ? `<div class="contact-actions-row">${chips.join("")}</div>` : ""}
+          ${metaBits.length ? `<div class="contact-meta-foot">${esc(metaBits.join(" · "))}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function renderDoorContactActionBtnHtml(doorId, doorName, territory) {
+      if (!contactsUnlocked) {
+        return `<button class="contact-locked-btn" type="button" data-open-contacts-vault="1" title="Unlock your passcode-protected Contacts vault to view or edit Owner, GM, Spa Director emails &amp; mobiles">&#128274; Contact</button>`;
+      }
+      const c = contactsByDoorId.get(doorId);
+      if (hasAnyContactFields(c)) return "";
+      return `<button class="contact-locked-btn" type="button" data-edit-contact-door="${esc(doorId)}" data-edit-contact-name="${esc(doorName)}" data-edit-contact-terr="${esc(territory)}" title="Add Owner, GM, or Spa Director contact details for ${esc(doorName)}">+ Add Contact</button>`;
+    }
+
+    function updateContactsVaultButtons() {
+      const count = Array.from(contactsByDoorId.values()).filter(hasAnyContactFields).length;
+      document.querySelectorAll(".contact-vault-btn").forEach((btn) => {
+        btn.classList.toggle("is-unlocked", contactsUnlocked);
+        const lbl = btn.querySelector(".cv-btn-label");
+        if (lbl) {
+          lbl.textContent = contactsUnlocked ? `Contacts (${count})` : "Unlock Contacts";
+        }
+      });
+    }
+
+    async function deriveAesKey(pass, saltBytes) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: saltBytes, iterations: 100000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    function bytesToB64(bytes) {
+      let s = "";
+      for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+      return btoa(s);
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function saveContactsToLocalVault(pass) {
+      if (!pass || !window.crypto || !crypto.subtle) return;
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(pass, salt);
+      const plain = new TextEncoder().encode(JSON.stringify(Array.from(contactsByDoorId.values())));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain));
+      localStorage.setItem(CONTACTS_LOCAL_KEY, JSON.stringify({
+        v: 1,
+        salt: bytesToB64(salt),
+        iv: bytesToB64(iv),
+        ct: bytesToB64(ct)
+      }));
+    }
+
+    async function loadContactsFromLocalVault(pass) {
+      const raw = localStorage.getItem(CONTACTS_LOCAL_KEY);
+      if (!raw) return { found: false, list: [] };
+      if (!window.crypto || !crypto.subtle) return { found: false, list: [] };
+      const parsed = JSON.parse(raw);
+      const key = await deriveAesKey(pass, b64ToBytes(parsed.salt));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(parsed.iv) }, key, b64ToBytes(parsed.ct));
+      const list = JSON.parse(new TextDecoder().decode(pt));
+      return { found: true, list: Array.isArray(list) ? list : [] };
+    }
+
+    async function postContactsAction(payload) {
+      if (!sheetConfig || !sheetConfig.url) return { ok: false, error: "No Google Sheet URL connected.", unsupported: true };
+      const res = await fetch(sheetConfig.url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let data = {};
+      try { data = JSON.parse(text); } catch (_) { data = { ok: false, error: "Unexpected response from Google Sheet." }; }
+      return data;
+    }
+
+    function openContactsVaultModal() {
+      const bd = document.getElementById("contactsVaultModalBackdrop");
+      if (!bd) return;
+      const lockedPane = document.getElementById("contactsVaultLockedPane");
+      const unlockedPane = document.getElementById("contactsVaultUnlockedPane");
+      const unlockBtn = document.getElementById("contactsVaultUnlockBtn");
+      const lockBtn = document.getElementById("contactsLockBtn");
+      const banner = document.getElementById("contactsVaultStatusBanner");
+      const msg = document.getElementById("contactsVaultMsg");
+      const uMsg = document.getElementById("contactsVaultUnlockedMsg");
+      if (msg) { msg.textContent = ""; msg.className = "geo-status"; }
+      if (uMsg) { uMsg.textContent = ""; uMsg.className = "geo-status"; }
+      if (contactsUnlocked) {
+        if (lockedPane) lockedPane.style.display = "none";
+        if (unlockedPane) unlockedPane.style.display = "block";
+        if (unlockBtn) unlockBtn.style.display = "none";
+        if (lockBtn) lockBtn.style.display = "inline-flex";
+        const cnt = Array.from(contactsByDoorId.values()).filter(hasAnyContactFields).length;
+        if (banner) {
+          banner.className = "vault-status-banner is-ok";
+          banner.innerHTML = contactsSyncMode === "sheet"
+            ? `<strong>Unlocked · Google Sheet Private Contacts</strong> (${cnt} contacts synced live across your devices).`
+            : `<strong>Unlocked · Local Encrypted Browser Vault</strong> (${cnt} contacts stored AES-256 encrypted on this device; redeploy <code>google-apps-script.gs</code> then tap <strong>Push All to Sheet</strong> to sync across devices).`;
+        }
+      } else {
+        if (lockedPane) lockedPane.style.display = "block";
+        if (unlockedPane) unlockedPane.style.display = "none";
+        if (unlockBtn) unlockBtn.style.display = "inline-flex";
+        if (lockBtn) lockBtn.style.display = "none";
+        if (banner) {
+          banner.className = "vault-status-banner";
+          banner.innerHTML = "Owner, GM, and Spa Director emails and mobile numbers stay strictly out of public GitHub. Enter your passcode to unlock your private Google Sheet <strong>Contacts</strong> tab (or local AES-256 encrypted vault).";
+        }
+        const inp = document.getElementById("contactsPasscodeInput");
+        if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 40); }
+      }
+      bd.classList.add("open");
+    }
+
+    function closeContactsVaultModal() {
+      const bd = document.getElementById("contactsVaultModalBackdrop");
+      if (bd) bd.classList.remove("open");
+    }
+
+    async function unlockContactsWithPasscode(pass, silent = false) {
+      const msg = document.getElementById("contactsVaultMsg");
+      const cleanPass = String(pass || "").trim();
+      if (!cleanPass) {
+        if (msg && !silent) { msg.textContent = "Please enter your Contacts passcode."; msg.className = "geo-status err"; }
+        return false;
+      }
+      if (msg && !silent) { msg.textContent = "Checking private Google Sheet Contacts tab..."; msg.className = "geo-status"; }
+
+      let sheetResult = null;
+      try {
+        sheetResult = await postContactsAction({ action: "getContacts", passcode: cleanPass });
+      } catch (err) {
+        sheetResult = { ok: false, error: String(err), networkErr: true };
+      }
+
+      if (sheetResult && sheetResult.ok && Array.isArray(sheetResult.contacts)) {
+        contactsByDoorId = new Map();
+        sheetResult.contacts.forEach((c) => { if (c && c.doorId) contactsByDoorId.set(c.doorId, c); });
+        contactsPasscode = cleanPass;
+        contactsUnlocked = true;
+        contactsSyncMode = "sheet";
+        sessionStorage.setItem(CONTACTS_SESSION_KEY, cleanPass);
+        try { await saveContactsToLocalVault(cleanPass); } catch (_) {}
+        updateContactsVaultButtons();
+        renderPartners();
+        renderPeers();
+        if (!silent) {
+          openContactsVaultModal();
+          showToast(`Unlocked ${contactsByDoorId.size} private contacts from Google Sheet`, false);
+        }
+        return true;
+      }
+
+      // If Sheet specifically rejected the passcode (meaning Sheet IS configured with a different passcode), stop and tell user!
+      const errStr = String((sheetResult && sheetResult.error) || "");
+      if (/invalid contacts passcode/i.test(errStr)) {
+        if (msg && !silent) { msg.textContent = "Incorrect Contacts passcode (rejected by Google Sheet)."; msg.className = "geo-status err"; }
+        return false;
+      }
+
+      // Otherwise Sheet hasn't been upgraded to the Contacts tab yet -> use Local AES-256 Encrypted Vault seamlessly!
+      try {
+        const localRes = await loadContactsFromLocalVault(cleanPass);
+        contactsByDoorId = new Map();
+        localRes.list.forEach((c) => { if (c && c.doorId) contactsByDoorId.set(c.doorId, c); });
+        contactsPasscode = cleanPass;
+        contactsUnlocked = true;
+        contactsSyncMode = "local";
+        sessionStorage.setItem(CONTACTS_SESSION_KEY, cleanPass);
+        if (!localRes.found) {
+          await saveContactsToLocalVault(cleanPass);
+        }
+        updateContactsVaultButtons();
+        renderPartners();
+        renderPeers();
+        if (!silent) {
+          openContactsVaultModal();
+          showToast(localRes.found ? `Unlocked ${contactsByDoorId.size} local encrypted contacts` : "Local encrypted vault created. Import your CSV now.", false);
+        }
+        return true;
+      } catch (_) {
+        if (msg && !silent) { msg.textContent = "Incorrect passcode for the saved local encrypted vault."; msg.className = "geo-status err"; }
+        return false;
+      }
+    }
+
+    function lockContactsVault() {
+      contactsUnlocked = false;
+      contactsPasscode = "";
+      contactsSyncMode = "locked";
+      contactsByDoorId = new Map();
+      sessionStorage.removeItem(CONTACTS_SESSION_KEY);
+      updateContactsVaultButtons();
+      renderPartners();
+      renderPeers();
+      closeContactsVaultModal();
+      showToast("Contacts vault locked", false);
+    }
+
+    function parseCsvText(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ",") { row.push(cell); cell = ""; }
+          else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && next === "\n") i++;
+            row.push(cell);
+            if (row.some((v) => v.trim() !== "")) rows.push(row);
+            row = []; cell = "";
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length || row.length) {
+        row.push(cell);
+        if (row.some((v) => v.trim() !== "")) rows.push(row);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((h) => h.trim().replace(/^\uFEFF/, ""));
+      return rows.slice(1).map((r) => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h.toLowerCase()] = (r[idx] || "").trim(); });
+        return obj;
+      });
+    }
+
+    function matchImportedRowToDoor(raw) {
+      const directId = raw.doorid || raw.door_id || raw.id || "";
+      if (directId) {
+        const p = places.find((x) => x.id === directId);
+        if (p) return { doorId: p.id, doorName: p.name, territory: p.territory };
+        const pd = PEER_DOORS.find((x) => x.id === directId);
+        if (pd) return { doorId: (pd.linkedPlaceId && !pd.hasSisley) ? pd.linkedPlaceId : pd.id, doorName: pd.name, territory: pd.territory };
+      }
+      // Support Apollo / Hunter / Lusha exports matched by Website domain or Company name
+      const comp = foldText(raw.doorname || raw.company || raw["company name"] || raw.organization || raw.account || "");
+      const web = domainOf(raw.website || raw["company website"] || raw.domain || "");
+      if (web) {
+        const byDom = places.find((x) => isPartnerPlace(x) && domainOf(x.url) === web);
+        if (byDom) return { doorId: byDom.id, doorName: byDom.name, territory: byDom.territory };
+      }
+      if (comp && comp.length >= 4) {
+        const byName = places.find((x) => isPartnerPlace(x) && (foldText(x.name).includes(comp) || comp.includes(foldText(x.name).slice(0, 14))));
+        if (byName) return { doorId: byName.id, doorName: byName.name, territory: byName.territory };
+      }
+      return null;
+    }
+
+    async function handleContactsCsvFile(file) {
+      if (!file || !contactsUnlocked) return;
+      const uMsg = document.getElementById("contactsVaultUnlockedMsg");
+      if (uMsg) { uMsg.textContent = "Reading CSV..."; uMsg.className = "geo-status"; }
+      const text = await file.text();
+      const parsed = parseCsvText(text);
+      const batch = [];
+      let matched = 0;
+      const today = new Date().toISOString().slice(0, 10);
+
+      parsed.forEach((raw) => {
+        const door = matchImportedRowToDoor(raw);
+        if (!door) return;
+        const firstLast = [raw["first name"] || raw.firstname || "", raw["last name"] || raw.lastname || ""].filter(Boolean).join(" ").trim();
+        const contactName = raw.contactname || raw["contact name"] || raw.name || raw["full name"] || firstLast || "";
+        const role = raw.role || raw.title || raw["job title"] || raw.position || "";
+        const email = raw.email || raw["work email"] || raw["direct email"] || "";
+        const deptEmail = raw.deptemail || raw["dept email"] || raw["department email"] || "";
+        const mobile = raw.mobile || raw["mobile phone"] || raw["direct phone"] || raw["cell phone"] || "";
+        const whatsapp = raw.whatsapp || raw["whatsapp number"] || "";
+        const deskPhone = raw.deskphone || raw["desk phone"] || raw.phone || "";
+        const source = raw.source || "CSV Import";
+        const verifiedDate = raw.verifieddate || raw["verified date"] || today;
+        const notes = raw.notes || "";
+
+        const prev = contactsByDoorId.get(door.doorId) || {};
+        const merged = {
+          doorId: door.doorId,
+          doorName: door.doorName,
+          territory: door.territory,
+          contactName: contactName || prev.contactName || "",
+          role: role || prev.role || "",
+          email: email || prev.email || "",
+          mobile: mobile || prev.mobile || "",
+          whatsapp: whatsapp || prev.whatsapp || "",
+          deptEmail: deptEmail || prev.deptEmail || "",
+          deskPhone: deskPhone || prev.deskPhone || "",
+          source: source || prev.source || "",
+          verifiedDate: verifiedDate || prev.verifiedDate || today,
+          notes: notes || prev.notes || ""
+        };
+        if (hasAnyContactFields(merged)) {
+          contactsByDoorId.set(door.doorId, merged);
+          batch.push(merged);
+          matched++;
+        }
+      });
+
+      await saveContactsToLocalVault(contactsPasscode);
+      if (contactsSyncMode === "sheet" && batch.length > 0) {
+        if (uMsg) uMsg.textContent = `Pushing ${batch.length} contacts to Google Sheet...`;
+        const res = await postContactsAction({ action: "bulkUpsertContacts", passcode: contactsPasscode, contacts: batch });
+        if (res && res.ok) {
+          if (uMsg) { uMsg.textContent = `Imported & synced ${matched} contacts to Google Sheet Contacts tab.`; uMsg.className = "geo-status ok"; }
+        } else {
+          if (uMsg) { uMsg.textContent = `Imported ${matched} contacts locally (Sheet push failed: ${(res && res.error) || "unknown"}).`; uMsg.className = "geo-status err"; }
+        }
+      } else {
+        if (uMsg) { uMsg.textContent = `Imported ${matched} contacts into encrypted local vault (matched from ${parsed.length} CSV rows).`; uMsg.className = "geo-status ok"; }
+      }
+      updateContactsVaultButtons();
+      renderPartners();
+      renderPeers();
+      openContactsVaultModal();
+      showToast(`Imported ${matched} door contacts`, false);
+    }
+
+    function exportContactsCsv() {
+      if (!contactsUnlocked) return;
+      const cols = ["doorId", "doorName", "territory", "contactName", "role", "email", "mobile", "whatsapp", "deptEmail", "deskPhone", "source", "verifiedDate", "notes"];
+      const escCsv = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
+      const lines = [cols.join(",")];
+      contactsByDoorId.forEach((c) => {
+        lines.push(cols.map((k) => escCsv(c[k] || "")).join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `sisley-private-contacts-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    function openContactEditModal(doorId, doorName, territory) {
+      if (!contactsUnlocked) { openContactsVaultModal(); return; }
+      editingContactDoor = { doorId, doorName, territory };
+      const c = contactsByDoorId.get(doorId) || {};
+      const sub = document.getElementById("contactEditDoorSub");
+      if (sub) sub.textContent = `${doorName} (${territory})`;
+      document.getElementById("cNameInput").value = c.contactName || "";
+      document.getElementById("cRoleInput").value = c.role || "";
+      document.getElementById("cEmailInput").value = c.email || "";
+      document.getElementById("cDeptEmailInput").value = c.deptEmail || "";
+      document.getElementById("cMobileInput").value = c.mobile || "";
+      document.getElementById("cWhatsappInput").value = c.whatsapp || "";
+      document.getElementById("cSourceInput").value = c.source || "";
+      document.getElementById("cNotesInput").value = c.notes || "";
+      const delBtn = document.getElementById("contactEditDeleteBtn");
+      if (delBtn) delBtn.style.display = hasAnyContactFields(c) ? "inline-flex" : "none";
+      document.getElementById("contactEditModalBackdrop").classList.add("open");
+    }
+
+    function closeContactEditModal() {
+      editingContactDoor = null;
+      document.getElementById("contactEditModalBackdrop").classList.remove("open");
+    }
+
+    async function saveEditedContact() {
+      if (!editingContactDoor || !contactsUnlocked) return;
+      const { doorId, doorName, territory } = editingContactDoor;
+      const prev = contactsByDoorId.get(doorId) || {};
+      const contact = {
+        doorId,
+        doorName,
+        territory,
+        contactName: document.getElementById("cNameInput").value.trim(),
+        role: document.getElementById("cRoleInput").value.trim(),
+        email: document.getElementById("cEmailInput").value.trim(),
+        deptEmail: document.getElementById("cDeptEmailInput").value.trim(),
+        mobile: document.getElementById("cMobileInput").value.trim(),
+        whatsapp: document.getElementById("cWhatsappInput").value.trim(),
+        deskPhone: prev.deskPhone || "",
+        source: document.getElementById("cSourceInput").value.trim() || "Operator entry",
+        verifiedDate: new Date().toISOString().slice(0, 10),
+        notes: document.getElementById("cNotesInput").value.trim()
+      };
+      contactsByDoorId.set(doorId, contact);
+      await saveContactsToLocalVault(contactsPasscode);
+      if (contactsSyncMode === "sheet") {
+        postContactsAction({ action: "upsertContact", passcode: contactsPasscode, contact }).catch(() => {});
+      }
+      updateContactsVaultButtons();
+      renderPartners();
+      renderPeers();
+      closeContactEditModal();
+      showToast(`Saved contact for ${doorName}`, false);
+    }
+
+    async function deleteEditedContact() {
+      if (!editingContactDoor || !contactsUnlocked) return;
+      const { doorId, doorName } = editingContactDoor;
+      contactsByDoorId.delete(doorId);
+      await saveContactsToLocalVault(contactsPasscode);
+      if (contactsSyncMode === "sheet") {
+        postContactsAction({ action: "deleteContact", passcode: contactsPasscode, doorId }).catch(() => {});
+      }
+      updateContactsVaultButtons();
+      renderPartners();
+      renderPeers();
+      closeContactEditModal();
+      showToast(`Removed contact for ${doorName}`, false);
+    }
+
+    document.addEventListener("click", (e) => {
+      const openBtn = e.target && e.target.closest ? e.target.closest("[data-open-contacts-vault]") : null;
+      if (openBtn) {
+        e.preventDefault();
+        openContactsVaultModal();
+        return;
+      }
+      const editBtn = e.target && e.target.closest ? e.target.closest("[data-edit-contact-door]") : null;
+      if (editBtn) {
+        e.preventDefault();
+        openContactEditModal(
+          editBtn.getAttribute("data-edit-contact-door"),
+          editBtn.getAttribute("data-edit-contact-name") || "",
+          editBtn.getAttribute("data-edit-contact-terr") || ""
+        );
+      }
+    });
+    document.getElementById("contactsVaultCancelBtn").addEventListener("click", closeContactsVaultModal);
+    document.getElementById("contactsVaultModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "contactsVaultModalBackdrop") closeContactsVaultModal();
+    });
+    document.getElementById("contactsVaultUnlockBtn").addEventListener("click", () => {
+      unlockContactsWithPasscode(document.getElementById("contactsPasscodeInput").value, false);
+    });
+    document.getElementById("contactsPasscodeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        unlockContactsWithPasscode(e.currentTarget.value, false);
+      }
+    });
+    document.getElementById("contactsLockBtn").addEventListener("click", lockContactsVault);
+    document.getElementById("contactsImportCsvBtn").addEventListener("click", () => {
+      document.getElementById("contactsCsvFileInput").click();
+    });
+    document.getElementById("contactsCsvFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleContactsCsvFile(file);
+      e.target.value = "";
+    });
+    document.getElementById("contactsExportCsvBtn").addEventListener("click", exportContactsCsv);
+    document.getElementById("contactsSyncSheetBtn").addEventListener("click", async () => {
+      const uMsg = document.getElementById("contactsVaultUnlockedMsg");
+      if (!contactsUnlocked) return;
+      const list = Array.from(contactsByDoorId.values()).filter(hasAnyContactFields);
+      if (uMsg) { uMsg.textContent = `Pushing ${list.length} contacts to Google Sheet...`; uMsg.className = "geo-status"; }
+      const res = await postContactsAction({ action: "bulkUpsertContacts", passcode: contactsPasscode, contacts: list });
+      if (res && res.ok) {
+        contactsSyncMode = "sheet";
+        openContactsVaultModal();
+        const uMsg2 = document.getElementById("contactsVaultUnlockedMsg");
+        if (uMsg2) { uMsg2.textContent = `Synced ${res.count || list.length} contacts to your private Google Sheet Contacts tab.`; uMsg2.className = "geo-status ok"; }
+        showToast("Private contacts synced to Google Sheet", false);
+      } else {
+        if (uMsg) { uMsg.textContent = (res && res.error) || "Google Sheet Contacts tab not deployed yet. See 60-Second Cloud Setup below."; uMsg.className = "geo-status err"; }
+      }
+    });
+    document.getElementById("contactEditCancelBtn").addEventListener("click", closeContactEditModal);
+    document.getElementById("contactEditModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "contactEditModalBackdrop") closeContactEditModal();
+    });
+    document.getElementById("contactEditSaveBtn").addEventListener("click", saveEditedContact);
+    document.getElementById("contactEditDeleteBtn").addEventListener("click", deleteEditedContact);
+
     // Boot
     const init = loadInitialPlaces();
     places = init.list;
@@ -10683,6 +11496,10 @@ function doPost(e) {
     syncMapLayerMode();
     syncMapReturnBar();
     updateScrollSpy();
+    const savedSessionPass = sessionStorage.getItem(CONTACTS_SESSION_KEY);
+    if (savedSessionPass) {
+      unlockContactsWithPasscode(savedSessionPass, true);
+    }
 
     if (init.fromShareLink) {
       showToast("Loaded shared edits from WhatsApp link", false);
