@@ -2965,6 +2965,114 @@
       height: 54px;
       cursor: default;
     }
+    .contact-avatar.has-photo {
+      cursor: zoom-in;
+    }
+    .contact-avatar.has-photo:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    /* Contact Portrait Hover Peek & Full Lightbox (top-level on body, zero layout shift) */
+    .contact-photo-peek {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 2100;
+      width: 204px;
+      padding: 8px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.52);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      display: none;
+    }
+    [data-theme="light"] .contact-photo-peek {
+      box-shadow: 0 18px 40px rgba(24, 23, 21, 0.2);
+    }
+    .contact-photo-peek.open {
+      display: block;
+    }
+    .contact-photo-peek.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .contact-photo-peek img {
+      width: 186px;
+      height: 186px;
+      object-fit: cover;
+      object-position: 50% 18%;
+      border-radius: 10px;
+      display: block;
+      background: var(--bg);
+    }
+    .contact-photo-peek-cap {
+      margin-top: 6px;
+      padding: 0 2px;
+    }
+    .contact-photo-peek-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .contact-photo-peek-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .contact-lightbox-backdrop {
+      z-index: 1350;
+    }
+    .modal.modal-lightbox {
+      max-width: 440px;
+    }
+    .contact-lightbox-stage {
+      background: var(--bg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+    .contact-lightbox-stage img {
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+      display: block;
+    }
+    [data-theme="light"] .contact-lightbox-stage img {
+      box-shadow: 0 12px 28px rgba(24, 23, 21, 0.16);
+    }
+    .contact-lightbox-meta {
+      padding: 12px 16px 6px;
+    }
+    .contact-lightbox-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .contact-lightbox-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
     .contact-avatar img {
       width: 100%;
       height: 100%;
@@ -5288,7 +5396,7 @@
           <div class="contact-avatar is-lg is-person" id="cPhotoPreviewWrap" aria-label="Contact photo preview"></div>
           <div class="contact-photo-controls">
             <div class="contact-photo-btns">
-              <button class="btn-secondary" id="cPhotoUploadBtn" type="button" style="padding:4px 9px;font-size:11.5px" title="Upload an image file (auto-resized to 96x96 ~4 KB for fast Google Sheet storage)">Upload Photo</button>
+              <button class="btn-secondary" id="cPhotoUploadBtn" type="button" style="padding:4px 9px;font-size:11.5px" title="Upload an image file (auto-resized to 220x220 ~12 KB for crisp zoom &amp; fast Google Sheet storage)">Upload Photo</button>
               <input type="file" id="cPhotoFileInput" accept="image/*" style="display:none" />
               <a class="btn-secondary" id="cPhotoFindLink" href="https://www.google.com/imghp" target="_blank" rel="noopener" style="padding:4px 9px;font-size:11.5px;text-decoration:none" title="Search Google Images for this executive's portrait, then copy &amp; press Cmd+V here">Find Photo &nearr;</a>
               <button class="btn-secondary" id="cPhotoClearBtn" type="button" style="padding:4px 9px;font-size:11.5px;display:none" title="Remove photo and show placeholder avatar">Clear</button>
@@ -5453,6 +5561,39 @@
       </div>
       <div class="modal-footer">
         <button class="btn-primary" id="closeHelpBtn" type="button" title="Close this help guide">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Portrait Hover Peek (desktop 180ms hover intent) -->
+  <div class="contact-photo-peek" id="contactPhotoHoverPeek" role="tooltip" aria-hidden="true">
+    <img id="contactPhotoPeekImg" alt="" referrerpolicy="no-referrer" onerror="if(typeof hideContactPhotoPeek==='function')hideContactPhotoPeek();" />
+    <div class="contact-photo-peek-cap">
+      <div class="contact-photo-peek-name" id="contactPhotoPeekName"></div>
+      <div class="contact-photo-peek-sub" id="contactPhotoPeekSub"></div>
+    </div>
+  </div>
+
+  <!-- Contact Portrait Full Lightbox (click/tap from cards, popups, dossier, or Edit Door Contact) -->
+  <div class="modal-backdrop contact-lightbox-backdrop" id="contactPhotoLightboxBackdrop" role="dialog" aria-modal="true" aria-labelledby="contactLightboxTitle">
+    <div class="modal modal-lightbox">
+      <div class="detail-modal-header">
+        <div class="detail-modal-title-group">
+          <h3 id="contactLightboxTitle">Contact Portrait</h3>
+        </div>
+        <button class="detail-close-x" id="contactLightboxCloseX" type="button" aria-label="Close portrait" title="Close portrait (Esc)">&times;</button>
+      </div>
+      <div class="contact-lightbox-stage">
+        <img id="contactLightboxImg" alt="Contact portrait" referrerpolicy="no-referrer" />
+      </div>
+      <div class="contact-lightbox-meta">
+        <div class="contact-lightbox-name" id="contactLightboxName"></div>
+        <div class="contact-lightbox-sub" id="contactLightboxSub"></div>
+      </div>
+      <div class="modal-footer">
+        <a class="btn-secondary" id="contactLightboxOpenOrig" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none" title="Open the full original photo URL in a new tab">Open Original &nearr;</a>
+        <button class="btn-secondary spacer" id="contactLightboxEditBtn" type="button" style="display:none" title="Change photo or edit this contact's details">Edit Photo</button>
+        <button class="btn-primary" id="contactLightboxDoneBtn" type="button" title="Close portrait (Esc)">Close</button>
       </div>
     </div>
   </div>
@@ -7635,6 +7776,11 @@ function doPost(e) {
         }
       }
       if (e.key !== "Escape") return;
+      const photoLb = document.getElementById("contactPhotoLightboxBackdrop");
+      if (photoLb && photoLb.classList.contains("open")) {
+        if (typeof closeContactPhotoLightbox === "function") closeContactPhotoLightbox();
+        return;
+      }
       const openList = document.querySelector(".suggest-list.open");
       if (openList) {
         if (typeof closeAllSuggestLists === "function") closeAllSuggestLists();
@@ -12888,14 +13034,17 @@ function doPost(e) {
       const safePhoto = safePhotoSrc(c.photoUrl);
       const avCls = `contact-avatar ${hasPerson ? "is-person" : "is-dept"}${safePhoto ? " has-photo" : ""}`;
       const avTitle = safePhoto
-        ? `Click to change photo or edit contact for ${c.contactName || doorName}`
+        ? `Hover to preview or click to enlarge portrait of ${c.contactName || doorName}`
         : `No photo saved yet - click to paste (Cmd+V) or upload a portrait for ${c.contactName || doorName}`;
+      const photoDataAttrs = safePhoto
+        ? ` data-photo-url="${esc(safePhoto)}" data-photo-name="${esc(c.contactName || doorName)}" data-photo-role="${esc(c.role || "")}" data-photo-door="${esc(doorName)}" data-photo-terr="${esc(territory)}" data-photo-door-id="${esc(doorId)}"`
+        : "";
 
       return `
         <div class="contact-card-box">
           <div class="contact-card-head">
             <div class="contact-person-wrap">
-              <button class="${avCls}" type="button" data-edit-contact-door="${esc(doorId)}" data-edit-contact-name="${esc(doorName)}" data-edit-contact-terr="${esc(territory)}" title="${esc(avTitle)}" aria-label="${esc(avTitle)}">${renderAvatarInnerHtml(c.contactName, safePhoto)}</button>
+              <button class="${avCls}" type="button" data-edit-contact-door="${esc(doorId)}" data-edit-contact-name="${esc(doorName)}" data-edit-contact-terr="${esc(territory)}"${photoDataAttrs} title="${esc(avTitle)}" aria-label="${esc(avTitle)}">${renderAvatarInnerHtml(c.contactName, safePhoto)}</button>
               <div class="contact-person-meta">
                 <div class="contact-person-name">${esc(c.contactName || "Official Department Contact")}</div>
                 ${c.role ? `<div class="contact-person-role">${esc(c.role)}</div>` : ""}
@@ -13326,10 +13475,25 @@ function doPost(e) {
       const findLink = document.getElementById("cPhotoFindLink");
       if (!wrap || !urlInp) return;
       const cName = nameInp ? nameInp.value.trim() : "";
+      const cRole = (document.getElementById("cRoleInput") || {}).value ? document.getElementById("cRoleInput").value.trim() : "";
       const pUrl = safePhotoSrc(urlInp.value);
       const hasPerson = Boolean(cName);
       wrap.className = `contact-avatar is-lg ${hasPerson ? "is-person" : "is-dept"}${pUrl ? " has-photo" : ""}`;
       wrap.innerHTML = renderAvatarInnerHtml(cName, pUrl);
+      if (pUrl) {
+        wrap.setAttribute("data-photo-url", pUrl);
+        wrap.setAttribute("data-photo-name", cName || (editingContactDoor ? editingContactDoor.doorName : "Contact"));
+        wrap.setAttribute("data-photo-role", cRole);
+        wrap.setAttribute("data-photo-door", editingContactDoor ? editingContactDoor.doorName : "");
+        wrap.setAttribute("data-photo-terr", editingContactDoor ? editingContactDoor.territory : "");
+        wrap.setAttribute("data-photo-in-edit", "1");
+        wrap.setAttribute("title", "Hover to preview or click to enlarge portrait");
+        wrap.setAttribute("role", "button");
+        wrap.setAttribute("tabindex", "0");
+      } else {
+        ["data-photo-url", "data-photo-name", "data-photo-role", "data-photo-door", "data-photo-terr", "data-photo-in-edit", "role", "tabindex"].forEach((a) => wrap.removeAttribute(a));
+        wrap.setAttribute("title", "Paste an image (Cmd+V) or upload a portrait");
+      }
       if (clearBtn) clearBtn.style.display = pUrl ? "inline-flex" : "none";
       if (findLink && editingContactDoor) {
         const cleanPerson = cName.split("/")[0].replace(/\([^)]*\)/g, "").trim();
@@ -13347,7 +13511,7 @@ function doPost(e) {
           const img = new Image();
           img.onerror = () => reject(new Error("Unsupported image format"));
           img.onload = () => {
-            const size = 96;
+            const size = 220;
             const canvas = document.createElement("canvas");
             canvas.width = size;
             canvas.height = size;
@@ -13357,7 +13521,7 @@ function doPost(e) {
             // Top-weighted crop (20% from top) so faces are never sliced off
             const sy = Math.max(0, (img.height - minDim) * 0.2);
             ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-            resolve(canvas.toDataURL("image/jpeg", 0.82));
+            resolve(canvas.toDataURL("image/jpeg", 0.84));
           };
           img.src = reader.result;
         };
@@ -13438,11 +13602,155 @@ function doPost(e) {
       showToast(`Removed contact for ${doorName}`, false);
     }
 
+    // Contact Portrait Hover Peek (180ms intent) & Full Lightbox Controller
+    const photoPeekEl = document.getElementById("contactPhotoHoverPeek");
+    const photoPeekImgEl = document.getElementById("contactPhotoPeekImg");
+    const photoPeekNameEl = document.getElementById("contactPhotoPeekName");
+    const photoPeekSubEl = document.getElementById("contactPhotoPeekSub");
+    const photoLbBackdropEl = document.getElementById("contactPhotoLightboxBackdrop");
+    let photoPeekTimer = null;
+    let photoPeekAnchor = null;
+    let photoLbContext = null;
+
+    function hideContactPhotoPeek() {
+      if (photoPeekTimer) { clearTimeout(photoPeekTimer); photoPeekTimer = null; }
+      photoPeekAnchor = null;
+      if (!photoPeekEl) return;
+      photoPeekEl.classList.remove("visible", "open");
+      photoPeekEl.setAttribute("aria-hidden", "true");
+    }
+
+    function showContactPhotoPeekFor(anchorEl) {
+      if (!photoPeekEl || !anchorEl || !anchorEl.classList.contains("has-photo")) return;
+      if (photoLbBackdropEl && photoLbBackdropEl.classList.contains("open")) return;
+      const url = safePhotoSrc(anchorEl.getAttribute("data-photo-url"));
+      if (!url) return;
+      const name = anchorEl.getAttribute("data-photo-name") || "";
+      const role = anchorEl.getAttribute("data-photo-role") || "";
+      const door = anchorEl.getAttribute("data-photo-door") || "";
+      if (photoPeekImgEl) photoPeekImgEl.src = url;
+      if (photoPeekNameEl) photoPeekNameEl.textContent = name || door || "Contact Portrait";
+      if (photoPeekSubEl) photoPeekSubEl.textContent = role || door;
+
+      photoPeekEl.classList.add("open");
+      const r = anchorEl.getBoundingClientRect();
+      const pw = photoPeekEl.offsetWidth || 204;
+      const ph = photoPeekEl.offsetHeight || 242;
+      const pad = 12;
+      let left = r.right + 12;
+      if (left + pw > window.innerWidth - pad) {
+        left = r.left - pw - 12;
+      }
+      left = Math.max(pad, Math.min(window.innerWidth - pw - pad, left));
+      let top = r.top - 24;
+      if (top + ph > window.innerHeight - pad) {
+        top = window.innerHeight - ph - pad;
+      }
+      top = Math.max(pad, top);
+      photoPeekEl.style.left = `${Math.round(left)}px`;
+      photoPeekEl.style.top = `${Math.round(top)}px`;
+      photoPeekEl.setAttribute("aria-hidden", "false");
+      requestAnimationFrame(() => {
+        if (photoPeekAnchor === anchorEl) photoPeekEl.classList.add("visible");
+      });
+    }
+
+    function openContactPhotoLightboxFromEl(el) {
+      if (!photoLbBackdropEl || !el || !el.classList.contains("has-photo")) return;
+      const url = safePhotoSrc(el.getAttribute("data-photo-url"));
+      if (!url) return;
+      hideContactPhotoPeek();
+      const name = el.getAttribute("data-photo-name") || "";
+      const role = el.getAttribute("data-photo-role") || "";
+      const door = el.getAttribute("data-photo-door") || "";
+      const terr = el.getAttribute("data-photo-terr") || "";
+      const doorId = el.getAttribute("data-photo-door-id") || el.getAttribute("data-edit-contact-door") || "";
+      const inEdit = el.getAttribute("data-photo-in-edit") === "1";
+
+      photoLbContext = { doorId, door, terr };
+      const imgEl = document.getElementById("contactLightboxImg");
+      const nameEl = document.getElementById("contactLightboxName");
+      const subEl = document.getElementById("contactLightboxSub");
+      const origLink = document.getElementById("contactLightboxOpenOrig");
+      const editBtn = document.getElementById("contactLightboxEditBtn");
+
+      if (imgEl) {
+        imgEl.src = url;
+        imgEl.alt = name ? `Portrait of ${name}` : "Contact portrait";
+      }
+      if (nameEl) nameEl.textContent = name || door || "Contact Portrait";
+      const subParts = [];
+      if (role) subParts.push(role);
+      if (door) subParts.push(terr ? `${door} (${terr})` : door);
+      if (subEl) subEl.textContent = subParts.join(" · ");
+
+      const isHttp = /^https?:\/\//i.test(url);
+      if (origLink) {
+        origLink.style.display = isHttp ? "inline-flex" : "none";
+        if (isHttp) origLink.href = url;
+      }
+      if (editBtn) {
+        editBtn.style.display = (!inEdit && doorId) ? "inline-flex" : "none";
+      }
+      photoLbBackdropEl.classList.add("open");
+    }
+
+    function closeContactPhotoLightbox() {
+      if (photoLbBackdropEl) photoLbBackdropEl.classList.remove("open");
+      photoLbContext = null;
+    }
+
+    if (photoLbBackdropEl) {
+      photoLbBackdropEl.addEventListener("click", (e) => {
+        if (e.target === photoLbBackdropEl) closeContactPhotoLightbox();
+      });
+      document.getElementById("contactLightboxCloseX").addEventListener("click", closeContactPhotoLightbox);
+      document.getElementById("contactLightboxDoneBtn").addEventListener("click", closeContactPhotoLightbox);
+      document.getElementById("contactLightboxEditBtn").addEventListener("click", () => {
+        const ctx = photoLbContext;
+        closeContactPhotoLightbox();
+        if (ctx && ctx.doorId) openContactEditModal(ctx.doorId, ctx.door || "", ctx.terr || "");
+      });
+    }
+
+    document.addEventListener("mouseover", (e) => {
+      if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
+      const av = e.target && e.target.closest ? e.target.closest(".contact-avatar.has-photo[data-photo-url]") : null;
+      if (!av || av === photoPeekAnchor) return;
+      hideContactPhotoPeek();
+      photoPeekAnchor = av;
+      photoPeekTimer = setTimeout(() => {
+        if (photoPeekAnchor === av) showContactPhotoPeekFor(av);
+      }, 180);
+    });
+    document.addEventListener("mouseout", (e) => {
+      if (!photoPeekAnchor) return;
+      const leaving = e.target && e.target.closest ? e.target.closest(".contact-avatar.has-photo[data-photo-url]") : null;
+      if (leaving !== photoPeekAnchor) return;
+      const into = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".contact-avatar.has-photo[data-photo-url]") : null;
+      if (into === photoPeekAnchor) return;
+      hideContactPhotoPeek();
+    });
+    window.addEventListener("scroll", hideContactPhotoPeek, { passive: true });
+    document.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && document.activeElement && document.activeElement.id === "cPhotoPreviewWrap" && document.activeElement.classList.contains("has-photo")) {
+        e.preventDefault();
+        openContactPhotoLightboxFromEl(document.activeElement);
+      }
+    });
+
     document.addEventListener("click", (e) => {
       const openBtn = e.target && e.target.closest ? e.target.closest("[data-open-contacts-vault]") : null;
       if (openBtn) {
         e.preventDefault();
         openContactsVaultModal();
+        return;
+      }
+      const photoAvatar = e.target && e.target.closest ? e.target.closest(".contact-avatar.has-photo[data-photo-url]") : null;
+      if (photoAvatar) {
+        e.preventDefault();
+        e.stopPropagation();
+        openContactPhotoLightboxFromEl(photoAvatar);
         return;
       }
       const editBtn = e.target && e.target.closest ? e.target.closest("[data-edit-contact-door]") : null;
@@ -13510,7 +13818,7 @@ function doPost(e) {
         const dataUrl = await compressImageBlobToAvatarDataUrl(f);
         document.getElementById("cPhotoUrlInput").value = dataUrl;
         updateContactPhotoPreview();
-        showToast("Photo resized to 96x96 and ready to save", false);
+        showToast("Photo resized to 220x220 and ready to save", false);
       } catch (_) {
         showToast("Could not read that image file", true);
       }
@@ -13522,6 +13830,7 @@ function doPost(e) {
     });
     document.getElementById("cPhotoUrlInput").addEventListener("input", updateContactPhotoPreview);
     document.getElementById("cNameInput").addEventListener("input", updateContactPhotoPreview);
+    document.getElementById("cRoleInput").addEventListener("input", updateContactPhotoPreview);
     document.addEventListener("paste", async (e) => {
       const modal = document.getElementById("contactEditModalBackdrop");
       if (!modal || !modal.classList.contains("open")) return;
@@ -13535,7 +13844,7 @@ function doPost(e) {
         const dataUrl = await compressImageBlobToAvatarDataUrl(blob);
         document.getElementById("cPhotoUrlInput").value = dataUrl;
         updateContactPhotoPreview();
-        showToast("Pasted portrait resized to 96x96 (ready to save)", false);
+        showToast("Pasted portrait resized to 220x220 (ready to save)", false);
       } catch (_) {
         showToast("Could not process pasted image", true);
       }
