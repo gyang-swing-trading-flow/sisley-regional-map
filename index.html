@@ -356,7 +356,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.52);
-      z-index: 80;
+      z-index: 900;
     }
     .sidebar-backdrop.open { display: block; }
     .brand-row {
@@ -4228,7 +4228,7 @@
     @media (max-width: 960px) {
       .toc-sidebar {
         display: flex;
-        z-index: 90;
+        z-index: 950;
         width: 278px;
         max-width: 84vw;
         transform: translateX(-105%);
@@ -4738,6 +4738,389 @@
         padding: 0 7px;
       }
     }
+
+    /* ================= OPTION 2: NATIVE-FEEL SMARTPHONE REDESIGN (P1 to P7, <= 720px ONLY; DESKTOP >= 961px UNTOUCHED) ================= */
+    .mobile-app-title,
+    .mobile-app-actions,
+    .mobile-fab-map,
+    .store-mobile-toggle {
+      display: none;
+    }
+    .store-filters-body {
+      display: contents;
+    }
+    @media (max-width: 720px) {
+      /* P1: Clean 52px Native Top App Bar + Hide Redundant Desktop Hero */
+      .mobile-toc {
+        height: 52px;
+        padding: 6px 12px;
+        gap: 8px;
+        z-index: 640;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      [data-theme="dark"] .mobile-toc {
+        background: rgba(19, 22, 28, 0.94);
+      }
+      .mobile-toc-scroll { display: none; }
+      .mobile-app-title {
+        display: block;
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 14.5px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mobile-app-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .mobile-top-btn {
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .mobile-top-btn.is-icon-only {
+        width: 32px;
+        padding: 0;
+      }
+      .mobile-top-btn.is-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+      .page-header { display: none; }
+      .main {
+        padding: 10px 10px calc(118px + env(safe-area-inset-bottom));
+      }
+      section.dir-section { scroll-margin-top: 60px; }
+
+      /* P5: Transform View Switcher into Fixed Native Bottom Tab Bar + Floating Up-to-Map Pill */
+      .sticky-view-bar {
+        position: fixed;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 640;
+        margin: 0;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        border-top: 1px solid var(--border);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+      }
+      [data-theme="dark"] .sticky-view-bar {
+        background: rgba(19, 22, 28, 0.96);
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.42);
+      }
+      .sticky-view-bar .control-row {
+        gap: 0;
+        padding: 0;
+      }
+      .sticky-view-bar .row-label,
+      .sticky-view-bar .sticky-view-right {
+        display: none;
+      }
+      .sticky-view-bar .mode-switch {
+        width: 100%;
+        background: transparent;
+        border: none;
+        padding: 0;
+        gap: 4px;
+      }
+      .sticky-view-bar .mode-btn {
+        flex: 1 1 0;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 3px;
+        padding: 6px 4px;
+        border-radius: 10px;
+        font-size: 11px;
+        line-height: 1.1;
+        min-height: 44px;
+      }
+      .sticky-view-bar .mode-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      .sticky-view-bar .mode-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .map-card {
+        border-radius: var(--radius);
+        border-top: 1px solid var(--border);
+      }
+      .mobile-fab-map {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        position: fixed;
+        right: 12px;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        z-index: 635;
+        height: 36px;
+        padding: 0 13px;
+        border-radius: 999px;
+        border: 1px solid rgba(216, 162, 68, 0.55);
+        background: rgba(21, 24, 29, 0.92);
+        color: var(--accent);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+      }
+      [data-theme="light"] .mobile-fab-map {
+        background: rgba(255, 255, 255, 0.95);
+        border-color: rgba(138, 93, 14, 0.42);
+        box-shadow: 0 6px 18px rgba(24, 23, 21, 0.16);
+      }
+      .mobile-fab-map.visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+      .toast {
+        bottom: calc(76px + env(safe-area-inset-bottom));
+        left: 12px;
+        right: 12px;
+        max-width: none;
+      }
+
+      /* P2: Single-Row Horizontal Scroll Carousels + Collapsible Store Map Filters */
+      .controls-bar {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      #mapZoomRow {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding-right: 10px;
+      }
+      #mapZoomRow::-webkit-scrollbar { display: none; }
+      #mapZoomRow .row-label { display: none; }
+      #mapZoomRow .chip-region {
+        flex: 0 0 auto;
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+      .store-mobile-toggle {
+        display: flex;
+      }
+      .store-mobile-toggle.mode-panel-hidden {
+        display: none;
+      }
+      .store-filters-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .store-filters-body.mobile-collapsed {
+        display: none;
+      }
+      #storeFilterRow,
+      #huntPresetsBar,
+      #sec-markets .control-row,
+      #peerBrandChipsRow,
+      #sec-peers .control-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding-right: 10px;
+      }
+      #storeFilterRow::-webkit-scrollbar,
+      #huntPresetsBar::-webkit-scrollbar,
+      #sec-markets .control-row::-webkit-scrollbar,
+      #peerBrandChipsRow::-webkit-scrollbar,
+      #sec-peers .control-row::-webkit-scrollbar {
+        display: none;
+      }
+      #storeFilterRow .row-label,
+      #huntPresetsBar .row-label,
+      #sec-markets .control-row .row-label,
+      #peerBrandChipsRow .row-label,
+      #sec-peers .control-row .row-label {
+        flex: 0 0 auto;
+        min-width: auto;
+        margin-right: 2px;
+      }
+      #storeFilterRow .chip,
+      #huntPresetsBar .hunt-preset-chip,
+      #sec-markets .control-row .chip,
+      #peerBrandChipsRow .chip,
+      #sec-peers .control-row .chip {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+      #huntPresetsBar {
+        padding-bottom: 6px;
+      }
+
+      /* P3: Compact 2x2 KPI Strip & Streamlined Section Headers */
+      .stats-strip {
+        gap: 8px;
+        margin: 10px 0 14px;
+      }
+      .stat-card {
+        padding: 10px 11px;
+        gap: 3px;
+        min-height: 68px;
+      }
+      .stat-num {
+        font-size: 21px;
+        line-height: 1.1;
+      }
+      .stat-label {
+        font-size: 11.5px;
+        line-height: 1.25;
+      }
+      .stat-action-btn {
+        display: none;
+      }
+      .stat-card-bg-icon {
+        width: 56px;
+        height: 56px;
+        right: -8px;
+        bottom: -10px;
+      }
+      .section-head {
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .section-head h2 {
+        font-size: 18.5px;
+        line-height: 1.25;
+      }
+      .section-note {
+        display: none;
+      }
+      .section-head-actions {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+      }
+      .section-head-actions::-webkit-scrollbar { display: none; }
+      .section-head-actions button {
+        flex: 0 0 auto;
+        padding: 6px 8px;
+        font-size: 11.5px;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .market-controls {
+        padding: 10px;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      /* P6: True Compact Mobile List Rows & Tighter Cards */
+      .partner-list-row {
+        padding: 9px 11px;
+        gap: 6px 6px;
+        align-items: center;
+      }
+      .partner-list-row td.plist-rank {
+        padding-top: 0;
+        font-size: 11px;
+      }
+      .partner-list-row td.plist-main {
+        flex: 1 1 calc(100% - 150px);
+        min-width: 130px;
+      }
+      .partner-list-row td.plist-type-cell {
+        display: none;
+      }
+      .partner-list-row td.plist-fit-cell,
+      .partner-list-row td.plist-g-cell,
+      .partner-list-row td.plist-hearts-cell,
+      .partner-list-row td.plist-act-cell {
+        margin-top: 0;
+      }
+      .partner-list-row td.plist-hearts-cell .heart-btn {
+        width: 18px;
+        height: 18px;
+        font-size: 13px;
+      }
+      .partner-list-row td.plist-brands-cell .peer-brand-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .partner-list-row td.plist-brands-cell .peer-brand-row::-webkit-scrollbar {
+        display: none;
+      }
+      .partner-list-row td.plist-brands-cell .peer-brand-pill {
+        flex: 0 0 auto;
+      }
+      .partner-card {
+        padding: 12px;
+        gap: 8px;
+      }
+      .partner-card:not(.in-detail-modal) .partner-notes {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* P7: Map Legend & Attribution Clearance */
+      .map-legend {
+        bottom: 24px;
+        left: 8px;
+        padding: 4px 8px;
+        max-width: calc(100% - 20px);
+      }
+      .leaflet-control-attribution {
+        font-size: 9px !important;
+        line-height: 1.25 !important;
+        padding: 1px 5px !important;
+      }
+      .kpi-update-alert {
+        bottom: 26px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -4844,7 +5227,7 @@
     </div>
   </aside>
 
-  <!-- Sticky Horizontal Top TOC (Mobile) with Drawer Menu Button -->
+  <!-- Sticky Top App Bar (Mobile <= 720px) / Horizontal TOC (Tablet 721-960px) -->
   <nav class="mobile-toc" id="mobileToc" aria-label="Sections">
     <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open full sidebar menu" title="Open sidebar menu (legend, counts, actions, and Advanced tools)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4856,6 +5239,13 @@
     <span class="mobile-brand-mark" aria-label="Sisley Paris" title="Sisley Paris">
       <svg viewBox="0 0 25 24" aria-hidden="true"><use href="#sisley-monogram"></use></svg>
     </span>
+    <span class="mobile-app-title">Sisley Atlas Aliz&eacute;s</span>
+    <div class="mobile-app-actions">
+      <button class="mobile-top-btn is-icon-only" id="mobileShareBtn" type="button" aria-label="Share this live map" title="Share this live map via your phone's share sheet or copy the link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+      </button>
+      <button class="mobile-top-btn is-primary" id="mobileAddBtn" type="button" title="Add a new store, spa, or duty-free location to the map">+ Add</button>
+    </div>
     <div class="mobile-toc-scroll">
       <a href="#sec-map" class="active">Map</a>
       <a href="#sec-markets">Markets</a>
@@ -4950,34 +5340,45 @@
     <section id="sec-map" class="dir-section">
       <div class="map-card">
         <div class="controls-bar">
-          <div class="control-row mode-panel-hidden" id="storeSearchRow">
-            <span class="row-label">Search</span>
-            <div class="search-wrap">
-              <input class="search-input" id="searchInput" type="search" placeholder="Filter by city, island, store, phone, or notes..." autocomplete="off" />
-              <button class="search-clear" id="searchClearBtn" type="button" aria-label="Clear search" title="Clear the search filter">&times;</button>
+          <button class="mobile-filter-toggle store-mobile-toggle mode-panel-hidden" id="storeFiltersToggleBtn" type="button" aria-expanded="false" aria-controls="storeFiltersBody" title="Show or hide Store Map search and channel filters">
+            <span class="adv-summary-label">
+              <svg class="adv-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+              <span>Store Search &amp; Filters</span>
+              <span class="mobile-filter-badge" id="storeMobileFilterBadge" style="display:none">0 active</span>
+            </span>
+            <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+
+          <div class="store-filters-body mobile-collapsed" id="storeFiltersBody">
+            <div class="control-row mode-panel-hidden" id="storeSearchRow">
+              <span class="row-label">Search</span>
+              <div class="search-wrap">
+                <input class="search-input" id="searchInput" type="search" placeholder="Filter by city, island, store, phone, or notes..." autocomplete="off" />
+                <button class="search-clear" id="searchClearBtn" type="button" aria-label="Clear search" title="Clear the search filter">&times;</button>
+              </div>
+            </div>
+
+            <div class="control-row mode-panel-hidden" id="storeFilterRow" role="group" aria-label="Filter by channel">
+              <span class="row-label">Filter</span>
+              <button class="chip" data-filter="official" aria-pressed="true" type="button" title="Show or hide official Sisley standalone boutiques and hotel spas">
+                <span class="dot" style="background:var(--c-official)"></span> Official Boutique/Spa <span class="chip-count" data-count="official">5</span>
+              </button>
+              <button class="chip" data-filter="retail" aria-pressed="true" type="button" title="Show or hide confirmed local perfumeries, department stores, and pharmacies">
+                <span class="dot" style="background:var(--c-retail)"></span> Confirmed Retail <span class="chip-count" data-count="retail">18</span>
+              </button>
+              <button class="chip" data-filter="dutyfree" aria-pressed="true" type="button" title="Show or hide international airport duty-free shops (flight required)">
+                <span class="dot" style="background:var(--c-dutyfree)"></span> Airport Duty-Free <span class="chip-count" data-count="dutyfree">4</span>
+              </button>
+              <button class="chip" data-filter="verify" aria-pressed="true" type="button" title="Show or hide stores where you should call ahead to confirm stock, or direct online shipping">
+                <span class="dot" style="background:var(--c-verify)"></span> Call Ahead / Online <span class="chip-count" data-count="verify">4</span>
+              </button>
+              <button class="chip" data-filter="gap" aria-pressed="true" type="button" title="Show or hide territories where no physical store was found">
+                <span class="dot gap"></span> No-Store Gaps <span class="chip-count" data-count="gap">13</span>
+              </button>
             </div>
           </div>
 
-          <div class="control-row mode-panel-hidden" id="storeFilterRow" role="group" aria-label="Filter by channel">
-            <span class="row-label">Filter</span>
-            <button class="chip" data-filter="official" aria-pressed="true" type="button" title="Show or hide official Sisley standalone boutiques and hotel spas">
-              <span class="dot" style="background:var(--c-official)"></span> Official Boutique/Spa <span class="chip-count" data-count="official">5</span>
-            </button>
-            <button class="chip" data-filter="retail" aria-pressed="true" type="button" title="Show or hide confirmed local perfumeries, department stores, and pharmacies">
-              <span class="dot" style="background:var(--c-retail)"></span> Confirmed Retail <span class="chip-count" data-count="retail">18</span>
-            </button>
-            <button class="chip" data-filter="dutyfree" aria-pressed="true" type="button" title="Show or hide international airport duty-free shops (flight required)">
-              <span class="dot" style="background:var(--c-dutyfree)"></span> Airport Duty-Free <span class="chip-count" data-count="dutyfree">4</span>
-            </button>
-            <button class="chip" data-filter="verify" aria-pressed="true" type="button" title="Show or hide stores where you should call ahead to confirm stock, or direct online shipping">
-              <span class="dot" style="background:var(--c-verify)"></span> Call Ahead / Online <span class="chip-count" data-count="verify">4</span>
-            </button>
-            <button class="chip" data-filter="gap" aria-pressed="true" type="button" title="Show or hide territories where no physical store was found">
-              <span class="dot gap"></span> No-Store Gaps <span class="chip-count" data-count="gap">13</span>
-            </button>
-          </div>
-
-          <div class="control-row" role="group" aria-label="Zoom to subregion">
+          <div class="control-row" id="mapZoomRow" role="group" aria-label="Zoom to subregion">
             <span class="row-label">Zoom</span>
             <button class="chip chip-region active-region" data-view="all" type="button" title="Reset zoom to see the entire map">Full Region</button>
             <button class="chip chip-region" data-view="french-antilles" type="button" title="Zoom into St. Barts, St. Martin, Guadeloupe, and Martinique">French Antilles</button>
@@ -6116,6 +6517,8 @@
 
   <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" />
 
+  <button class="mobile-fab-map" id="mobileFabMapBtn" type="button" aria-label="Scroll back up to the interactive map" title="Scroll smoothly back up to the interactive map">&uarr; Map</button>
+
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastText"></span>
     <button id="toastUndoBtn" type="button" style="display:none" title="Restore the entry you just deleted">Undo</button>
@@ -7033,6 +7436,12 @@ function doPost(e) {
         if (readout) readout.textContent = `Showing ${shown} of ${storePlaces.length} store pins`;
         const tocAll = document.getElementById("tocCountAll");
         if (tocAll) tocAll.textContent = shown;
+      }
+      const storeBadge = document.getElementById("storeMobileFilterBadge");
+      if (storeBadge) {
+        const activeStoreFilters = (searchQuery.trim() ? 1 : 0) + (activeFilters.size < 5 ? 1 : 0);
+        storeBadge.style.display = activeStoreFilters > 0 ? "inline-flex" : "none";
+        storeBadge.textContent = `${activeStoreFilters} active`;
       }
     }
 
@@ -8179,6 +8588,7 @@ function doPost(e) {
         if (group) {
           e.preventDefault();
           e.stopPropagation();
+          e.stopImmediatePropagation();
           group.removeAttribute("data-hover-heart");
           if (tipTarget === group && appTooltip.classList.contains("visible")) {
             hideTooltip();
@@ -8192,6 +8602,7 @@ function doPost(e) {
       if (infoBtn) {
         e.preventDefault();
         e.stopPropagation();
+        e.stopImmediatePropagation();
         if (tipTarget === infoBtn && appTooltip.classList.contains("visible")) {
           hideTooltip();
         } else {
@@ -8202,8 +8613,18 @@ function doPost(e) {
       if (!hasFinePointer && tipTarget) hideTooltip();
     });
 
+    // Track touch interactions so desktop hover/focus tooltips never stick open on smartphones (P4)
+    let lastTouchInteractionTs = 0;
+    document.addEventListener("touchstart", () => { lastTouchInteractionTs = Date.now(); }, { passive: true });
+    document.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") lastTouchInteractionTs = Date.now();
+    }, { passive: true });
+    window.addEventListener("scroll", hideTooltip, { passive: true });
+
     if (hasFinePointer) {
+      const isTouchOrCompactMobile = () => window.innerWidth <= 720 || (Date.now() - lastTouchInteractionTs) < 900;
       document.addEventListener("mouseover", (e) => {
+        if (isTouchOrCompactMobile()) return;
         const heartBtn = e.target && e.target.closest ? e.target.closest(".heart-btn") : null;
         const pickGroup = heartBtn ? heartBtn.closest(".pick-rating-group") : null;
         if (pickGroup) {
@@ -8225,12 +8646,17 @@ function doPost(e) {
         if (!related || !tipTarget.contains(related)) hideTooltip();
       });
       document.addEventListener("focusin", (e) => {
+        if (isTouchOrCompactMobile()) return;
         const el = e.target && e.target.closest ? e.target.closest("[title],[data-tip]") : null;
-        if (el) showTooltipFor(el);
+        if (el && typeof el.matches === "function" && el.matches(":focus-visible")) {
+          showTooltipFor(el);
+        }
       });
       document.addEventListener("focusout", hideTooltip);
-      document.addEventListener("click", hideTooltip);
-      window.addEventListener("scroll", hideTooltip, { passive: true });
+      document.addEventListener("click", (e) => {
+        if (e.target && e.target.closest && e.target.closest(".pick-label, .weight-info-btn, .g-rating-pill, .fit-rating-group")) return;
+        hideTooltip();
+      });
     }
 
     // Mobile sidebar drawer wiring
@@ -10668,6 +11094,8 @@ function doPost(e) {
 
       document.getElementById("storeSearchRow").classList.toggle("mode-panel-hidden", !isStores);
       document.getElementById("storeFilterRow").classList.toggle("mode-panel-hidden", !isStores);
+      const storeToggleBtn = document.getElementById("storeFiltersToggleBtn");
+      if (storeToggleBtn) storeToggleBtn.classList.toggle("mode-panel-hidden", !isStores);
 
       // Sync the directory section directly below the map with the active View tab
       document.getElementById("sec-markets").classList.toggle("mode-panel-hidden", !isMarkets);
@@ -11405,12 +11833,11 @@ function doPost(e) {
           </button>
         `;
         el.querySelector("button").addEventListener("click", c.onClick);
-        if (c.isSpotlight) {
-          el.addEventListener("click", (e) => {
-            if (e.target.closest("button")) return;
-            c.onClick();
-          });
-        }
+        el.style.cursor = "pointer";
+        el.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          c.onClick();
+        });
         strip.appendChild(el);
       });
     }
@@ -11427,10 +11854,60 @@ function doPost(e) {
     }
 
     // Wire View switcher (Market Potential | Target Partners | Peer Radar | Store Map)
-    document.getElementById("modeMarketsBtn").addEventListener("click", () => setMapMode("markets"));
-    document.getElementById("modePartnersBtn").addEventListener("click", () => setMapMode("partners"));
-    document.getElementById("modePeersBtn").addEventListener("click", () => setMapMode("peers"));
-    document.getElementById("modeStoresBtn").addEventListener("click", () => setMapMode("stores"));
+    function handleViewTabClick(mode) {
+      const wasSame = mapMode === mode;
+      setMapMode(mode);
+      if (window.innerWidth <= 720 && (window.scrollY > 240 || wasSame)) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+    document.getElementById("modeMarketsBtn").addEventListener("click", () => handleViewTabClick("markets"));
+    document.getElementById("modePartnersBtn").addEventListener("click", () => handleViewTabClick("partners"));
+    document.getElementById("modePeersBtn").addEventListener("click", () => handleViewTabClick("peers"));
+    document.getElementById("modeStoresBtn").addEventListener("click", () => handleViewTabClick("stores"));
+
+    // Wire Mobile Top App Bar actions, Store Map collapsible toggle, and Floating Up-to-Map pill (Option 2)
+    const mobileShareBtn = document.getElementById("mobileShareBtn");
+    if (mobileShareBtn) {
+      mobileShareBtn.addEventListener("click", () => {
+        const hdrShare = document.getElementById("headerShareBtn");
+        if (hdrShare) hdrShare.click();
+      });
+    }
+    const mobileAddBtn = document.getElementById("mobileAddBtn");
+    if (mobileAddBtn) {
+      mobileAddBtn.addEventListener("click", () => {
+        const hdrAdd = document.getElementById("headerAddBtn");
+        if (hdrAdd) hdrAdd.click();
+      });
+    }
+    const storeFiltersToggleBtn = document.getElementById("storeFiltersToggleBtn");
+    const storeFiltersBody = document.getElementById("storeFiltersBody");
+    if (storeFiltersToggleBtn && storeFiltersBody) {
+      storeFiltersToggleBtn.addEventListener("click", () => {
+        const collapsed = storeFiltersBody.classList.toggle("mobile-collapsed");
+        storeFiltersToggleBtn.setAttribute("aria-expanded", String(!collapsed));
+      });
+    }
+    const mobileFabMapBtn = document.getElementById("mobileFabMapBtn");
+    function syncMobileFabMap() {
+      if (!mobileFabMapBtn) return;
+      if (window.innerWidth > 720) {
+        mobileFabMapBtn.classList.remove("visible");
+        return;
+      }
+      const mapEl = document.getElementById("map");
+      const mapBottom = mapEl ? mapEl.getBoundingClientRect().bottom : 0;
+      mobileFabMapBtn.classList.toggle("visible", mapBottom < 40);
+    }
+    if (mobileFabMapBtn) {
+      mobileFabMapBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      window.addEventListener("scroll", syncMobileFabMap, { passive: true });
+      window.addEventListener("resize", syncMobileFabMap, { passive: true });
+      syncMobileFabMap();
+    }
 
     // Wire Target Partners controls (Stage, Rating, Hearts, Territory, Channel Type, Untapped Markets, Search, Sort)
     const partnerFiltersToggleBtn = document.getElementById("partnerFiltersToggleBtn");
