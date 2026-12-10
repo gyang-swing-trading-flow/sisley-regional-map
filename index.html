@@ -1396,6 +1396,44 @@
       color: var(--text-muted);
       line-height: 1.25;
     }
+    .tip-fit-steps {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 6px;
+      margin-top: 3px;
+    }
+    .tip-fit-steps span {
+      flex: 1;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--border);
+    }
+    .tip-fit-steps span.on { background: #e2a73e; }
+    .tip-fit-steps.is-top span.on { background: var(--ok); }
+    .tip-fit-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      width: fit-content;
+      margin-top: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .tip-fit-chip.is-open {
+      background: var(--ok-soft);
+      border-color: rgba(15, 138, 101, 0.3);
+      color: var(--ok);
+    }
+    .tip-fit-chip.is-active {
+      background: var(--accent-soft);
+      border-color: rgba(217, 119, 6, 0.35);
+      color: var(--accent);
+    }
 
     /* Match Leaflet map hover tooltips to light/dark theme */
     .leaflet-tooltip {
@@ -2140,6 +2178,20 @@
       color: var(--text-muted);
       font-weight: 600;
       white-space: nowrap;
+    }
+    .fit-rating-group {
+      cursor: help;
+      padding: 1px 5px;
+      margin: -1px -5px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .fit-rating-group:hover,
+    .fit-rating-group:focus-visible {
+      border-color: var(--border);
+      background: var(--surface);
+      outline: none;
     }
     .stars-strip {
       display: inline-flex;
@@ -5221,12 +5273,109 @@ function doPost(e) {
       `;
     }
 
+    function buildFitRatingTooltipHtml(starsVal, channel, mktIdx, isUntapped, doorsCount) {
+      const s = Math.max(1, Math.min(5, Math.round(Number(starsVal) || 3)));
+      const ch = String(channel || "Luxury Venue");
+      const hasIdx = mktIdx !== "" && mktIdx != null && !Number.isNaN(Number(mktIdx));
+      const idxNum = hasIdx ? Number(mktIdx) : null;
+      const untapped = isUntapped === "1" || isUntapped === true;
+      const activeMkt = isUntapped === "0" || isUntapped === false;
+      const doors = Math.max(0, Math.round(Number(doorsCount) || 0));
+
+      let statusLabel = "Selective / Niche";
+      let statusCls = "is-mid";
+      let scoreCaption = "Selective niche fit";
+      if (s === 5) {
+        statusLabel = "Flagship Priority";
+        statusCls = "is-strong";
+        scoreCaption = "Top flagship anchor";
+      } else if (s === 4) {
+        statusLabel = activeMkt ? "Strong (Capped 4/5)" : "Strong Luxury Fit";
+        statusCls = "is-mid";
+        scoreCaption = activeMkt ? "Capped in active market" : "Strong 5-star / mall fit";
+      } else if (s <= 2) {
+        statusLabel = "Early Watchlist";
+        statusCls = "is-low";
+        scoreCaption = "Monitor for later phase";
+      }
+
+      const stepsHtml = [1, 2, 3, 4, 5].map((n) => `<span class="${n <= s ? "on" : ""}"></span>`).join("");
+      const idxDisplay = idxNum != null ? `Index ${idxNum}` : "Custom";
+      const idxSub = idxNum != null ? (idxNum >= 100 ? "Above MQ/GP avg" : "Below MQ/GP avg") : "Territory context";
+      const mktChip = untapped
+        ? `<span class="tip-fit-chip is-open">Untapped (0 doors)</span>`
+        : (activeMkt
+          ? `<span class="tip-fit-chip is-active">Active (${doors} ${doors === 1 ? "door" : "doors"})</span>`
+          : `<span class="tip-fit-chip">${esc(ch)}</span>`);
+
+      let howToUse = "";
+      if (s === 5) {
+        howToUse = "Lead your first outreach wave here. Cross-check Google Maps Signal (G) and tap My Pick (hearts) to add to your WhatsApp pitch shortlist.";
+      } else if (s === 4 && activeMkt) {
+        howToUse = "Strong luxury venue in a market where Sisley already has doors (capped at 4/5): check existing distributor exclusivity before pitching.";
+      } else if (s === 4) {
+        howToUse = "Strong secondary or complementary anchor in an untapped territory. Pair with 5/5 flagship venues when planning island visits.";
+      } else if (s === 3) {
+        howToUse = "Selective niche venue: pursue once higher-index flagship doors are secured, or when visiting the territory for top targets.";
+      } else {
+        howToUse = "Keep on watchlist for now; revisit as luxury retail density or 5-star tourism demand strengthens.";
+      }
+
+      return `
+        <div class="tip-head">
+          <span class="tip-kind is-info">Info</span>
+          <span class="tip-title">Analyst Sisley Fit</span>
+          <span class="tip-g-status ${statusCls}">${statusLabel}</span>
+        </div>
+        <div class="tip-g-grid">
+          <div class="tip-g-card">
+            <span class="tip-g-lbl">Commercial Fit</span>
+            <span class="tip-g-num">&#9733; ${s} <small>/ 5</small></span>
+            <div class="tip-fit-steps${s === 5 ? " is-top" : ""}" aria-hidden="true">${stepsHtml}</div>
+            <span class="tip-g-sub">${scoreCaption}</span>
+          </div>
+          <div class="tip-g-card">
+            <span class="tip-g-lbl">Market Context</span>
+            <span class="tip-g-num">${idxDisplay}</span>
+            ${mktChip}
+            <span class="tip-g-sub">${esc(ch)} &middot; ${idxSub}</span>
+          </div>
+        </div>
+        <div class="tip-rows">
+          <div class="tip-row">
+            <span class="tip-row-key k-up">What it means</span>
+            <span class="tip-row-val">Scores luxury peer alignment (Chanel, Dior, Guerlain, La Mer), ${esc(ch.toLowerCase())} quality, and untapped-market urgency.</span>
+          </div>
+          <div class="tip-row">
+            <span class="tip-row-key k-keep">How to use it</span>
+            <span class="tip-row-val">${esc(howToUse)}</span>
+          </div>
+          <div class="tip-row">
+            <span class="tip-row-key k-warn">Limits to know</span>
+            <span class="tip-row-val">Desk-researched analyst score, not confirmed buyer interest or contract availability. Always verify Google Signal (G), local management, and use My Pick (hearts) for your own field judgment.</span>
+          </div>
+        </div>
+      `;
+    }
+
     function buildHierarchicalTooltipHtml(el, rawTip) {
       if (el && el.hasAttribute("data-g-rating")) {
         const gVal = parseFloat(el.getAttribute("data-g-rating"));
         const gRev = parseInt(el.getAttribute("data-g-reviews") || "0", 10);
         if (!Number.isNaN(gVal) && gVal > 0) {
           return buildGoogleRatingTooltipHtml(gVal, gRev);
+        }
+      }
+      if (el && el.hasAttribute("data-fit-stars")) {
+        const sVal = parseInt(el.getAttribute("data-fit-stars") || "0", 10);
+        if (!Number.isNaN(sVal) && sVal > 0) {
+          return buildFitRatingTooltipHtml(
+            sVal,
+            el.getAttribute("data-fit-channel") || "",
+            el.getAttribute("data-fit-mkt-idx"),
+            el.getAttribute("data-fit-untapped"),
+            el.getAttribute("data-fit-doors")
+          );
         }
       }
       const kind = inferTooltipKind(el);
@@ -5316,9 +5465,9 @@ function doPost(e) {
       appTooltip.style.top = `${Math.round(top)}px`;
     }
 
-    // Touch & click support for dedicated info icons (.weight-info-btn) and Google Rating pills (.g-rating-pill)
+    // Touch & click support for dedicated info icons (.weight-info-btn), Google Rating pills (.g-rating-pill), and Analyst Fit groups (.fit-rating-group)
     document.addEventListener("click", (e) => {
-      const infoBtn = e.target && e.target.closest ? e.target.closest(".weight-info-btn, .g-rating-pill") : null;
+      const infoBtn = e.target && e.target.closest ? e.target.closest(".weight-info-btn, .g-rating-pill, .fit-rating-group") : null;
       if (infoBtn) {
         e.preventDefault();
         e.stopPropagation();
@@ -6264,11 +6413,23 @@ function doPost(e) {
       }
     }
 
+    function renderFitRatingGroup(stars, channel, mkt, compact = false) {
+      const s = Math.max(1, Math.min(5, Math.round(Number(stars) || 3)));
+      const idxAttr = (mkt && mkt.index != null) ? String(mkt.index) : "";
+      const untAttr = mkt ? (mkt.isWhiteSpace ? "1" : "0") : "";
+      const doorsAttr = (mkt && mkt.doors) ? String(mkt.doors.fullDoors || 0) : "0";
+      const fallbackTip = `Analyst Sisley Fit Rating: ${s} out of 5 stars (${channel})`;
+      return `<span class="rating-group fit-rating-group" tabindex="0" role="button" aria-label="${esc(fallbackTip)}. Hover or tap for breakdown, how to use, and limits." data-tip-kind="info" data-tip-title="Analyst Sisley Fit" data-fit-stars="${s}" data-fit-channel="${esc(channel)}" data-fit-mkt-idx="${esc(idxAttr)}" data-fit-untapped="${untAttr}" data-fit-doors="${doorsAttr}" data-tip="${esc(fallbackTip)}"><span>Fit</span><span class="stars-strip" aria-label="${s} out of 5 stars">${renderStarsHtml(s)}</span>${compact ? "" : `<span class="rating-val">${s}/5</span>`}</span>`;
+    }
+
     function makePartnerPopupNode(p) {
       const wrap = document.createElement("div");
       wrap.className = "popup-box";
       const stage = p.typeLabel || "To Research";
       const { channel, stars, hearts, gRating, gReviews, cleanNotes } = parsePartnerMeta(p);
+      const { scored } = evaluateMarkets();
+      const mkt = matchMarketForTerritory(p.territory, scored);
+      const fitGroupHtml = renderFitRatingGroup(stars, channel, mkt, true);
       const gPillHtml = renderGoogleRatingPill(gRating, gReviews);
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
       const href = safeUrl(p.url);
@@ -6284,10 +6445,7 @@ function doPost(e) {
         <div class="popup-title">${esc(p.name)}</div>
         <div class="popup-sub">${esc(p.territory)} &middot; Target Partner</div>
         <div class="partner-ratings-row" style="margin:6px 0">
-          <span class="rating-group" title="Analyst Fit Rating (${stars}/5)">
-            <span>Fit</span>
-            <span class="stars-strip">${renderStarsHtml(stars)}</span>
-          </span>
+          ${fitGroupHtml}
           <span class="rating-group">
             <span>You</span>
             <span class="hearts-strip">${renderHeartsHtml(p.id, hearts)}</span>
@@ -6644,11 +6802,7 @@ function doPost(e) {
             </select>
           </div>
           <div class="partner-ratings-row">
-            <span class="rating-group" title="Analyst Sisley Fit Rating (${stars} out of 5 stars): based on luxury peer alignment, spa/beauty infrastructure, and untapped-market urgency">
-              <span>Fit</span>
-              <span class="stars-strip" aria-label="${stars} out of 5 stars">${renderStarsHtml(stars)}</span>
-              <span class="rating-val">${stars}/5</span>
-            </span>
+            ${renderFitRatingGroup(stars, channel, mkt, false)}
             <span class="rating-group" title="Your personal heart rating (1 to 5 hearts, synced live to Google Sheet)">
               <span>My Pick</span>
               <span class="hearts-strip">${renderHeartsHtml(p.id, hearts)}</span>
