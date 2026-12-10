@@ -1126,6 +1126,142 @@
       gap: 10px;
       max-width: calc(100vw - 32px);
     }
+    /* Centered 5-Second Floating KPI Update Alert (keeps map locked; dismiss via button, outside click, Esc, or 5s bar) */
+    @keyframes kpiAlertProgress {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+    .kpi-update-alert {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 1250;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 28px);
+      padding: 10px 12px 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      background: rgba(21, 24, 29, 0.96);
+      color: var(--text);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(216, 162, 68, 0.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      overflow: hidden;
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-theme="light"] .kpi-update-alert {
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 16px 36px rgba(24, 23, 21, 0.18), 0 0 0 1px rgba(138, 93, 14, 0.22);
+    }
+    .kpi-update-alert.open {
+      display: flex;
+    }
+    .kpi-update-alert.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .kpi-alert-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      flex-shrink: 0;
+    }
+    .kpi-alert-msg {
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .kpi-alert-msg strong {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-alert-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: 4px;
+    }
+    .kpi-alert-jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(216, 162, 68, 0.48);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .kpi-alert-jump-btn:hover {
+      border-color: var(--accent);
+      background: rgba(216, 162, 68, 0.24);
+    }
+    .kpi-alert-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .kpi-alert-close-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .kpi-alert-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), rgba(216, 162, 68, 0.55));
+      transform-origin: left center;
+      transform: scaleX(1);
+      pointer-events: none;
+    }
+    .kpi-update-alert.is-counting .kpi-alert-bar {
+      animation: kpiAlertProgress 5s linear forwards;
+    }
+    .kpi-update-alert.is-paused .kpi-alert-bar {
+      animation-play-state: paused;
+    }
+    @media (min-width: 961px) {
+      .kpi-update-alert {
+        left: calc(50% + 124px);
+      }
+    }
+    @media (max-width: 640px) {
+      .kpi-update-alert {
+        bottom: 14px;
+        flex-wrap: wrap;
+        padding: 10px 12px 12px;
+      }
+      .kpi-alert-actions {
+        width: 100%;
+        justify-content: flex-end;
+        margin-left: 0;
+      }
+    }
     .toast.show { display: flex; }
     .toast button {
       padding: 4px 9px;
@@ -5775,6 +5911,17 @@
     </div>
   </div>
 
+  <!-- Centered 5-Second KPI Filter Update Alert -->
+  <div class="kpi-update-alert" id="kpiUpdateAlert" role="status" aria-live="polite">
+    <span class="kpi-alert-dot" aria-hidden="true"></span>
+    <span class="kpi-alert-msg" id="kpiAlertMsg">Data below updated. Scroll down to view.</span>
+    <div class="kpi-alert-actions">
+      <button class="kpi-alert-jump-btn" id="kpiAlertJumpBtn" type="button" title="Scroll smoothly down to the updated list">Scroll to list &darr;</button>
+      <button class="kpi-alert-close-btn" id="kpiAlertCloseBtn" type="button" aria-label="Dismiss alert" title="Dismiss (Esc)">&times;</button>
+    </div>
+    <span class="kpi-alert-bar" id="kpiAlertBar" aria-hidden="true"></span>
+  </div>
+
   <!-- Contact Portrait Hover Peek (desktop 180ms hover intent) -->
   <div class="contact-photo-peek" id="contactPhotoHoverPeek" role="tooltip" aria-hidden="true">
     <img id="contactPhotoPeekImg" alt="" referrerpolicy="no-referrer" onerror="if(typeof hideContactPhotoPeek==='function')hideContactPhotoPeek();" />
@@ -8013,6 +8160,9 @@ function doPost(e) {
       }
       else if (tocSidebar.classList.contains("drawer-open")) closeMobileDrawer();
       else if (pickingLocation) endPickMode(true);
+      else if (document.getElementById("kpiUpdateAlert") && document.getElementById("kpiUpdateAlert").classList.contains("open")) {
+        if (typeof dismissKpiUpdateAlert === "function") dismissKpiUpdateAlert();
+      }
       else if (navHistory.length > 0) goBackNavState(false);
     });
 
@@ -10477,21 +10627,24 @@ function doPost(e) {
       const wasOnlyThis = mapMode === "stores" && activeFilters.size === 1 && activeFilters.has(cat);
       setMapMode("stores");
       activeFilters.clear();
+      const catNames = { official: "Official Flagship & Spas", retail: "Confirmed Retail Hubs", dutyfree: "Verified Airport Duty-Free", verify: "Call-Ahead / Online", gap: "No-Store Markets" };
       if (wasOnlyThis) {
         ["official", "retail", "dutyfree", "verify", "gap"].forEach((k) => activeFilters.add(k));
         document.querySelectorAll(".chip[data-filter]").forEach((btn) => btn.setAttribute("aria-pressed", "true"));
-        showToast("Showing all store categories", false);
       } else {
         activeFilters.add(cat);
         document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
           btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === cat));
         });
-        showToast("Filtered Store Map (tap the active card again to show all)", false);
       }
       renderTables();
       refreshVisibility();
       renderStatsStrip();
-      document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
+      const shownCount = places.filter(isStorePlace).filter(matchesFilters).length;
+      const msgHtml = wasOnlyThis
+        ? `Filter cleared &middot; Showing all <strong>${shownCount}</strong> store entries below`
+        : `Showing <strong>${shownCount}</strong> ${esc(catNames[cat] || cat)} &middot; Map &amp; directory below updated`;
+      showKpiUpdateAlert({ msgHtml, targetSelector: "#sec-caribbean", jumpLabel: "Scroll to list" });
     }
 
     function focusMarket(id) {
@@ -10646,6 +10799,88 @@ function doPost(e) {
     const BTN_ICON_TREND = `<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>`;
     const BTN_ICON_FILTER = `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>`;
 
+    // Centered 5-Second KPI Filter Update Alert Controller
+    const kpiAlertEl = document.getElementById("kpiUpdateAlert");
+    const kpiAlertMsgEl = document.getElementById("kpiAlertMsg");
+    const kpiAlertJumpBtnEl = document.getElementById("kpiAlertJumpBtn");
+    const kpiAlertCloseBtnEl = document.getElementById("kpiAlertCloseBtn");
+    let kpiAlertTimer = null;
+    let kpiAlertRemainingMs = 5000;
+    let kpiAlertStartedAt = 0;
+    let kpiAlertTargetSel = "";
+
+    function dismissKpiUpdateAlert() {
+      if (kpiAlertTimer) { clearTimeout(kpiAlertTimer); kpiAlertTimer = null; }
+      kpiAlertRemainingMs = 5000;
+      if (!kpiAlertEl) return;
+      kpiAlertEl.classList.remove("visible", "is-counting", "is-paused");
+      setTimeout(() => {
+        if (!kpiAlertEl.classList.contains("visible")) kpiAlertEl.classList.remove("open");
+      }, 190);
+    }
+
+    function scheduleKpiAlertAutoDismiss(ms) {
+      if (kpiAlertTimer) clearTimeout(kpiAlertTimer);
+      kpiAlertRemainingMs = Math.max(200, ms);
+      kpiAlertStartedAt = Date.now();
+      kpiAlertTimer = setTimeout(() => {
+        kpiAlertTimer = null;
+        dismissKpiUpdateAlert();
+      }, kpiAlertRemainingMs);
+    }
+
+    function showKpiUpdateAlert({ msgHtml, targetSelector, jumpLabel }) {
+      if (!kpiAlertEl) return;
+      if (kpiAlertTimer) { clearTimeout(kpiAlertTimer); kpiAlertTimer = null; }
+      kpiAlertTargetSel = targetSelector || "";
+      if (kpiAlertMsgEl) kpiAlertMsgEl.innerHTML = msgHtml || "Data below updated. Scroll down to view.";
+      if (kpiAlertJumpBtnEl) {
+        kpiAlertJumpBtnEl.style.display = kpiAlertTargetSel ? "inline-flex" : "none";
+        kpiAlertJumpBtnEl.innerHTML = `${esc(jumpLabel || "Scroll to list")} &darr;`;
+      }
+      kpiAlertEl.classList.remove("is-counting", "is-paused");
+      kpiAlertEl.classList.add("open");
+      void kpiAlertEl.offsetWidth;
+      kpiAlertEl.classList.add("visible", "is-counting");
+      scheduleKpiAlertAutoDismiss(5000);
+    }
+
+    if (kpiAlertEl) {
+      kpiAlertEl.addEventListener("mouseenter", () => {
+        if (!kpiAlertEl.classList.contains("visible") || !kpiAlertTimer) return;
+        const elapsed = Date.now() - kpiAlertStartedAt;
+        kpiAlertRemainingMs = Math.max(300, kpiAlertRemainingMs - elapsed);
+        clearTimeout(kpiAlertTimer);
+        kpiAlertTimer = null;
+        kpiAlertEl.classList.add("is-paused");
+      });
+      kpiAlertEl.addEventListener("mouseleave", () => {
+        if (!kpiAlertEl.classList.contains("visible") || kpiAlertTimer) return;
+        kpiAlertEl.classList.remove("is-paused");
+        scheduleKpiAlertAutoDismiss(kpiAlertRemainingMs);
+      });
+    }
+    if (kpiAlertCloseBtnEl) {
+      kpiAlertCloseBtnEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dismissKpiUpdateAlert();
+      });
+    }
+    if (kpiAlertJumpBtnEl) {
+      kpiAlertJumpBtnEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const sel = kpiAlertTargetSel;
+        dismissKpiUpdateAlert();
+        const target = sel ? document.querySelector(sel) : null;
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    document.addEventListener("click", (e) => {
+      if (!kpiAlertEl || !kpiAlertEl.classList.contains("open")) return;
+      if (e.target && e.target.closest && (e.target.closest("#kpiUpdateAlert") || e.target.closest(".stat-card"))) return;
+      dismissKpiUpdateAlert();
+    });
+
     function applyMarketQuickFilter(key) {
       const toggleOff = mapMode === "markets" && marketFilter === key;
       setMapMode("markets");
@@ -10653,7 +10888,18 @@ function doPost(e) {
       syncMarketFilterChips();
       renderMarkets();
       syncMapLayerMode();
-      document.getElementById("sec-markets").scrollIntoView({ behavior: "smooth", block: "start" });
+      const { scored } = evaluateMarkets();
+      const shown = scored.filter(marketMatchesFilter).length;
+      const labels = {
+        whitespace: "Untapped Markets",
+        top: "Markets Above MQ/GP (100+)",
+        priority: "Shortlisted Markets",
+        benchmarks: "MQ & GP Reference Benchmarks"
+      };
+      const msgHtml = toggleOff
+        ? `Filter cleared &middot; Showing all <strong>${shown}</strong> markets below`
+        : `Showing <strong>${shown}</strong> ${esc(labels[key] || "markets")} &middot; Map &amp; table below updated`;
+      showKpiUpdateAlert({ msgHtml, targetSelector: "#sec-markets", jumpLabel: "Scroll to table" });
     }
 
     function renderStatsStrip() {
@@ -10739,7 +10985,11 @@ function doPost(e) {
               syncPartnerRatingChips();
               renderPartners();
               syncMapLayerMode();
-              document.getElementById("sec-partners").scrollIntoView({ behavior: "smooth", block: "start" });
+              const cnt = lastRenderedPartners.length;
+              const msgHtml = partnerRatingFilter === "5"
+                ? `Showing <strong>${cnt}</strong> 5-Star Top Partner Picks &middot; Map &amp; list below updated`
+                : `Filter cleared &middot; Showing <strong>${cnt}</strong> target partners below`;
+              showKpiUpdateAlert({ msgHtml, targetSelector: "#sec-partners", jumpLabel: "Scroll to list" });
             }
           },
           {
@@ -10757,7 +11007,11 @@ function doPost(e) {
               if (hBtn) hBtn.setAttribute("aria-pressed", String(partnerHeartedOnly));
               renderPartners();
               syncMapLayerMode();
-              document.getElementById("sec-partners").scrollIntoView({ behavior: "smooth", block: "start" });
+              const cnt = lastRenderedPartners.length;
+              const msgHtml = partnerHeartedOnly
+                ? `Showing <strong>${cnt}</strong> Hearted Favorite${cnt === 1 ? "" : "s"} &middot; Map &amp; list below updated`
+                : `Filter cleared &middot; Showing <strong>${cnt}</strong> target partners below`;
+              showKpiUpdateAlert({ msgHtml, targetSelector: "#sec-partners", jumpLabel: "Scroll to list" });
             }
           },
           {
@@ -10775,7 +11029,10 @@ function doPost(e) {
               if (sel) sel.value = partnerSortBy;
               renderPartners();
               renderStatsStrip();
-              document.getElementById("sec-partners").scrollIntoView({ behavior: "smooth", block: "start" });
+              const msgHtml = partnerSortBy === "stage"
+                ? `Sorted by <strong>Outreach Stage</strong> &middot; List below updated`
+                : `Restored <strong>Top Ranked</strong> order &middot; List below updated`;
+              showKpiUpdateAlert({ msgHtml, targetSelector: "#sec-partners", jumpLabel: "Scroll to list" });
             }
           },
           {
@@ -10793,7 +11050,11 @@ function doPost(e) {
               if (wsBtn) wsBtn.setAttribute("aria-pressed", String(partnerWhiteSpaceOnly));
               renderPartners();
               syncMapLayerMode();
-              document.getElementById("sec-partners").scrollIntoView({ behavior: "smooth", block: "start" });
+              const cnt = lastRenderedPartners.length;
+              const msgHtml = partnerWhiteSpaceOnly
+                ? `Showing <strong>${cnt}</strong> Untapped Market Partners &middot; Map &amp; list below updated`
+                : `Filter cleared &middot; Showing <strong>${cnt}</strong> target partners below`;
+              showKpiUpdateAlert({ msgHtml, targetSelector: "#sec-partners", jumpLabel: "Scroll to list" });
             }
           }
         ];
@@ -10820,7 +11081,11 @@ function doPost(e) {
               if (b) b.setAttribute("aria-pressed", String(peerGoldenOnly));
               renderPeers();
               syncMapLayerMode();
-              document.getElementById("sec-peers").scrollIntoView({ behavior: "smooth", block: "start" });
+              const cnt = lastRenderedPeers.length;
+              const msgHtml = peerGoldenOnly
+                ? `Showing <strong>${cnt}</strong> Golden Door${cnt === 1 ? "" : "s"} (2+ Peers) &middot; Map &amp; list below updated`
+                : `Filter cleared &middot; Showing <strong>${cnt}</strong> verified peer doors below`;
+              showKpiUpdateAlert({ msgHtml, targetSelector: "#sec-peers", jumpLabel: "Scroll to list" });
             }
           },
           {
@@ -10841,7 +11106,11 @@ function doPost(e) {
               if (b) b.setAttribute("aria-pressed", String(peerNewOnly));
               renderPeers();
               syncMapLayerMode();
-              document.getElementById("sec-peers").scrollIntoView({ behavior: "smooth", block: "start" });
+              const cnt = lastRenderedPeers.length;
+              const msgHtml = peerNewOnly
+                ? `Showing <strong>${cnt}</strong> New B2B Discover${cnt === 1 ? "y" : "ies"} &middot; Map &amp; list below updated`
+                : `Filter cleared &middot; Showing <strong>${cnt}</strong> verified peer doors below`;
+              showKpiUpdateAlert({ msgHtml, targetSelector: "#sec-peers", jumpLabel: "Scroll to list" });
             }
           },
           {
@@ -10860,7 +11129,11 @@ function doPost(e) {
               if (b) b.setAttribute("aria-pressed", String(peerNoSisleyOnly));
               renderPeers();
               syncMapLayerMode();
-              document.getElementById("sec-peers").scrollIntoView({ behavior: "smooth", block: "start" });
+              const cnt = lastRenderedPeers.length;
+              const msgHtml = peerNoSisleyOnly
+                ? `Showing <strong>${cnt}</strong> No-Sisley Peer Door${cnt === 1 ? "" : "s"} &middot; Map &amp; list below updated`
+                : `Filter cleared &middot; Showing <strong>${cnt}</strong> verified peer doors below`;
+              showKpiUpdateAlert({ msgHtml, targetSelector: "#sec-peers", jumpLabel: "Scroll to list" });
             }
           },
           {
@@ -10875,7 +11148,11 @@ function doPost(e) {
             onClick: () => {
               const det = document.getElementById("peerMatrixDetails");
               if (det) det.open = true;
-              if (det) det.scrollIntoView({ behavior: "smooth", block: "start" });
+              showKpiUpdateAlert({
+                msgHtml: `<strong>Territory &times; Peer Brand Matrix</strong> expanded below`,
+                targetSelector: "#peerMatrixDetails",
+                jumpLabel: "Scroll to matrix"
+              });
             }
           }
         ];
