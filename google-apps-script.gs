@@ -43,7 +43,8 @@ const CONTACT_HEADERS = [
   "deskPhone",
   "source",
   "verifiedDate",
-  "notes"
+  "notes",
+  "photoUrl"
 ];
 
 function getConfiguredContactsPasscode_() {
@@ -95,6 +96,8 @@ function getOrCreateContactsSheet_() {
     sheet.appendRow(CONTACT_HEADERS);
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, CONTACT_HEADERS.length).setFontWeight("bold");
+  } else if (sheet.getLastColumn() < CONTACT_HEADERS.length) {
+    sheet.getRange(1, 1, 1, CONTACT_HEADERS.length).setValues([CONTACT_HEADERS]).setFontWeight("bold");
   }
   return sheet;
 }
@@ -141,7 +144,8 @@ function readAllContacts_(sheet) {
       deskPhone: String(row[9] || ""),
       source: String(row[10] || ""),
       verifiedDate: String(row[11] || ""),
-      notes: String(row[12] || "")
+      notes: String(row[12] || ""),
+      photoUrl: String(row[13] || "")
     }));
 }
 
@@ -177,7 +181,8 @@ function contactToRow_(c) {
     String(c.deskPhone || ""),
     String(c.source || ""),
     String(c.verifiedDate || ""),
-    String(c.notes || "")
+    String(c.notes || ""),
+    String(c.photoUrl || "")
   ];
 }
 
@@ -277,7 +282,8 @@ function doPost(e) {
             deskPhone: String(inc.deskPhone || prev.deskPhone || ""),
             source: String(inc.source || prev.source || ""),
             verifiedDate: String(inc.verifiedDate || prev.verifiedDate || ""),
-            notes: String(inc.notes || prev.notes || "")
+            notes: String(inc.notes || prev.notes || ""),
+            photoUrl: String(inc.photoUrl || prev.photoUrl || "")
           };
         });
         const merged = Object.keys(map).map((k) => contactToRow_(map[k]));

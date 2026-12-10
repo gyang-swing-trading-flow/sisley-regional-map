@@ -2784,7 +2784,112 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
+      gap: 8px;
+    }
+    .contact-person-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .contact-avatar {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+    .contact-avatar:hover {
+      border-color: var(--accent);
+    }
+    .contact-avatar.is-person {
+      border-color: rgba(216, 162, 68, 0.42);
+      background: linear-gradient(155deg, rgba(216, 162, 68, 0.16), rgba(216, 162, 68, 0.05));
+      color: var(--accent);
+    }
+    .contact-avatar.is-dept {
+      border-color: var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+    .contact-avatar.is-lg {
+      width: 54px;
+      height: 54px;
+      cursor: default;
+    }
+    .contact-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      display: block;
+    }
+    .contact-avatar-fallback {
+      width: 100%;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+    }
+    .contact-avatar.is-lg .contact-avatar-fallback {
+      font-size: 17px;
+    }
+    .contact-avatar-fallback svg.avatar-sil {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+    .contact-avatar-fallback .avatar-init {
+      position: relative;
+      z-index: 1;
+    }
+    .contact-avatar.has-photo .contact-avatar-fallback {
+      display: none;
+    }
+    .contact-photo-editor {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      margin-bottom: 12px;
+    }
+    .contact-photo-controls {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
       gap: 6px;
+    }
+    .contact-photo-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .contact-person-meta {
+      min-width: 0;
+      flex: 1;
     }
     .contact-person-name {
       font-weight: 800;
@@ -4174,6 +4279,18 @@
       </div>
       <div class="modal-body">
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px" id="contactEditDoorSub"></div>
+        <div class="contact-photo-editor">
+          <div class="contact-avatar is-lg is-person" id="cPhotoPreviewWrap" aria-label="Contact photo preview"></div>
+          <div class="contact-photo-controls">
+            <div class="contact-photo-btns">
+              <button class="btn-secondary" id="cPhotoUploadBtn" type="button" style="padding:4px 9px;font-size:11.5px" title="Upload an image file (auto-resized to 96x96 ~4 KB for fast Google Sheet storage)">Upload Photo</button>
+              <input type="file" id="cPhotoFileInput" accept="image/*" style="display:none" />
+              <a class="btn-secondary" id="cPhotoFindLink" href="https://www.google.com/imghp" target="_blank" rel="noopener" style="padding:4px 9px;font-size:11.5px;text-decoration:none" title="Search Google Images for this executive's portrait, then copy &amp; press Cmd+V here">Find Photo &nearr;</a>
+              <button class="btn-secondary" id="cPhotoClearBtn" type="button" style="padding:4px 9px;font-size:11.5px;display:none" title="Remove photo and show placeholder avatar">Clear</button>
+            </div>
+            <input id="cPhotoUrlInput" name="atlas_c_photo" type="url" autocomplete="new-password" data-lpignore="true" placeholder="Paste photo URL or press Cmd+V anywhere to paste an image..." style="font-size:11.5px;padding:5px 8px" />
+          </div>
+        </div>
         <div class="form-grid">
           <div class="field-group">
             <label for="cNameInput">Owner / Manager Full Name</label>
@@ -10956,12 +11073,51 @@ function doPost(e) {
       );
     }
 
+    function getContactInitials(name) {
+      const clean = String(name || "").split("/")[0].replace(/\([^)]*\)/g, "").trim();
+      if (!clean) return "";
+      const words = clean.split(/\s+/).filter(Boolean);
+      if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+      return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+    }
+
+    function safePhotoSrc(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[a-zA-Z0-9+/=\s]+$/i.test(s)) return s;
+      if (/^https?:\/\//i.test(s)) return s;
+      return "";
+    }
+
+    const SVG_AVATAR_SILHOUETTE = `<svg class="avatar-sil" viewBox="0 0 38 38" fill="currentColor" aria-hidden="true"><circle cx="19" cy="14" r="6.5"></circle><path d="M6.5 34c1.6-6.8 6.4-10 12.5-10s10.9 3.2 12.5 10z"></path></svg>`;
+    const SVG_AVATAR_DEPT = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9h.01"></path><path d="M9 13h.01"></path><path d="M9 17h.01"></path></svg>`;
+
+    function renderAvatarInnerHtml(contactName, photoUrl) {
+      const safeSrc = safePhotoSrc(photoUrl);
+      const hasPerson = Boolean(String(contactName || "").trim());
+      const initials = getContactInitials(contactName);
+      const fallbackInner = hasPerson
+        ? `${SVG_AVATAR_SILHOUETTE}<span class="avatar-init">${esc(initials || "?")}</span>`
+        : SVG_AVATAR_DEPT;
+      const imgHtml = safeSrc
+        ? `<img src="${esc(safeSrc)}" alt="${esc(contactName || "Contact")}" loading="lazy" referrerpolicy="no-referrer" onerror="var p=this.parentElement;if(p){p.classList.remove('has-photo');}this.remove();" />`
+        : "";
+      return `${imgHtml}<span class="contact-avatar-fallback">${fallbackInner}</span>`;
+    }
+
     function renderDoorContactBlockHtml(doorId, doorName, territory, inPopup) {
       if (!contactsUnlocked) return "";
       const c = contactsByDoorId.get(doorId);
       if (!hasAnyContactFields(c)) return "";
       const bestEmail = c.email || c.deptEmail || "";
       const altDept = (c.email && c.deptEmail && c.deptEmail !== c.email) ? c.deptEmail : "";
+      let cleanedNotes = String(c.notes || "");
+      let altFromNotes = "";
+      const altMatch = cleanedNotes.match(/Alt public email:\s*([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,12})/i);
+      if (altMatch) {
+        altFromNotes = altMatch[1].trim();
+        cleanedNotes = cleanedNotes.replace(altMatch[0], "").replace(/^[\s·;,\-]+|[\s·;,\-]+$/g, "").trim();
+      }
       const bestWa = c.whatsapp || c.mobile || "";
       const waDigits = normalizePhoneDigits(bestWa);
       const waMsg = encodeURIComponent(`Hello${c.contactName ? " " + c.contactName.split(" ")[0] : ""}, I am reaching out regarding Sisley Paris luxury skincare & spa distribution for ${doorName}.`);
@@ -10973,6 +11129,9 @@ function doPost(e) {
       if (altDept) {
         chips.push(`<a class="contact-chip-link" href="mailto:${esc(altDept)}?subject=${mailSubj}" title="Official department email: ${esc(altDept)}">Dept: ${esc(altDept)}</a>`);
       }
+      if (altFromNotes && altFromNotes.toLowerCase() !== bestEmail.toLowerCase() && altFromNotes.toLowerCase() !== altDept.toLowerCase()) {
+        chips.push(`<a class="contact-chip-link" href="mailto:${esc(altFromNotes)}?subject=${mailSubj}" title="Alternate public email found on official website: ${esc(altFromNotes)}">&#9993; ${esc(altFromNotes)}</a>`);
+      }
       if (waDigits.length >= 8) {
         chips.push(`<a class="contact-chip-link is-wa" href="https://wa.me/${esc(waDigits)}?text=${waMsg}" target="_blank" rel="noopener" title="Open WhatsApp chat with ${esc(bestWa)}">WhatsApp &nearr;</a>`);
       }
@@ -10982,15 +11141,26 @@ function doPost(e) {
       const metaBits = [];
       if (c.source) metaBits.push(c.source);
       if (c.verifiedDate) metaBits.push(`Checked ${c.verifiedDate}`);
-      if (c.notes && !inPopup) metaBits.push(c.notes);
+      if (cleanedNotes && !inPopup) metaBits.push(cleanedNotes);
+
+      const hasPerson = Boolean(String(c.contactName || "").trim());
+      const safePhoto = safePhotoSrc(c.photoUrl);
+      const avCls = `contact-avatar ${hasPerson ? "is-person" : "is-dept"}${safePhoto ? " has-photo" : ""}`;
+      const avTitle = safePhoto
+        ? `Click to change photo or edit contact for ${c.contactName || doorName}`
+        : `No photo saved yet - click to paste (Cmd+V) or upload a portrait for ${c.contactName || doorName}`;
+
       return `
         <div class="contact-card-box">
           <div class="contact-card-head">
-            <div>
-              <div class="contact-person-name">${esc(c.contactName || "Official Department Contact")}</div>
-              ${c.role ? `<div class="contact-person-role">${esc(c.role)}</div>` : ""}
+            <div class="contact-person-wrap">
+              <button class="${avCls}" type="button" data-edit-contact-door="${esc(doorId)}" data-edit-contact-name="${esc(doorName)}" data-edit-contact-terr="${esc(territory)}" title="${esc(avTitle)}" aria-label="${esc(avTitle)}">${renderAvatarInnerHtml(c.contactName, safePhoto)}</button>
+              <div class="contact-person-meta">
+                <div class="contact-person-name">${esc(c.contactName || "Official Department Contact")}</div>
+                ${c.role ? `<div class="contact-person-role">${esc(c.role)}</div>` : ""}
+              </div>
             </div>
-            <button class="contact-edit-mini" type="button" data-edit-contact-door="${esc(doorId)}" data-edit-contact-name="${esc(doorName)}" data-edit-contact-terr="${esc(territory)}" title="Edit owner/manager name, email, mobile, or WhatsApp">Edit</button>
+            <button class="contact-edit-mini" type="button" data-edit-contact-door="${esc(doorId)}" data-edit-contact-name="${esc(doorName)}" data-edit-contact-terr="${esc(territory)}" title="Edit owner/manager name, photo, email, mobile, or WhatsApp">Edit</button>
           </div>
           ${chips.length ? `<div class="contact-actions-row">${chips.join("")}</div>` : ""}
           ${metaBits.length ? `<div class="contact-meta-foot">${esc(metaBits.join(" · "))}</div>` : ""}
@@ -11287,6 +11457,7 @@ function doPost(e) {
         const source = raw.source || "CSV Import";
         const verifiedDate = raw.verifieddate || raw["verified date"] || today;
         const notes = raw.notes || "";
+        const photoUrl = raw.photourl || raw["photo url"] || raw.photo || raw.avatar || raw["profile picture"] || "";
 
         const prev = contactsByDoorId.get(door.doorId) || {};
         const merged = {
@@ -11302,7 +11473,8 @@ function doPost(e) {
           deskPhone: deskPhone || prev.deskPhone || "",
           source: source || prev.source || "",
           verifiedDate: verifiedDate || prev.verifiedDate || today,
-          notes: notes || prev.notes || ""
+          notes: notes || prev.notes || "",
+          photoUrl: photoUrl || prev.photoUrl || ""
         };
         if (hasAnyContactFields(merged)) {
           contactsByDoorId.set(door.doorId, merged);
@@ -11332,7 +11504,7 @@ function doPost(e) {
 
     function exportContactsCsv() {
       if (!contactsUnlocked) return;
-      const cols = ["doorId", "doorName", "territory", "contactName", "role", "email", "mobile", "whatsapp", "deptEmail", "deskPhone", "source", "verifiedDate", "notes"];
+      const cols = ["doorId", "doorName", "territory", "contactName", "role", "email", "mobile", "whatsapp", "deptEmail", "deskPhone", "source", "verifiedDate", "notes", "photoUrl"];
       const escCsv = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
       const lines = [cols.join(",")];
       contactsByDoorId.forEach((c) => {
@@ -11344,6 +11516,53 @@ function doPost(e) {
       a.download = `sisley-private-contacts-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    function updateContactPhotoPreview() {
+      const wrap = document.getElementById("cPhotoPreviewWrap");
+      const urlInp = document.getElementById("cPhotoUrlInput");
+      const nameInp = document.getElementById("cNameInput");
+      const clearBtn = document.getElementById("cPhotoClearBtn");
+      const findLink = document.getElementById("cPhotoFindLink");
+      if (!wrap || !urlInp) return;
+      const cName = nameInp ? nameInp.value.trim() : "";
+      const pUrl = safePhotoSrc(urlInp.value);
+      const hasPerson = Boolean(cName);
+      wrap.className = `contact-avatar is-lg ${hasPerson ? "is-person" : "is-dept"}${pUrl ? " has-photo" : ""}`;
+      wrap.innerHTML = renderAvatarInnerHtml(cName, pUrl);
+      if (clearBtn) clearBtn.style.display = pUrl ? "inline-flex" : "none";
+      if (findLink && editingContactDoor) {
+        const cleanPerson = cName.split("/")[0].replace(/\([^)]*\)/g, "").trim();
+        const cleanDoor = String(editingContactDoor.doorName || "").replace(/\([^)]*\)/g, "").trim();
+        const q = cleanPerson ? `"${cleanPerson}" "${cleanDoor}"` : `"${cleanDoor}" general manager OR spa director`;
+        findLink.href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`;
+      }
+    }
+
+    function compressImageBlobToAvatarDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read image"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Unsupported image format"));
+          img.onload = () => {
+            const size = 96;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minDim = Math.min(img.width, img.height);
+            const sx = Math.max(0, (img.width - minDim) / 2);
+            // Top-weighted crop (20% from top) so faces are never sliced off
+            const sy = Math.max(0, (img.height - minDim) * 0.2);
+            ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(blob);
+      });
     }
 
     function openContactEditModal(doorId, doorName, territory) {
@@ -11360,6 +11579,8 @@ function doPost(e) {
       document.getElementById("cWhatsappInput").value = c.whatsapp || "";
       document.getElementById("cSourceInput").value = c.source || "";
       document.getElementById("cNotesInput").value = c.notes || "";
+      document.getElementById("cPhotoUrlInput").value = c.photoUrl || "";
+      updateContactPhotoPreview();
       const delBtn = document.getElementById("contactEditDeleteBtn");
       if (delBtn) delBtn.style.display = hasAnyContactFields(c) ? "inline-flex" : "none";
       document.getElementById("contactEditModalBackdrop").classList.add("open");
@@ -11387,7 +11608,8 @@ function doPost(e) {
         deskPhone: prev.deskPhone || "",
         source: document.getElementById("cSourceInput").value.trim() || "Operator entry",
         verifiedDate: new Date().toISOString().slice(0, 10),
-        notes: document.getElementById("cNotesInput").value.trim()
+        notes: document.getElementById("cNotesInput").value.trim(),
+        photoUrl: safePhotoSrc(document.getElementById("cPhotoUrlInput").value)
       };
       contactsByDoorId.set(doorId, contact);
       await saveContactsToLocalVault(contactsPasscode);
@@ -11478,6 +11700,46 @@ function doPost(e) {
     });
     document.getElementById("contactEditSaveBtn").addEventListener("click", saveEditedContact);
     document.getElementById("contactEditDeleteBtn").addEventListener("click", deleteEditedContact);
+    document.getElementById("cPhotoUploadBtn").addEventListener("click", () => {
+      document.getElementById("cPhotoFileInput").click();
+    });
+    document.getElementById("cPhotoFileInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const dataUrl = await compressImageBlobToAvatarDataUrl(f);
+        document.getElementById("cPhotoUrlInput").value = dataUrl;
+        updateContactPhotoPreview();
+        showToast("Photo resized to 96x96 and ready to save", false);
+      } catch (_) {
+        showToast("Could not read that image file", true);
+      }
+      e.target.value = "";
+    });
+    document.getElementById("cPhotoClearBtn").addEventListener("click", () => {
+      document.getElementById("cPhotoUrlInput").value = "";
+      updateContactPhotoPreview();
+    });
+    document.getElementById("cPhotoUrlInput").addEventListener("input", updateContactPhotoPreview);
+    document.getElementById("cNameInput").addEventListener("input", updateContactPhotoPreview);
+    document.addEventListener("paste", async (e) => {
+      const modal = document.getElementById("contactEditModalBackdrop");
+      if (!modal || !modal.classList.contains("open")) return;
+      const items = (e.clipboardData && e.clipboardData.items) ? Array.from(e.clipboardData.items) : [];
+      const imgItem = items.find((it) => it.type && it.type.startsWith("image/"));
+      if (!imgItem) return;
+      const blob = imgItem.getAsFile();
+      if (!blob) return;
+      e.preventDefault();
+      try {
+        const dataUrl = await compressImageBlobToAvatarDataUrl(blob);
+        document.getElementById("cPhotoUrlInput").value = dataUrl;
+        updateContactPhotoPreview();
+        showToast("Pasted portrait resized to 96x96 (ready to save)", false);
+      } catch (_) {
+        showToast("Could not process pasted image", true);
+      }
+    });
 
     // Boot
     const init = loadInitialPlaces();
