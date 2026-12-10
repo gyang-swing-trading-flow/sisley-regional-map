@@ -30,3 +30,12 @@ The director records each proposal here (see the learning loop in `director.md`)
 - Target: agent-system/director.md
 - Why here: Ensures the live WhatsApp-shareable GitHub Pages URL reflects every app change immediately without stale versions.
 - Decision: approved by the user, 2026-12-09.
+
+### P-003 · approved
+- Date: 2026-12-10
+- Heard: "Add a rule so that any new change of the app goes to the doc"
+- Proposed rule: With every app change to index.html or scripts, update the affected project docs (PRODUCT.md, DESIGN.md, README.md) plus agent-system/STATUS.md and agent-system/log.md in the same commit before pushing.
+- Level: director
+- Target: agent-system/director.md
+- Why here: Keeps local meta and onboarding docs in sync with the live app so any new AI session understands the current architecture and history immediately.
+- Decision: approved by the user, 2026-12-10.

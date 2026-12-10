@@ -141,5 +141,6 @@ Sisley Atlas Alizés is a single-file interactive expansion atlas (`index.html`)
 
 ## Rules (learned)
 - (P-002, 2026-12-09) After every reply that changes the app, run forge.py check, commit, push to origin main, and confirm the live GitHub Pages build so the online URL is always up to date. Why: Ensures the live WhatsApp-shareable GitHub Pages URL reflects every app change immediately without stale versions.
+- (P-003, 2026-12-10) With every app change to index.html or scripts, update the affected project docs (PRODUCT.md, DESIGN.md, README.md) plus agent-system/STATUS.md and agent-system/log.md in the same commit before pushing. Why: Keeps local meta and onboarding docs in sync with the live app so any new AI session understands the current architecture and history immediately.
 
 <!-- Approved rules are appended here by the director: - (P-###, YYYY-MM-DD) rule -->
