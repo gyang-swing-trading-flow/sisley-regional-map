@@ -1297,10 +1297,104 @@
     .tip-row-key.k-up { color: var(--c-retail); }
     .tip-row-key.k-down { color: var(--c-dutyfree); }
     .tip-row-key.k-keep { color: var(--accent); }
+    .tip-row-key.k-warn { color: var(--warn); }
     .tip-row-val {
       font-size: 11.5px;
       color: var(--text-muted);
       line-height: 1.38;
+    }
+    .tip-g-status {
+      margin-left: auto;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .tip-g-status.is-strong { background: var(--ok-soft); color: var(--ok); }
+    .tip-g-status.is-mid { background: var(--accent-soft); color: var(--accent); }
+    .tip-g-status.is-low { background: var(--danger-soft); color: var(--danger); }
+    .tip-g-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .tip-g-card {
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    [data-theme="dark"] .tip-g-card {
+      background: #141820;
+      border-color: #28303e;
+    }
+    .tip-g-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .tip-g-num {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .tip-g-num small {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .tip-g-bar {
+      position: relative;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: visible;
+      margin-top: 2px;
+    }
+    .tip-g-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .tip-g-tick {
+      position: absolute;
+      left: 80%;
+      top: -2px;
+      bottom: -2px;
+      width: 1.5px;
+      background: var(--text-muted);
+      opacity: 0.7;
+    }
+    .tip-g-vol-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 12px;
+      margin-top: 1px;
+    }
+    .tip-g-vol-bars span {
+      flex: 1;
+      border-radius: 2px;
+      background: var(--border);
+    }
+    .tip-g-vol-bars span:nth-child(1) { height: 4px; }
+    .tip-g-vol-bars span:nth-child(2) { height: 7px; }
+    .tip-g-vol-bars span:nth-child(3) { height: 9.5px; }
+    .tip-g-vol-bars span:nth-child(4) { height: 12px; }
+    .tip-g-vol-bars span.on { background: var(--accent); }
+    .tip-g-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.25;
     }
 
     /* Match Leaflet map hover tooltips to light/dark theme */
@@ -2030,8 +2124,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       gap: 6px;
+      row-gap: 5px;
       padding: 5px 8px;
       border-radius: 8px;
       background: var(--surface-alt);
@@ -2102,6 +2197,13 @@
       color: var(--text);
       white-space: nowrap;
       line-height: 1.3;
+      cursor: help;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .g-rating-pill:hover,
+    .g-rating-pill:focus-visible {
+      border-color: var(--accent);
+      outline: none;
     }
     .g-rating-pill .g-badge-mark {
       display: inline-flex;
@@ -5013,7 +5115,87 @@ function doPost(e) {
       return text + valText;
     }
 
+    function buildGoogleRatingTooltipHtml(ratingVal, reviewCount) {
+      const r = Number(ratingVal);
+      const rev = Math.max(0, Math.round(Number(reviewCount) || 0));
+      const pct = Math.max(0, Math.min(100, Math.round((r / 5) * 100)));
+      const isRedFlag = r < 4.0 && rev >= 20;
+      const isStrong = r >= 4.4 && rev >= 50;
+      const fillColor = isRedFlag ? "var(--danger)" : (r >= 4.4 ? "var(--ok)" : "var(--accent)");
+
+      let statusLabel = "Solid Signal";
+      let statusCls = "is-mid";
+      if (isRedFlag) { statusLabel = "Red Flag (< 4.0)"; statusCls = "is-low"; }
+      else if (isStrong) { statusLabel = "Strong Signal"; statusCls = "is-strong"; }
+      else if (rev > 0 && rev < 30) { statusLabel = "Small Sample"; statusCls = "is-mid"; }
+
+      let volBars = 1;
+      let volTier = "Small (< 30)";
+      if (rev >= 1000) { volBars = 4; volTier = "Flagship (1,000+)"; }
+      else if (rev >= 200) { volBars = 3; volTier = "Busy (200-999)"; }
+      else if (rev >= 30) { volBars = 2; volTier = "Active (30-199)"; }
+      else if (rev === 0) { volBars = 0; volTier = "Count not recorded"; }
+
+      const volSpans = [1, 2, 3, 4].map((n) => `<span class="${n <= volBars ? "on" : ""}"></span>`).join("");
+      const revDisplay = rev > 0 ? rev.toLocaleString() : "N/A";
+      const scoreCaption = r < 4.0
+        ? "Below 4.0 check-threshold"
+        : (r >= 4.4 ? "Above 4.4 healthy tier" : "Near 4.0-4.3 luxury norm");
+
+      const howToUse = isRedFlag
+        ? "Flagged below 4.0 with 20+ reviews: inspect recent Google reviews for service decay or grey-market complaints before pitching."
+        : (rev >= 200
+          ? "High review volume confirms strong real-world foot traffic. Pair with Analyst Fit (stars) and Your Pick (hearts) to prioritize outreach."
+          : "Treat as a quick health check alongside Analyst Fit (stars) and Your Pick (hearts); verify foot traffic in person or via website.");
+
+      return `
+        <div class="tip-head">
+          <span class="tip-kind is-info">Info</span>
+          <span class="tip-title">Google Maps Signal</span>
+          <span class="tip-g-status ${statusCls}">${statusLabel}</span>
+        </div>
+        <div class="tip-g-grid">
+          <div class="tip-g-card">
+            <span class="tip-g-lbl">Guest Score</span>
+            <span class="tip-g-num">&#9733; ${r.toFixed(1)} <small>/ 5.0</small></span>
+            <div class="tip-g-bar" aria-hidden="true">
+              <div class="tip-g-fill" style="width:${pct}%;background:${fillColor}"></div>
+              <span class="tip-g-tick" title="4.0 benchmark"></span>
+            </div>
+            <span class="tip-g-sub">${scoreCaption}</span>
+          </div>
+          <div class="tip-g-card">
+            <span class="tip-g-lbl">Traffic Proxy</span>
+            <span class="tip-g-num">${revDisplay} <small>${rev === 1 ? "review" : "reviews"}</small></span>
+            <div class="tip-g-vol-bars" aria-hidden="true">${volSpans}</div>
+            <span class="tip-g-sub">${volTier}</span>
+          </div>
+        </div>
+        <div class="tip-rows">
+          <div class="tip-row">
+            <span class="tip-row-key k-up">What it means</span>
+            <span class="tip-row-val">Star score reflects service &amp; trust health; review count is a proxy for real foot-traffic scale.</span>
+          </div>
+          <div class="tip-row">
+            <span class="tip-row-key k-keep">How to use it</span>
+            <span class="tip-row-val">${esc(howToUse)}</span>
+          </div>
+          <div class="tip-row">
+            <span class="tip-row-key k-warn">Limits to know</span>
+            <span class="tip-row-val">Measures crowd satisfaction, not luxury positioning: mass pharmacies can score 4.7 while ultra-luxury hotel spas score 4.3 from price-sensitive guests. Never rely on it alone.</span>
+          </div>
+        </div>
+      `;
+    }
+
     function buildHierarchicalTooltipHtml(el, rawTip) {
+      if (el && el.hasAttribute("data-g-rating")) {
+        const gVal = parseFloat(el.getAttribute("data-g-rating"));
+        const gRev = parseInt(el.getAttribute("data-g-reviews") || "0", 10);
+        if (!Number.isNaN(gVal) && gVal > 0) {
+          return buildGoogleRatingTooltipHtml(gVal, gRev);
+        }
+      }
       const kind = inferTooltipKind(el);
       const kindLabel = kind === "action" ? "Action" : "Info";
       const kindCls = kind === "action" ? "is-action" : "is-info";
@@ -5101,9 +5283,9 @@ function doPost(e) {
       appTooltip.style.top = `${Math.round(top)}px`;
     }
 
-    // Touch & click support for dedicated info icons (.weight-info-btn)
+    // Touch & click support for dedicated info icons (.weight-info-btn) and Google Rating pills (.g-rating-pill)
     document.addEventListener("click", (e) => {
-      const infoBtn = e.target && e.target.closest ? e.target.closest(".weight-info-btn") : null;
+      const infoBtn = e.target && e.target.closest ? e.target.closest(".weight-info-btn, .g-rating-pill") : null;
       if (infoBtn) {
         e.preventDefault();
         e.stopPropagation();
@@ -5851,10 +6033,10 @@ function doPost(e) {
       const rev = Math.max(0, Math.round(Number(gReviews) || 0));
       const isLow = Number(gRating) < 4.0 && rev >= 20;
       const revTxt = rev > 0 ? `<span class="g-cnt">&middot; ${esc(formatCompactReviews(rev))}</span>` : "";
-      const tip = rev > 0
-        ? `Google Maps rating: ${val}/5 from ${rev.toLocaleString()} reviews (foot-traffic and service-health signal${isLow ? "; below 4.0 red flag" : ""})`
-        : `Google Maps rating: ${val}/5`;
-      return `<span class="g-rating-pill${isLow ? " low" : ""}" data-tip-kind="info" data-tip-title="Google Maps Rating" title="${esc(tip)}"><span class="g-badge-mark" aria-hidden="true">G</span><span class="g-star" aria-hidden="true">&#9733;</span><span>${val}</span>${revTxt}</span>`;
+      const fallbackTip = rev > 0
+        ? `Google Maps rating ${val}/5 from ${rev.toLocaleString()} reviews`
+        : `Google Maps rating ${val}/5`;
+      return `<span class="g-rating-pill${isLow ? " low" : ""}" tabindex="0" role="button" aria-label="${esc(fallbackTip)}. Click or hover for meaning, how to use, and limits." data-tip-kind="info" data-tip-title="Google Maps Signal" data-g-rating="${val}" data-g-reviews="${rev}" data-tip="${esc(fallbackTip)}"><span class="g-badge-mark" aria-hidden="true">G</span><span class="g-star" aria-hidden="true">&#9733;</span><span>${val}</span>${revTxt}</span>`;
     }
 
     function renderStarsHtml(stars) {
