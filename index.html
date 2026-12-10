@@ -2036,7 +2036,7 @@
     .partner-head {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
     .partner-meta-row {
       display: flex;
@@ -2044,12 +2044,32 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: nowrap;
+      min-width: 0;
     }
     .partner-meta-left {
       display: flex;
       align-items: center;
       gap: 5px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    .partner-submeta-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .partner-submeta-row .ratio-pill {
+      flex-shrink: 0;
+    }
+    .partner-submeta-row .partner-channel-tag {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       min-width: 0;
     }
     .partner-title-row {
@@ -2131,6 +2151,10 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .partner-name {
       margin: 0;
@@ -3458,18 +3482,58 @@
         transform: translateY(0);
       }
     }
-    @keyframes stickyGoldEdgePulse {
+    @keyframes stickyBarDoubleFlashDark {
       0% {
-        border-bottom-color: var(--accent);
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(216, 162, 68, 0.55), 0 3px 16px rgba(216, 162, 68, 0.34);
+        background-color: rgba(21, 24, 29, 0.94);
+        border-color: var(--border);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
       }
-      45% {
-        border-bottom-color: var(--accent);
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26), 0 0 0 1px rgba(216, 162, 68, 0.4), 0 2px 12px rgba(216, 162, 68, 0.22);
+      18% {
+        background-color: rgba(216, 162, 68, 0.34);
+        border-color: var(--accent);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(216, 162, 68, 0.72), 0 4px 20px rgba(216, 162, 68, 0.42);
+      }
+      42% {
+        background-color: rgba(21, 24, 29, 0.92);
+        border-color: rgba(216, 162, 68, 0.35);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+      }
+      66% {
+        background-color: rgba(216, 162, 68, 0.30);
+        border-color: var(--accent);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(216, 162, 68, 0.68), 0 4px 18px rgba(216, 162, 68, 0.36);
       }
       100% {
-        border-bottom-color: var(--border);
+        background-color: rgba(21, 24, 29, 0.94);
+        border-color: var(--border);
         box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      }
+    }
+    @keyframes stickyBarDoubleFlashLight {
+      0% {
+        background-color: rgba(255, 255, 255, 0.96);
+        border-color: var(--border);
+        box-shadow: 0 6px 18px rgba(24, 23, 21, 0.08);
+      }
+      18% {
+        background-color: rgba(216, 162, 68, 0.30);
+        border-color: var(--accent);
+        box-shadow: 0 8px 24px rgba(24, 23, 21, 0.14), 0 0 0 1px rgba(138, 93, 14, 0.55), 0 3px 16px rgba(138, 93, 14, 0.28);
+      }
+      42% {
+        background-color: rgba(255, 255, 255, 0.95);
+        border-color: rgba(138, 93, 14, 0.28);
+        box-shadow: 0 6px 18px rgba(24, 23, 21, 0.08);
+      }
+      66% {
+        background-color: rgba(216, 162, 68, 0.26);
+        border-color: var(--accent);
+        box-shadow: 0 8px 24px rgba(24, 23, 21, 0.14), 0 0 0 1px rgba(138, 93, 14, 0.5), 0 3px 14px rgba(138, 93, 14, 0.24);
+      }
+      100% {
+        background-color: rgba(255, 255, 255, 0.96);
+        border-color: var(--border);
+        box-shadow: 0 8px 20px rgba(24, 23, 21, 0.1);
       }
     }
     @keyframes stickyGoldSheen {
@@ -3477,11 +3541,11 @@
         background-position: -60% 0;
         opacity: 0;
       }
-      18% {
+      20% {
         opacity: 1;
       }
       85% {
-        opacity: 0.85;
+        opacity: 0.9;
       }
       100% {
         background-position: 160% 0;
@@ -3500,8 +3564,8 @@
       right: 0;
       bottom: -1px;
       height: 2px;
-      background-image: linear-gradient(90deg, transparent 0%, rgba(216, 162, 68, 0.32) 28%, var(--accent) 50%, rgba(216, 162, 68, 0.32) 72%, transparent 100%);
-      background-size: 46% 100%;
+      background-image: linear-gradient(90deg, transparent 0%, rgba(216, 162, 68, 0.42) 25%, var(--accent) 50%, rgba(216, 162, 68, 0.42) 75%, transparent 100%);
+      background-size: 48% 100%;
       background-repeat: no-repeat;
       background-position: -60% 0;
       opacity: 0;
@@ -3509,16 +3573,22 @@
     }
     @media (min-width: 961px) {
       .sticky-view-bar.is-arriving {
-        animation: stickyGoldEdgePulse 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+        animation: stickyBarDoubleFlashDark 1.15s ease-in-out;
+      }
+      [data-theme="light"] .sticky-view-bar.is-arriving {
+        animation: stickyBarDoubleFlashLight 1.15s ease-in-out;
       }
       .sticky-view-bar.is-arriving::after {
-        animation: stickyGoldSheen 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+        animation: stickyGoldSheen 0.56s ease-out 2;
       }
       .sticky-filter-dock.is-arriving .sticky-filter-dock-row {
-        animation: stickyDockReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1), stickyGoldEdgePulse 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+        animation: stickyDockReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1), stickyBarDoubleFlashDark 1.15s ease-in-out;
+      }
+      [data-theme="light"] .sticky-filter-dock.is-arriving .sticky-filter-dock-row {
+        animation: stickyDockReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1), stickyBarDoubleFlashLight 1.15s ease-in-out;
       }
       .sticky-filter-dock.is-arriving .sticky-filter-dock-row::after {
-        animation: stickyGoldSheen 0.76s cubic-bezier(0.22, 1, 0.36, 1);
+        animation: stickyGoldSheen 0.56s ease-out 2;
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -3969,10 +4039,16 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      min-width: 0;
       margin-top: 3px;
       font-size: 11.5px;
       color: var(--text-muted);
+    }
+    .plist-sub .ratio-pill,
+    .plist-sub .partner-channel-tag {
+      flex-shrink: 0;
     }
     .plist-terr {
       font-weight: 700;
@@ -3980,6 +4056,10 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       font-size: 10.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .plist-peer-tag {
       display: inline-flex;
@@ -9458,13 +9538,15 @@ function doPost(e) {
           <div class="partner-meta-row">
             <div class="partner-meta-left">
               <span class="partner-rank-num">#${idx + 1}</span>
-              <span class="partner-terr">${esc(p.territory)}</span>
-              ${idxPill}
-              <span class="partner-channel-tag">${esc(channel)}</span>
+              <span class="partner-terr" title="${esc(p.territory)}">${esc(p.territory)}</span>
             </div>
             <select class="card-stage-select ${partnerStageBadgeClass(stage)}" data-stage-sel="${esc(p.id)}" aria-label="Outreach stage for ${esc(p.name)}" title="Change outreach stage in one tap (saves live to Google Sheet)">
               ${stageOptions}
             </select>
+          </div>
+          <div class="partner-submeta-row">
+            ${idxPill}
+            <span class="partner-channel-tag" title="${esc(channel)}">${esc(channel)}</span>
           </div>
           <div class="partner-title-row">
             ${doorLogoHtml}
@@ -9737,7 +9819,7 @@ function doPost(e) {
               </div>
             </div>
             <div class="plist-sub">
-              <span class="plist-terr">${esc(p.territory)}</span>
+              <span class="plist-terr" title="${esc(p.territory)}">${esc(p.territory)}</span>
               ${idxPill}
             </div>
           </td>
@@ -12634,11 +12716,13 @@ function doPost(e) {
           <div class="partner-meta-row">
             <div class="partner-meta-left">
               <span class="partner-rank-num">#${idx + 1}</span>
-              <span class="partner-terr">${esc(d.territory)}</span>
-              ${idxPill}
-              <span class="partner-channel-tag">${esc(d.channel)}</span>
+              <span class="partner-terr" title="${esc(d.territory)}">${esc(d.territory)}</span>
             </div>
             <span class="peer-status-badge ${st.cls}">${esc(st.label)}</span>
+          </div>
+          <div class="partner-submeta-row">
+            ${idxPill}
+            <span class="partner-channel-tag" title="${esc(d.channel)}">${esc(d.channel)}</span>
           </div>
           <div class="partner-title-row">
             ${peerLogoHtml}
@@ -12736,7 +12820,7 @@ function doPost(e) {
               </div>
             </div>
             <div class="plist-sub">
-              <span class="plist-terr">${esc(d.territory)}</span>
+              <span class="plist-terr" title="${esc(d.territory)}">${esc(d.territory)}</span>
               ${idxPill}
               <span class="partner-channel-tag">${esc(d.channel)}</span>
             </div>
@@ -14261,21 +14345,21 @@ function doPost(e) {
       if (!el) return;
       const now = Date.now();
       if (isDock) {
-        if (now - lastDockArriveTs < 1200) return;
+        if (now - lastDockArriveTs < 1500) return;
         lastDockArriveTs = now;
         el.classList.remove("is-arriving");
         void el.offsetWidth;
         el.classList.add("is-arriving");
         if (dockArriveTimer) clearTimeout(dockArriveTimer);
-        dockArriveTimer = setTimeout(() => { el.classList.remove("is-arriving"); }, 820);
+        dockArriveTimer = setTimeout(() => { el.classList.remove("is-arriving"); }, 1220);
       } else {
-        if (now - lastViewArriveTs < 1200) return;
+        if (now - lastViewArriveTs < 1500) return;
         lastViewArriveTs = now;
         el.classList.remove("is-arriving");
         void el.offsetWidth;
         el.classList.add("is-arriving");
         if (viewArriveTimer) clearTimeout(viewArriveTimer);
-        viewArriveTimer = setTimeout(() => { el.classList.remove("is-arriving"); }, 820);
+        viewArriveTimer = setTimeout(() => { el.classList.remove("is-arriving"); }, 1220);
       }
     }
 
