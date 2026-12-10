@@ -2086,6 +2086,235 @@
     .heart-btn:hover { opacity: 0.9; transform: scale(1.15); color: #e11d48; }
     .heart-btn.filled { opacity: 1; color: #e11d48; }
     [data-theme="dark"] .heart-btn.filled { color: #fb7185; }
+
+    /* Compact Google Rating Pill (G 4.6 · 840) */
+    .g-rating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .g-rating-pill .g-badge-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(66, 133, 244, 0.16);
+      color: #4285f4;
+      font-size: 9.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .g-rating-pill .g-badge-mark {
+      background: rgba(96, 165, 250, 0.22);
+      color: #93c5fd;
+    }
+    .g-rating-pill .g-star { color: #e2a73e; font-size: 11px; }
+    .g-rating-pill .g-cnt { color: var(--text-muted); font-weight: 600; font-size: 10.5px; }
+    .g-rating-pill.low {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.35);
+      color: var(--danger);
+    }
+    .g-rating-pill.low .g-cnt { color: var(--danger); opacity: 0.85; }
+
+    /* Top Quick Lookup Bar & Custom Autosuggest Dropdowns (Google Places New + Territories) */
+    .quick-lookup-box {
+      margin-bottom: 14px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .quick-lookup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quick-lookup-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .quick-lookup-title svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .quick-lookup-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.14s, color 0.14s;
+    }
+    .quick-lookup-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .quick-lookup-pill .ql-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--warn);
+      flex-shrink: 0;
+    }
+    .quick-lookup-pill.live .ql-dot { background: var(--ok); }
+    .quick-lookup-pill.live { color: var(--ok); border-color: rgba(15, 138, 101, 0.32); }
+    .quick-lookup-status {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      min-height: 16px;
+      line-height: 1.35;
+    }
+    .quick-lookup-status.err { color: var(--danger); }
+    .quick-lookup-status.ok { color: var(--ok); }
+    .suggest-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .suggest-wrap input {
+      width: 100%;
+      padding-right: 30px;
+    }
+    .suggest-clear {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .suggest-clear.visible { display: inline-flex; }
+    .suggest-clear:hover { background: var(--accent-soft); color: var(--accent); }
+    .suggest-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 600;
+      max-height: 248px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 14px 34px rgba(18, 16, 12, 0.18);
+      padding: 4px;
+      display: none;
+    }
+    [data-theme="dark"] .suggest-list {
+      background: #1a1e26;
+      border-color: #303746;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+    .suggest-list.open { display: block; }
+    .suggest-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: inherit;
+      transition: background 0.1s;
+    }
+    .suggest-item:hover,
+    .suggest-item.active {
+      background: var(--accent-soft);
+    }
+    .suggest-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .suggest-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .suggest-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .suggest-meta {
+      font-size: 10.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .suggest-empty {
+      padding: 9px 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .suggest-powered {
+      padding: 4px 9px 3px;
+      border-top: 1px solid var(--border);
+      margin-top: 3px;
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
     .shortlist-preview-box {
       width: 100%;
       min-height: 230px;
@@ -2240,6 +2469,7 @@
           </button>
           <div class="sidebar-actions">
             <button class="side-btn full" id="sideSheetBtn" type="button" title="Connect a Google Sheet so edits save automatically across devices">Google Sheet Sync</button>
+            <button class="side-btn full" id="sidePlacesKeyBtn" type="button" title="Connect your Google Places API (New) key for instant place autosuggest, phone, website, and Google ratings">Google Places Key</button>
             <button class="side-btn" id="exportKmlBtn" type="button" title="Download a KML file you can import directly into Google Maps">Export KML</button>
             <button class="side-btn" id="exportCsvBtn" type="button" title="Download all places as a spreadsheet CSV file">Export CSV</button>
             <button class="side-btn" id="exportJsonBtn" type="button" title="Save a backup file of all current places and edits">Export JSON</button>
@@ -2583,6 +2813,8 @@
               <option value="rank">Sort: Top Ranked (Stars + Market)</option>
               <option value="hearts">Sort: My Hearts (5 to 0)</option>
               <option value="combined">Sort: Combined (Stars + Hearts)</option>
+              <option value="gRating">Sort: Google Rating (High to Low)</option>
+              <option value="gReviews">Sort: Google Reviews (Foot Traffic)</option>
               <option value="index">Sort: Highest Market Potential</option>
               <option value="territory">Sort: Territory (A to Z)</option>
               <option value="name">Sort: Partner Name (A to Z)</option>
@@ -2755,20 +2987,43 @@
       <div class="modal-header">
         <h3 id="entryModalTitle">Add Location Entry</h3>
       </div>
-      <form id="entryForm" novalidate>
+      <form id="entryForm" autocomplete="off" novalidate>
         <div class="modal-body">
+          <div class="quick-lookup-box">
+            <div class="quick-lookup-head">
+              <span class="quick-lookup-title">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <span>Quick Lookup (Google Places or Maps URL)</span>
+              </span>
+              <button class="quick-lookup-pill" id="quickLookupModePill" type="button" title="Configure your Google Places API (New) key for instant autosuggest and auto-fill">
+                <span class="ql-dot"></span>
+                <span id="quickLookupModeText">Connect Google Places</span>
+              </button>
+            </div>
+            <div class="suggest-wrap">
+              <input id="placeQuickSearch" name="atlas_quick_place" type="text" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="placeSuggestList" placeholder="Search Google Places (e.g. Sandy Lane Spa Barbados) or paste a Google Maps URL..." />
+              <button class="suggest-clear" id="placeQuickClearBtn" type="button" aria-label="Clear quick lookup">&times;</button>
+              <div class="suggest-list" id="placeSuggestList" role="listbox" aria-label="Google Places suggestions"></div>
+            </div>
+            <div class="quick-lookup-status" id="quickLookupStatus">Pick a suggestion to auto-fill Name, Territory, Address, Coords, Phone, Website &amp; Google Rating.</div>
+          </div>
+
           <div class="form-grid">
             <div class="field">
-              <label for="fName">Place / Retailer Name *</label>
-              <input id="fName" name="name" type="text" required placeholder="e.g. Parfumerie L'Avenue" />
+              <label for="fTerritory">Territory / Country *</label>
+              <div class="suggest-wrap">
+                <input id="fTerritory" name="atlas_territory" type="text" required autocomplete="new-password" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="territorySuggestList" placeholder="Type territory (e.g. Barbados, St Barts, DR...)" />
+                <button class="suggest-clear" id="territoryClearBtn" type="button" aria-label="Clear territory">&times;</button>
+                <div class="suggest-list" id="territorySuggestList" role="listbox" aria-label="Territory suggestions"></div>
+              </div>
             </div>
             <div class="field">
-              <label for="fTerritory">Territory / Country *</label>
-              <input id="fTerritory" name="territory" type="text" required placeholder="e.g. Martinique" />
+              <label for="fName">Place / Retailer Name *</label>
+              <input id="fName" name="atlas_place_name" type="text" required autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" placeholder="e.g. Parfumerie L'Avenue" />
             </div>
             <div class="field">
               <label for="fRegion">Directory Section *</label>
-              <select id="fRegion" name="region" required>
+              <select id="fRegion" name="atlas_region" required>
                 <option value="prospect">Target Partners (Prospects)</option>
                 <option value="caribbean">Caribbean &amp; West Indies</option>
                 <option value="central">Central America</option>
@@ -2778,7 +3033,7 @@
             </div>
             <div class="field">
               <label for="fCategory">Pin Category *</label>
-              <select id="fCategory" name="category" required>
+              <select id="fCategory" name="atlas_category" required>
                 <option value="prospect">Target Partner (Prospect)</option>
                 <option value="official">Official Boutique / Spa</option>
                 <option value="retail" selected>Confirmed Retailer</option>
@@ -2789,7 +3044,7 @@
             </div>
             <div class="field">
               <label for="fTypeLabel">Badge / Stage Label *</label>
-              <input id="fTypeLabel" name="typeLabel" type="text" list="stageSuggestions" required placeholder="e.g. To Research / Confirmed Retail" />
+              <input id="fTypeLabel" name="atlas_type_label" type="text" list="stageSuggestions" required autocomplete="off" placeholder="e.g. To Research / Confirmed Retail" />
               <datalist id="stageSuggestions">
                 <option value="To Research"></option>
                 <option value="Contacted"></option>
@@ -2804,31 +3059,39 @@
             </div>
             <div class="field">
               <label for="fPhone">Phone / WhatsApp (optional)</label>
-              <input id="fPhone" name="phone" type="tel" placeholder="e.g. +590 590 87 73 24" />
+              <input id="fPhone" name="atlas_phone" type="tel" autocomplete="new-password" data-lpignore="true" placeholder="e.g. +590 590 87 73 24" />
             </div>
             <div class="field">
               <label for="fUrl">Website / Source URL (optional)</label>
-              <input id="fUrl" name="url" type="url" placeholder="https://..." />
+              <input id="fUrl" name="atlas_url" type="url" autocomplete="off" placeholder="https://..." />
             </div>
             <div class="field">
               <label for="fVerified">Last Verified Date</label>
-              <input id="fVerified" name="lastVerified" type="date" />
+              <input id="fVerified" name="atlas_verified" type="date" />
+            </div>
+            <div class="field">
+              <label for="fGoogleRating">Google Rating (0-5, optional)</label>
+              <input id="fGoogleRating" name="atlas_g_rating" type="number" step="0.1" min="1" max="5" autocomplete="off" placeholder="e.g. 4.7" />
+            </div>
+            <div class="field">
+              <label for="fGoogleReviews">Google Reviews Count (optional)</label>
+              <input id="fGoogleReviews" name="atlas_g_reviews" type="number" step="1" min="0" autocomplete="off" placeholder="e.g. 840" />
             </div>
             <div class="field full">
               <label for="fAddress">Address / Location Details *</label>
               <div class="input-with-btn">
-                <input id="fAddress" name="address" type="text" required placeholder="Street, mall, or city" />
+                <input id="fAddress" name="atlas_address" type="text" required autocomplete="new-password" data-lpignore="true" placeholder="Street, mall, or city" />
                 <button class="btn-secondary" id="geocodeBtn" type="button" style="padding:7px 11px;font-size:12.5px" title="Automatically find map coordinates from the address and territory">Find Coords</button>
               </div>
               <div class="geo-status" id="geoStatus"></div>
             </div>
             <div class="field">
               <label for="fLat">Latitude *</label>
-              <input id="fLat" name="lat" type="number" step="any" min="-90" max="90" required placeholder="e.g. 14.6025" />
+              <input id="fLat" name="atlas_lat" type="number" step="any" min="-90" max="90" required autocomplete="off" placeholder="e.g. 14.6025" />
             </div>
             <div class="field">
               <label for="fLng">Longitude *</label>
-              <input id="fLng" name="lng" type="number" step="any" min="-180" max="180" required placeholder="e.g. -61.0842" />
+              <input id="fLng" name="atlas_lng" type="number" step="any" min="-180" max="180" required autocomplete="off" placeholder="e.g. -61.0842" />
             </div>
             <div class="field full">
               <div class="helper-row">
@@ -2838,7 +3101,7 @@
             </div>
             <div class="field full">
               <label for="fNotes">Notes (hours, stock lines, tips)</label>
-              <textarea id="fNotes" name="notes" placeholder="e.g. Confirmed skincare &amp; fragrances; call ahead for Hair Rituel."></textarea>
+              <textarea id="fNotes" name="atlas_notes" placeholder="e.g. Confirmed skincare &amp; fragrances; call ahead for Hair Rituel."></textarea>
             </div>
           </div>
           <div class="dup-warn" id="dupWarnBox"></div>
@@ -2961,6 +3224,35 @@
         <button class="btn-secondary spacer" id="disconnectSheetBtn" type="button" style="color:var(--danger);border-color:var(--danger-soft)" title="Stop syncing with Google Sheets and switch back to local-only mode">Disconnect</button>
         <button class="btn-secondary" id="cancelSheetBtn" type="button" title="Close without changing sync settings">Cancel</button>
         <button class="btn-primary" id="saveSheetBtn" type="button" title="Save this Google Sheet URL and pull live entries now">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Places API (New) Key Modal -->
+  <div class="modal-backdrop" id="placesKeyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="placesKeyModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="placesKeyModalTitle">Google Places API (New) Setup</h3>
+      </div>
+      <div class="modal-body">
+        <div class="steps-box">
+          <strong>2-minute setup (stays inside Google's free monthly tier for single-user use):</strong>
+          <ol>
+            <li>In Google Cloud Console, enable <strong>Maps JavaScript API</strong> and <strong>Places API (New)</strong>.</li>
+            <li>Create an API key and restrict it to <strong>Websites</strong>: <code>https://gyang-swing-trading-flow.github.io/*</code>.</li>
+            <li>Restrict API access to <strong>Maps JavaScript API</strong> + <strong>Places API (New)</strong> only, then paste the key below.</li>
+          </ol>
+        </div>
+        <div class="field">
+          <label for="fGooglePlacesKey">Google Places API Key (stored locally in this browser)</label>
+          <input id="fGooglePlacesKey" name="atlas_gplaces_key" type="password" autocomplete="new-password" placeholder="AIzaSy..." />
+        </div>
+        <div class="geo-status" id="placesKeyStatusMsg"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary spacer" id="clearPlacesKeyBtn" type="button" style="color:var(--danger);border-color:var(--danger-soft)" title="Remove the saved Google Places API key from this browser">Remove Key</button>
+        <button class="btn-secondary" id="cancelPlacesKeyBtn" type="button" title="Close without saving">Cancel</button>
+        <button class="btn-primary" id="savePlacesKeyBtn" type="button" title="Save this key and test Google Places live">Save &amp; Test</button>
       </div>
     </div>
   </div>
@@ -3113,9 +3405,11 @@
     // Live Google Sheet Web App URL (wired directly for zero-setup WhatsApp sync)
     const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycby-iEacBXUITLKVAFM0xuKjpaGlmNeY_SeMd8uCBaRSSSQBZKYYAnwZQ9yZws8UlZlnvQ/exec";
     const DEFAULT_SHEET_PIN = "";
+    const DEFAULT_GOOGLE_PLACES_KEY = ""; // Optional: referrer-restricted Google Places API (New) key
 
     const STORAGE_KEY_DELTAS = "sisley_regional_map_deltas_v2";
     const STORAGE_KEY_SHEET = "sisley_regional_map_sheet_v1";
+    const STORAGE_KEY_GPLACES = "sisley_regional_map_gplaces_key_v1";
     const LEGACY_STORAGE_KEY = "sisley_regional_map_places_v1";
 
     const DEFAULT_VERIFIED = "2026-12-09";
@@ -4041,7 +4335,12 @@ function doPost(e) {
           </div>
         `;
 
+        const storeMeta = parseStoreRatingMeta(p.notes);
+        const storeGPill = renderGoogleRatingPill(storeMeta.gRating, storeMeta.gReviews);
         const metaParts = [];
+        if (storeGPill) {
+          metaParts.push(storeGPill);
+        }
         if (p.phone) {
           const tel = p.phone.replace(/[^+\d]/g, "");
           metaParts.push(`<a href="tel:${esc(tel)}">${esc(p.phone)}</a>`);
@@ -4058,7 +4357,7 @@ function doPost(e) {
           tr.innerHTML = `
             <td><strong>${esc(p.territory)}</strong><div style="font-size:12px;color:var(--text-muted)">${esc(p.name)}</div></td>
             <td><span class="badge ${esc(p.category)}">${esc(p.typeLabel)}</span></td>
-            <td>${esc(p.notes || p.address)}${metaHtml}</td>
+            <td>${esc(storeMeta.cleanNotes || p.address)}${metaHtml}</td>
             <td>${actionsHtml}</td>
           `;
         } else {
@@ -4066,7 +4365,7 @@ function doPost(e) {
             <td><strong>${esc(p.territory)}</strong></td>
             <td>${esc(p.name)}</td>
             <td><span class="badge ${esc(p.category)}">${esc(p.typeLabel)}</span></td>
-            <td>${esc(p.address)}<div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(p.notes || "")}</div>${metaHtml}</td>
+            <td>${esc(p.address)}<div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(storeMeta.cleanNotes || "")}</div>${metaHtml}</td>
             <td>${actionsHtml}</td>
           `;
         }
@@ -4182,7 +4481,9 @@ function doPost(e) {
       if (id) {
         const p = places.find((x) => x.id === id);
         if (!p) return;
-        title.textContent = isPartnerPlace(p) ? "Edit Target Partner" : "Edit Entry";
+        const isPartner = isPartnerPlace(p);
+        const meta = isPartner ? parsePartnerMeta(p) : parseStoreRatingMeta(p.notes);
+        title.textContent = isPartner ? "Edit Target Partner" : "Edit Entry";
         saveBtn.textContent = "Save Changes";
         delBtn.style.display = "inline-flex";
         document.getElementById("fName").value = p.name || "";
@@ -4193,10 +4494,12 @@ function doPost(e) {
         document.getElementById("fPhone").value = p.phone || "";
         document.getElementById("fUrl").value = p.url || "";
         document.getElementById("fVerified").value = p.lastVerified || todayIso();
+        document.getElementById("fGoogleRating").value = meta.gRating != null ? meta.gRating : "";
+        document.getElementById("fGoogleReviews").value = meta.gReviews > 0 ? meta.gReviews : "";
         document.getElementById("fAddress").value = p.address || "";
         document.getElementById("fLat").value = p.lat;
         document.getElementById("fLng").value = p.lng;
-        document.getElementById("fNotes").value = isPartnerPlace(p) ? parsePartnerMeta(p).cleanNotes : (p.notes || "");
+        document.getElementById("fNotes").value = meta.cleanNotes || "";
       } else {
         const isProspect = presetCategory === "prospect" || (!presetCategory && mapMode === "partners");
         title.textContent = isProspect ? "Add Target Partner" : "Add Location Entry";
@@ -4207,13 +4510,20 @@ function doPost(e) {
         document.getElementById("fCategory").value = isProspect ? "prospect" : "retail";
         document.getElementById("fTypeLabel").value = isProspect ? DEFAULT_LABELS.prospect : DEFAULT_LABELS.retail;
         document.getElementById("fVerified").value = todayIso();
+        document.getElementById("fGoogleRating").value = "";
+        document.getElementById("fGoogleReviews").value = "";
       }
 
+      if (typeof resetEntryLookupUI === "function") resetEntryLookupUI();
       entryBackdrop.classList.add("open");
-      setTimeout(() => document.getElementById("fName").focus(), 30);
+      setTimeout(() => {
+        const targetFocus = id ? document.getElementById("fName") : document.getElementById("placeQuickSearch");
+        if (targetFocus) targetFocus.focus();
+      }, 30);
     }
 
     function closeEntryModal() {
+      if (typeof closeAllSuggestLists === "function") closeAllSuggestLists();
       entryBackdrop.classList.remove("open");
       if (pickingLocation) endPickMode(false);
     }
@@ -4291,6 +4601,10 @@ function doPost(e) {
       const notes = document.getElementById("fNotes").value.trim();
       const rawUrl = document.getElementById("fUrl").value.trim();
       const url = rawUrl ? safeUrl(rawUrl) : "";
+      const rawGRating = document.getElementById("fGoogleRating").value.trim();
+      const rawGReviews = document.getElementById("fGoogleReviews").value.trim();
+      const gRating = rawGRating !== "" ? Number(parseFloat(rawGRating).toFixed(1)) : null;
+      const gReviews = rawGReviews !== "" ? Math.max(0, Math.round(Number(rawGReviews))) : 0;
 
       if (!name || !territory || !address) {
         setGeoStatus("Name, Territory, and Address are required.", true);
@@ -4298,6 +4612,10 @@ function doPost(e) {
       }
       if (Number.isNaN(lat) || Number.isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
         setGeoStatus("Valid Latitude (-90..90) and Longitude (-180..180) are required. Use Find Coords or Pick on Map.", true);
+        return;
+      }
+      if (gRating !== null && (Number.isNaN(gRating) || gRating < 1 || gRating > 5)) {
+        setGeoStatus("Google Rating must be between 1.0 and 5.0 (or leave blank).", true);
         return;
       }
       if (rawUrl && !url) {
@@ -4321,10 +4639,10 @@ function doPost(e) {
       let item;
       if (editingId) {
         const prev = places.find((p) => p.id === editingId);
-        let finalNotes = notes;
+        let finalNotes = formatStoreNotesWithRating(notes, gRating, gReviews);
         if (category === "prospect") {
           const prevMeta = prev && isPartnerPlace(prev) ? parsePartnerMeta(prev) : parsePartnerMeta({ id: editingId, name, notes });
-          finalNotes = formatPartnerNotesWithMeta(prevMeta.channel, prevMeta.stars, prevMeta.hearts, notes);
+          finalNotes = formatPartnerNotesWithMeta(prevMeta.channel, prevMeta.stars, prevMeta.hearts, notes, gRating, gReviews);
         }
         item = normalizePlace({ id: editingId, region, territory, name, category, typeLabel, lat, lng, address, phone, notes: finalNotes, url, lastVerified });
         const idx = places.findIndex((p) => p.id === editingId);
@@ -4333,10 +4651,11 @@ function doPost(e) {
       } else {
         const prefix = category === "prospect" ? "prospect-" : "custom-";
         const newId = prefix + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
-        let finalNotes = notes;
+        let finalNotes = formatStoreNotesWithRating(notes, gRating, gReviews);
         if (category === "prospect") {
           const inferred = parsePartnerMeta({ id: newId, name, notes });
-          finalNotes = formatPartnerNotesWithMeta(inferred.channel, inferred.stars, 0, inferred.cleanNotes);
+          const chosenChannel = (typeof lastGoogleInferredChannel === "string" && lastGoogleInferredChannel) ? lastGoogleInferredChannel : inferred.channel;
+          finalNotes = formatPartnerNotesWithMeta(chosenChannel, inferred.stars, 0, inferred.cleanNotes, gRating, gReviews);
         }
         item = normalizePlace({ id: newId, region, territory, name, category, typeLabel, lat, lng, address, phone, notes: finalNotes, url, lastVerified });
         places.unshift(item);
@@ -4839,9 +5158,15 @@ function doPost(e) {
     // Global Escape
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
+      const openList = document.querySelector(".suggest-list.open");
+      if (openList) {
+        if (typeof closeAllSuggestLists === "function") closeAllSuggestLists();
+        return;
+      }
       if (confirmBackdrop.classList.contains("open")) closeConfirm();
       else if (helpBackdrop.classList.contains("open")) closeHelpModal();
       else if (shortlistBackdrop && shortlistBackdrop.classList.contains("open")) closeShortlistModal();
+      else if (typeof placesKeyBackdrop !== "undefined" && placesKeyBackdrop && placesKeyBackdrop.classList.contains("open")) closePlacesKeyModal();
       else if (sheetBackdrop.classList.contains("open")) closeSheetModal();
       else if (marketBackdrop && marketBackdrop.classList.contains("open")) closeMarketModal();
       else if (entryBackdrop.classList.contains("open")) closeEntryModal();
@@ -4857,6 +5182,7 @@ function doPost(e) {
     document.getElementById("sideShareBtn").addEventListener("click", () => { closeMobileDrawer(); copyShareLink(); });
     document.getElementById("syncStatusPill").addEventListener("click", () => { closeMobileDrawer(); openSheetModal(); });
     document.getElementById("sideSheetBtn").addEventListener("click", () => { closeMobileDrawer(); openSheetModal(); });
+    document.getElementById("sidePlacesKeyBtn").addEventListener("click", () => { closeMobileDrawer(); openPlacesKeyModal(); });
     document.getElementById("exportKmlBtn").addEventListener("click", () => { closeMobileDrawer(); exportKml(); });
     document.getElementById("exportCsvBtn").addEventListener("click", () => { closeMobileDrawer(); exportCsv(); });
     document.getElementById("exportJsonBtn").addEventListener("click", () => { closeMobileDrawer(); exportJson(); });
@@ -5448,10 +5774,34 @@ function doPost(e) {
       return "5-Star Spa";
     }
 
+    function parseStoreRatingMeta(rawNotes) {
+      const raw = String(rawNotes || "").trim();
+      const match = raw.match(/^\[G(\d(?:\.\d+)?)(?::(\d+))?\]\s*/i);
+      if (match) {
+        return {
+          gRating: Number(parseFloat(match[1]).toFixed(1)),
+          gReviews: match[2] ? Math.max(0, Math.round(Number(match[2]))) : 0,
+          cleanNotes: raw.slice(match[0].length)
+        };
+      }
+      return { gRating: null, gReviews: 0, cleanNotes: raw };
+    }
+
+    function formatStoreNotesWithRating(cleanNotes, gRating = null, gReviews = 0) {
+      const body = String(cleanNotes || "").trim();
+      if (gRating != null && !Number.isNaN(Number(gRating)) && Number(gRating) >= 1 && Number(gRating) <= 5) {
+        const gr = Number(gRating).toFixed(1);
+        const gc = Math.max(0, Math.round(Number(gReviews) || 0));
+        const gTag = gc > 0 ? `[G${gr}:${gc}]` : `[G${gr}]`;
+        return `${gTag}${body ? " " + body : ""}`;
+      }
+      return body;
+    }
+
     function parsePartnerMeta(p) {
       const raw = String((p && p.notes) || "").trim();
       const defaultStars = (p && PARTNER_STAR_RATINGS[p.id]) ? PARTNER_STAR_RATINGS[p.id] : 3;
-      const match = raw.match(/^\[(5-Star Spa|Luxury Mall|Perfumery \/ Retail|Duty-Free)(?:\|S([1-5]))?(?:\|H([0-5]))?\]\s*/i);
+      const match = raw.match(/^\[(5-Star Spa|Luxury Mall|Perfumery \/ Retail|Duty-Free)(?:\|S([1-5]))?(?:\|H([0-5]))?(?:\|G(\d(?:\.\d+)?)(?::(\d+))?)?\]\s*/i);
       if (match) {
         const tag = match[1];
         const channel = tag.toLowerCase().includes("spa") ? "5-Star Spa"
@@ -5460,21 +5810,51 @@ function doPost(e) {
           : "Perfumery / Retail";
         const stars = match[2] ? Number(match[2]) : defaultStars;
         const hearts = match[3] ? Number(match[3]) : 0;
-        return { channel, stars, hearts, cleanNotes: raw.slice(match[0].length) };
+        const gRating = match[4] ? Number(parseFloat(match[4]).toFixed(1)) : null;
+        const gReviews = match[5] ? Math.max(0, Math.round(Number(match[5]))) : 0;
+        return { channel, stars, hearts, gRating, gReviews, cleanNotes: raw.slice(match[0].length) };
       }
       return {
         channel: inferChannelFallback(p || {}, raw),
         stars: defaultStars,
         hearts: 0,
+        gRating: null,
+        gReviews: 0,
         cleanNotes: raw
       };
     }
 
-    function formatPartnerNotesWithMeta(channel, stars, hearts, cleanNotes) {
+    function formatPartnerNotesWithMeta(channel, stars, hearts, cleanNotes, gRating = null, gReviews = 0) {
       const s = Math.max(1, Math.min(5, Math.round(Number(stars) || 3)));
       const h = Math.max(0, Math.min(5, Math.round(Number(hearts) || 0)));
       const body = String(cleanNotes || "").trim();
-      return `[${channel}|S${s}|H${h}]${body ? " " + body : ""}`;
+      let gPart = "";
+      if (gRating != null && !Number.isNaN(Number(gRating)) && Number(gRating) >= 1 && Number(gRating) <= 5) {
+        const gr = Number(gRating).toFixed(1);
+        const gc = Math.max(0, Math.round(Number(gReviews) || 0));
+        gPart = gc > 0 ? `|G${gr}:${gc}` : `|G${gr}`;
+      }
+      return `[${channel}|S${s}|H${h}${gPart}]${body ? " " + body : ""}`;
+    }
+
+    function formatCompactReviews(count) {
+      const n = Math.max(0, Math.round(Number(count) || 0));
+      if (!n) return "";
+      if (n >= 10000) return `${Math.round(n / 1000)}k`;
+      if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+      return String(n);
+    }
+
+    function renderGoogleRatingPill(gRating, gReviews) {
+      if (gRating == null || Number.isNaN(Number(gRating)) || Number(gRating) <= 0) return "";
+      const val = Number(gRating).toFixed(1);
+      const rev = Math.max(0, Math.round(Number(gReviews) || 0));
+      const isLow = Number(gRating) < 4.0 && rev >= 20;
+      const revTxt = rev > 0 ? `<span class="g-cnt">&middot; ${esc(formatCompactReviews(rev))}</span>` : "";
+      const tip = rev > 0
+        ? `Google Maps rating: ${val}/5 from ${rev.toLocaleString()} reviews (foot-traffic and service-health signal${isLow ? "; below 4.0 red flag" : ""})`
+        : `Google Maps rating: ${val}/5`;
+      return `<span class="g-rating-pill${isLow ? " low" : ""}" data-tip-kind="info" data-tip-title="Google Maps Rating" title="${esc(tip)}"><span class="g-badge-mark" aria-hidden="true">G</span><span class="g-star" aria-hidden="true">&#9733;</span><span>${val}</span>${revTxt}</span>`;
     }
 
     function renderStarsHtml(stars) {
@@ -5505,7 +5885,7 @@ function doPost(e) {
       const nextHearts = meta.hearts === clickedVal ? 0 : clickedVal;
       const updated = normalizePlace({
         ...p,
-        notes: formatPartnerNotesWithMeta(meta.channel, meta.stars, nextHearts, meta.cleanNotes),
+        notes: formatPartnerNotesWithMeta(meta.channel, meta.stars, nextHearts, meta.cleanNotes, meta.gRating, meta.gReviews),
         lastVerified: todayIso()
       });
       places[idx] = updated;
@@ -5604,6 +5984,14 @@ function doPost(e) {
         if (mode === "combined") {
           return ((pb.stars + pb.hearts) - (pa.stars + pa.hearts)) || (pb.hearts - pa.hearts) || (ib - ia) || a.name.localeCompare(b.name);
         }
+        if (mode === "gRating") {
+          const ga = pa.gRating != null ? pa.gRating : -1;
+          const gb = pb.gRating != null ? pb.gRating : -1;
+          return (gb - ga) || ((pb.gReviews || 0) - (pa.gReviews || 0)) || (pb.stars - pa.stars) || a.name.localeCompare(b.name);
+        }
+        if (mode === "gReviews") {
+          return ((pb.gReviews || 0) - (pa.gReviews || 0)) || ((pb.gRating || 0) - (pa.gRating || 0)) || (pb.stars - pa.stars) || a.name.localeCompare(b.name);
+        }
         if (mode === "index") {
           return (ib - ia) || (pb.stars - pa.stars) || ta.localeCompare(tb) || a.name.localeCompare(b.name);
         }
@@ -5665,7 +6053,8 @@ function doPost(e) {
       const wrap = document.createElement("div");
       wrap.className = "popup-box";
       const stage = p.typeLabel || "To Research";
-      const { channel, stars, hearts, cleanNotes } = parsePartnerMeta(p);
+      const { channel, stars, hearts, gRating, gReviews, cleanNotes } = parsePartnerMeta(p);
+      const gPillHtml = renderGoogleRatingPill(gRating, gReviews);
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
       const href = safeUrl(p.url);
       const siteLink = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(domainOf(href))} &nearr;</a>` : "";
@@ -5688,6 +6077,7 @@ function doPost(e) {
             <span>You</span>
             <span class="hearts-strip">${renderHeartsHtml(p.id, hearts)}</span>
           </span>
+          ${gPillHtml}
         </div>
         <div class="popup-addr">${esc(p.address)}</div>
         <div class="popup-sub">${esc(cleanNotes)}</div>
@@ -5803,6 +6193,8 @@ function doPost(e) {
       rank: "Top Ranked",
       hearts: "My Hearts",
       combined: "Stars + Hearts",
+      gRating: "Google Rating",
+      gReviews: "Google Reviews",
       index: "Market Potential",
       territory: "Territory (A-Z)",
       name: "Name (A-Z)",
@@ -6001,7 +6393,8 @@ function doPost(e) {
 
       filtered.forEach((p, idx) => {
         const stage = PARTNER_STAGES.includes(p.typeLabel) ? p.typeLabel : (p.typeLabel || "To Research");
-        const { channel, stars, hearts, cleanNotes } = parsePartnerMeta(p);
+        const { channel, stars, hearts, gRating, gReviews, cleanNotes } = parsePartnerMeta(p);
+        const gPillHtml = renderGoogleRatingPill(gRating, gReviews);
         const mkt = matchMarketForTerritory(p.territory, scored);
         const mktIdx = mkt ? mkt.index : null;
         const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Index ${mktIdx}</span>` : "";
@@ -6045,6 +6438,7 @@ function doPost(e) {
               <span>My Pick</span>
               <span class="hearts-strip">${renderHeartsHtml(p.id, hearts)}</span>
             </span>
+            ${gPillHtml}
           </div>
           <div class="partner-addr">${esc(p.address)}</div>
           <div class="partner-notes">${esc(cleanNotes)}</div>
@@ -7155,6 +7549,822 @@ function doPost(e) {
         goBackNavState(true);
       } else {
         navSentinelPushed = false;
+      }
+    });
+
+    // ================= TERRITORY AUTOSUGGEST + GOOGLE PLACES API (NEW) QUICK LOOKUP =================
+    const TERRITORY_EXTRAS = {
+      "mkt-mq": { region: "caribbean", iso2: ["MQ"], aliases: ["mq", "fort-de-france", "schoelcher", "trois-ilets", "french west indies"] },
+      "mkt-gp": { region: "caribbean", iso2: ["GP"], aliases: ["gp", "pointe-a-pitre", "gosier", "sainte-anne", "saint-francois", "jarry"] },
+      "mkt-bs": { region: "caribbean", iso2: ["BS"], aliases: ["nassau", "paradise island", "baha mar", "exuma", "freeport"] },
+      "mkt-pr": { region: "caribbean", iso2: ["PR"], aliases: ["pr", "san juan", "condado", "dorado", "isla verde"] },
+      "mkt-do": { region: "caribbean", iso2: ["DO"], aliases: ["dr", "rd", "santo domingo", "punta cana", "cap cana", "la romana", "casa de campo", "republique dominicaine"] },
+      "mkt-bb": { region: "caribbean", iso2: ["BB"], aliases: ["bridgetown", "holetown", "sandy lane", "limegrove", "barbad"] },
+      "mkt-tc": { region: "caribbean", iso2: ["TC"], aliases: ["tci", "providenciales", "provo", "grace bay", "turks and caicos"] },
+      "mkt-cw": { region: "caribbean", iso2: ["CW"], aliases: ["curacao", "willemstad", "abc islands"] },
+      "mkt-tt": { region: "caribbean", iso2: ["TT"], aliases: ["trinidad and tobago", "port of spain", "tnt"] },
+      "mkt-bl": { region: "caribbean", iso2: ["BL"], aliases: ["st barts", "st. barts", "st barth", "st. barth", "saint barthelemy", "sbh", "gustavia"] },
+      "mkt-mf": { region: "caribbean", iso2: ["MF", "SX"], aliases: ["sxm", "st martin", "st. martin", "sint maarten", "marigot", "philipsburg", "grand case"] },
+      "mkt-ky": { region: "caribbean", iso2: ["KY"], aliases: ["grand cayman", "george town", "seven mile beach", "cayman"] },
+      "mkt-aw": { region: "caribbean", iso2: ["AW"], aliases: ["oranjestad", "palm beach", "abc islands"] },
+      "mkt-lc": { region: "caribbean", iso2: ["LC"], aliases: ["st lucia", "st. lucia", "sainte-lucie", "castries", "soufriere", "rodney bay"] },
+      "mkt-ag": { region: "caribbean", iso2: ["AG"], aliases: ["antigua and barbuda", "st johns", "jumby bay", "english harbour"] },
+      "mkt-vi": { region: "caribbean", iso2: ["VI"], aliases: ["usvi", "st thomas", "st. thomas", "st john", "st croix", "charlotte amalie"] },
+      "mkt-jm": { region: "caribbean", iso2: ["JM"], aliases: ["kingston", "montego bay", "ocho rios", "negril", "jamaique"] },
+      "mkt-gd": { region: "caribbean", iso2: ["GD"], aliases: ["st georges", "grand anse", "grenade"] },
+      "mkt-bm": { region: "caribbean", iso2: ["BM"], aliases: ["hamilton", "bermudes"] },
+      "mkt-cr": { region: "central", iso2: ["CR"], aliases: ["san jose", "escazu", "papagayo", "guanacaste", "tamarindo"] },
+      "mkt-pa": { region: "central", iso2: ["PA"], aliases: ["panama city", "ciudad de panama", "tocumen", "multiplaza"] },
+      "mkt-gt": { region: "central", iso2: ["GT"], aliases: ["guatemala city", "cayala", "antigua guatemala"] },
+      "mkt-sv": { region: "central", iso2: ["SV"], aliases: ["san salvador"] },
+      "mkt-bz": { region: "central", iso2: ["BZ"], aliases: ["belize city", "ambergris caye", "san pedro", "placencia"] },
+      "mkt-hn": { region: "central", iso2: ["HN"], aliases: ["tegucigalpa", "san pedro sula", "roatan"] },
+      "mkt-ni": { region: "central", iso2: ["NI"], aliases: ["managua"] },
+      "mkt-co": { region: "south", iso2: ["CO"], aliases: ["bogota", "medellin", "cartagena", "barranquilla", "cali", "colombie"] },
+      "mkt-ec": { region: "south", iso2: ["EC"], aliases: ["quito", "guayaquil", "cuenca", "equateur"] },
+      "mkt-gf": { region: "south", iso2: ["GF"], aliases: ["guyane", "guyane francaise", "cayenne", "kourou", "remire", "french guiana"] },
+      "mkt-gy": { region: "south", iso2: ["GY"], aliases: ["georgetown"] },
+      "mkt-sr": { region: "south", iso2: ["SR"], aliases: ["paramaribo"] },
+      "mkt-ve": { region: "south", iso2: ["VE"], aliases: ["caracas", "margarita"] }
+    };
+
+    const EXTRA_CARIBBEAN_TERRITORIES = [
+      { name: "British Virgin Islands", region: "caribbean", iso2: ["VG"], lat: 18.4207, lng: -64.6400, aliases: ["bvi", "tortola", "virgin gorda"] },
+      { name: "Anguilla", region: "caribbean", iso2: ["AI"], lat: 18.2206, lng: -63.0686, aliases: ["the valley", "meads bay", "cap juluca"] },
+      { name: "Bonaire", region: "caribbean", iso2: ["BQ"], lat: 12.2019, lng: -68.2624, aliases: ["kralendijk", "abc islands"] },
+      { name: "Saint Kitts & Nevis", region: "caribbean", iso2: ["KN"], lat: 17.3578, lng: -62.7830, aliases: ["st kitts", "nevis", "basseterre"] },
+      { name: "Dominica", region: "caribbean", iso2: ["DM"], lat: 15.4150, lng: -61.3710, aliases: ["roseau", "dominique"] },
+      { name: "Saint Vincent & the Grenadines", region: "caribbean", iso2: ["VC"], lat: 13.2528, lng: -61.1971, aliases: ["st vincent", "mustique", "canouan", "bequia", "grenadines"] }
+    ];
+
+    const REGION_LABELS = {
+      caribbean: "Caribbean",
+      central: "Central America",
+      south: "N. South America"
+    };
+
+    function foldText(s) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+
+    function getTerritoryCatalog() {
+      const { scored } = evaluateMarkets();
+      const indexById = new Map(scored.map((m) => [m.id, m.index]));
+      const list = MARKET_PROFILES.map((m) => {
+        const extra = TERRITORY_EXTRAS[m.id] || { region: "caribbean", iso2: [], aliases: [] };
+        return {
+          id: m.id,
+          name: m.name,
+          region: extra.region,
+          iso2: extra.iso2,
+          lat: m.lat,
+          lng: m.lng,
+          index: indexById.get(m.id) || null,
+          searchTerms: [m.name, ...(m.matchTerms || []), ...(extra.aliases || [])].map(foldText)
+        };
+      });
+      EXTRA_CARIBBEAN_TERRITORIES.forEach((t) => {
+        list.push({
+          id: "",
+          name: t.name,
+          region: t.region,
+          iso2: t.iso2,
+          lat: t.lat,
+          lng: t.lng,
+          index: null,
+          searchTerms: [t.name, ...(t.aliases || [])].map(foldText)
+        });
+      });
+      return list;
+    }
+
+    function findTerritoryEntry(query) {
+      const q = foldText(query);
+      if (!q) return null;
+      const catalog = getTerritoryCatalog();
+      return catalog.find((t) => foldText(t.name) === q)
+        || catalog.find((t) => t.searchTerms.some((term) => term === q))
+        || catalog.find((t) => t.searchTerms.some((term) => q.includes(term) && term.length >= 4))
+        || null;
+    }
+
+    function resolveTerritoryFromGooglePlace(place, lat, lng) {
+      const catalog = getTerritoryCatalog();
+      const comps = Array.isArray(place && place.addressComponents) ? place.addressComponents : [];
+      const codes = [];
+      const names = [];
+      comps.forEach((c) => {
+        const types = Array.isArray(c.types) ? c.types : [];
+        if (types.includes("country") || types.includes("administrative_area_level_1") || types.includes("locality")) {
+          if (c.shortText) codes.push(String(c.shortText).toUpperCase());
+          if (c.longText) names.push(String(c.longText));
+        }
+      });
+
+      // Exact ISO2 match (handles MQ, GP, BL, MF, SX, GF, PR, VI, etc.)
+      for (const code of codes) {
+        const hit = catalog.find((t) => t.iso2.includes(code));
+        if (hit) return hit;
+      }
+      // Name / alias match
+      for (const nm of names) {
+        const hit = findTerritoryEntry(nm);
+        if (hit) return hit;
+      }
+      // Coordinate fallback (nearest territory within 140 km)
+      if (lat != null && lng != null && !Number.isNaN(lat) && !Number.isNaN(lng)) {
+        let best = null;
+        let bestKm = 140;
+        catalog.forEach((t) => {
+          const d = distanceKm(lat, lng, t.lat, t.lng);
+          if (d < bestKm) {
+            bestKm = d;
+            best = t;
+          }
+        });
+        if (best) return best;
+      }
+      // Last resort: raw country name from Google
+      const countryComp = comps.find((c) => Array.isArray(c.types) && c.types.includes("country"));
+      if (countryComp && countryComp.longText) {
+        return { name: countryComp.longText, region: "caribbean", iso2: [], lat, lng };
+      }
+      return null;
+    }
+
+    // Territory Autosuggest Combobox
+    const territoryInput = document.getElementById("fTerritory");
+    const territoryList = document.getElementById("territorySuggestList");
+    const territoryClearBtn = document.getElementById("territoryClearBtn");
+    let territoryItems = [];
+    let territoryActiveIdx = -1;
+
+    function syncTerritoryClearBtn() {
+      territoryClearBtn.classList.toggle("visible", territoryInput.value.trim().length > 0);
+    }
+
+    function closeTerritorySuggest() {
+      territoryList.classList.remove("open");
+      territoryInput.setAttribute("aria-expanded", "false");
+      territoryActiveIdx = -1;
+    }
+
+    function renderTerritorySuggestions(query) {
+      const q = foldText(query);
+      const catalog = getTerritoryCatalog();
+      let matches;
+      if (!q) {
+        matches = catalog.slice(0, 12);
+      } else {
+        const scored = [];
+        catalog.forEach((t) => {
+          const foldedName = foldText(t.name);
+          let score = 0;
+          if (foldedName === q) score = 100;
+          else if (foldedName.startsWith(q)) score = 85;
+          else if (t.searchTerms.some((term) => term === q)) score = 80;
+          else if (t.searchTerms.some((term) => term.startsWith(q))) score = 65;
+          else if (t.searchTerms.some((term) => term.includes(q))) score = 45;
+          if (score > 0) scored.push({ t, score });
+        });
+        scored.sort((a, b) => (b.score - a.score) || ((b.t.index || 0) - (a.t.index || 0)) || a.t.name.localeCompare(b.t.name));
+        matches = scored.map((x) => x.t).slice(0, 10);
+      }
+
+      territoryItems = matches;
+      territoryActiveIdx = matches.length ? 0 : -1;
+      if (!matches.length) {
+        territoryList.innerHTML = `<div class="suggest-empty">No matching atlas territory. You can keep typing a custom country name.</div>`;
+      } else {
+        territoryList.innerHTML = matches.map((t, i) => `
+          <button class="suggest-item${i === 0 ? " active" : ""}" type="button" role="option" data-terr-idx="${i}">
+            <span class="suggest-main">
+              <span class="suggest-title">${esc(t.name)}</span>
+              <span class="suggest-sub">${esc(REGION_LABELS[t.region] || "Caribbean")}</span>
+            </span>
+            ${t.index ? `<span class="suggest-meta">Idx ${t.index}</span>` : ""}
+          </button>
+        `).join("");
+        territoryList.querySelectorAll("[data-terr-idx]").forEach((btn) => {
+          btn.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            applyTerritoryChoice(territoryItems[Number(btn.getAttribute("data-terr-idx"))]);
+          });
+        });
+      }
+      territoryList.classList.add("open");
+      territoryInput.setAttribute("aria-expanded", "true");
+    }
+
+    function applyTerritoryChoice(t) {
+      if (!t) return;
+      territoryInput.value = t.name;
+      syncTerritoryClearBtn();
+      const regSel = document.getElementById("fRegion");
+      const catSel = document.getElementById("fCategory");
+      if (regSel && catSel && catSel.value !== "prospect" && regSel.value !== "prospect" && regSel.value !== "gap") {
+        regSel.value = t.region || "caribbean";
+      }
+      closeTerritorySuggest();
+      updateQuickLookupPlaceholder();
+    }
+
+    territoryInput.addEventListener("focus", () => {
+      syncTerritoryClearBtn();
+      renderTerritorySuggestions(territoryInput.value);
+    });
+    territoryInput.addEventListener("input", () => {
+      syncTerritoryClearBtn();
+      renderTerritorySuggestions(territoryInput.value);
+      updateQuickLookupPlaceholder();
+    });
+    territoryInput.addEventListener("blur", () => {
+      setTimeout(closeTerritorySuggest, 130);
+    });
+    territoryInput.addEventListener("keydown", (e) => {
+      if (!territoryList.classList.contains("open") || !territoryItems.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        territoryActiveIdx = (territoryActiveIdx + 1) % territoryItems.length;
+        updateSuggestHighlight(territoryList, territoryActiveIdx);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        territoryActiveIdx = (territoryActiveIdx - 1 + territoryItems.length) % territoryItems.length;
+        updateSuggestHighlight(territoryList, territoryActiveIdx);
+      } else if (e.key === "Enter" && territoryActiveIdx >= 0) {
+        e.preventDefault();
+        applyTerritoryChoice(territoryItems[territoryActiveIdx]);
+      }
+    });
+    territoryClearBtn.addEventListener("click", () => {
+      territoryInput.value = "";
+      syncTerritoryClearBtn();
+      updateQuickLookupPlaceholder();
+      territoryInput.focus();
+      renderTerritorySuggestions("");
+    });
+
+    function updateSuggestHighlight(container, idx) {
+      const nodes = container.querySelectorAll(".suggest-item");
+      nodes.forEach((n, i) => {
+        const on = i === idx;
+        n.classList.toggle("active", on);
+        if (on) n.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    // Google Places API (New) via Maps JS SDK + Google Maps URL Paste Parser
+    const placeQuickSearch = document.getElementById("placeQuickSearch");
+    const placeQuickClearBtn = document.getElementById("placeQuickClearBtn");
+    const placeSuggestList = document.getElementById("placeSuggestList");
+    const quickLookupStatus = document.getElementById("quickLookupStatus");
+    const quickLookupModePill = document.getElementById("quickLookupModePill");
+    const quickLookupModeText = document.getElementById("quickLookupModeText");
+    const placesKeyBackdrop = document.getElementById("placesKeyModalBackdrop");
+
+    let gPlacesLibPromise = null;
+    let gPlacesLoadedKey = "";
+    let gPlacesSessionToken = null;
+    let placeDebounceTimer = null;
+    let placeRequestSeq = 0;
+    let placeSuggestions = [];
+    let placeActiveIdx = -1;
+    let lastGoogleInferredChannel = "";
+
+    function getGooglePlacesKey() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_GPLACES);
+        if (stored && stored.trim()) return stored.trim();
+      } catch (_) {}
+      return (DEFAULT_GOOGLE_PLACES_KEY || "").trim();
+    }
+
+    function setQuickLookupStatus(msg, state = "") {
+      quickLookupStatus.textContent = msg;
+      quickLookupStatus.className = "quick-lookup-status" + (state ? " " + state : "");
+    }
+
+    function updateQuickLookupPlaceholder() {
+      const terr = territoryInput.value.trim();
+      placeQuickSearch.placeholder = terr
+        ? `Search Google Places in ${terr} or paste a Google Maps URL...`
+        : "Search Google Places (e.g. Sandy Lane Spa Barbados) or paste a Google Maps URL...";
+    }
+
+    function syncQuickLookupKeyPill() {
+      const key = getGooglePlacesKey();
+      const hasKey = Boolean(key);
+      quickLookupModePill.classList.toggle("live", hasKey);
+      quickLookupModeText.textContent = hasKey ? "Google Places live" : "Connect Google Places";
+      if (!hasKey) {
+        setQuickLookupStatus("Connect your Google Places API (New) key (or paste any Google Maps URL above).");
+      } else {
+        setQuickLookupStatus("Pick a Google Places suggestion to auto-fill all fields and Google rating.");
+      }
+    }
+
+    function closePlaceSuggest() {
+      placeSuggestList.classList.remove("open");
+      placeQuickSearch.setAttribute("aria-expanded", "false");
+      placeActiveIdx = -1;
+    }
+
+    function closeAllSuggestLists() {
+      closeTerritorySuggest();
+      closePlaceSuggest();
+    }
+
+    function resetEntryLookupUI() {
+      placeQuickSearch.value = "";
+      placeQuickClearBtn.classList.remove("visible");
+      lastGoogleInferredChannel = "";
+      gPlacesSessionToken = null;
+      closeAllSuggestLists();
+      syncTerritoryClearBtn();
+      updateQuickLookupPlaceholder();
+      syncQuickLookupKeyPill();
+    }
+
+    function ensureGooglePlacesLib(overrideKey = "") {
+      const apiKey = (overrideKey || getGooglePlacesKey()).trim();
+      if (!apiKey) return Promise.reject(new Error("NO_KEY"));
+      if (gPlacesLibPromise && gPlacesLoadedKey === apiKey) return gPlacesLibPromise;
+
+      gPlacesLoadedKey = apiKey;
+      gPlacesLibPromise = new Promise((resolve, reject) => {
+        const finishImport = async () => {
+          try {
+            if (!window.google || !window.google.maps || typeof window.google.maps.importLibrary !== "function") {
+              throw new Error("Google Maps JS API did not initialize.");
+            }
+            const lib = await window.google.maps.importLibrary("places");
+            if (!lib || !lib.AutocompleteSuggestion || !lib.Place) {
+              throw new Error("Places API (New) library is unavailable for this key.");
+            }
+            resolve(lib);
+          } catch (err) {
+            gPlacesLibPromise = null;
+            reject(err);
+          }
+        };
+
+        if (window.google && window.google.maps && typeof window.google.maps.importLibrary === "function") {
+          finishImport();
+          return;
+        }
+
+        const existing = document.querySelector('script[data-sisley-gmaps-sdk="1"]');
+        if (existing) existing.remove();
+
+        const cbName = "__sisleyGMapsInit_" + Date.now();
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          gPlacesLibPromise = null;
+          reject(new Error("Timed out loading Google Maps SDK. Check network and API key referrer restrictions."));
+        }, 10000);
+
+        window.gm_authFailure = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          gPlacesLibPromise = null;
+          reject(new Error("Google Maps rejected this API key (check HTTP referrer restriction and enabled APIs)."));
+        };
+
+        window[cbName] = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) {}
+          finishImport();
+        };
+
+        const script = document.createElement("script");
+        script.setAttribute("data-sisley-gmaps-sdk", "1");
+        script.async = true;
+        script.defer = true;
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&v=weekly&loading=async&callback=${cbName}`;
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          gPlacesLibPromise = null;
+          reject(new Error("Could not load Google Maps JS SDK."));
+        };
+        document.head.appendChild(script);
+      });
+
+      return gPlacesLibPromise;
+    }
+
+    function inferChannelFromGoogleTypes(types, primaryType, name) {
+      const hay = [primaryType || "", ...(Array.isArray(types) ? types : []), name || ""].join(" ").toLowerCase();
+      if (hay.includes("duty_free") || hay.includes("duty free") || hay.includes("airport")) return "Duty-Free";
+      if (hay.includes("shopping_mall") || hay.includes("shopping_center") || hay.includes("plaza") || hay.includes("mall")) return "Luxury Mall";
+      if (hay.includes("spa") || hay.includes("resort") || hay.includes("hotel") || hay.includes("lodging")) return "5-Star Spa";
+      if (hay.includes("cosmetics") || hay.includes("beauty") || hay.includes("department_store") || hay.includes("perfum") || hay.includes("parfum") || hay.includes("pharmacy")) return "Perfumery / Retail";
+      return "";
+    }
+
+    function applyResolvedPlaceFields(data) {
+      if (data.name) document.getElementById("fName").value = data.name;
+      if (data.territory) {
+        territoryInput.value = data.territory;
+        syncTerritoryClearBtn();
+      }
+      const regSel = document.getElementById("fRegion");
+      const catSel = document.getElementById("fCategory");
+      if (data.region && regSel && catSel && catSel.value !== "prospect" && regSel.value !== "prospect" && regSel.value !== "gap") {
+        regSel.value = data.region;
+      }
+      if (data.address) document.getElementById("fAddress").value = data.address;
+      if (data.lat != null && !Number.isNaN(data.lat)) document.getElementById("fLat").value = Number(data.lat).toFixed(5);
+      if (data.lng != null && !Number.isNaN(data.lng)) document.getElementById("fLng").value = Number(data.lng).toFixed(5);
+      if (data.phone !== undefined) document.getElementById("fPhone").value = data.phone || "";
+      if (data.url !== undefined && data.url) document.getElementById("fUrl").value = data.url;
+      if (data.gRating != null && !Number.isNaN(data.gRating)) {
+        document.getElementById("fGoogleRating").value = Number(data.gRating).toFixed(1);
+      }
+      if (data.gReviews != null && !Number.isNaN(data.gReviews)) {
+        document.getElementById("fGoogleReviews").value = Math.max(0, Math.round(Number(data.gReviews)));
+      }
+      document.getElementById("fVerified").value = todayIso();
+      lastGoogleInferredChannel = data.inferredChannel || "";
+      updateQuickLookupPlaceholder();
+
+      // Immediate duplicate check (by coordinates or name)
+      hideDupWarn();
+      if (!editingId && data.lat != null && data.lng != null) {
+        const nearby = findNearbyEntry(Number(data.lat), Number(data.lng), null);
+        const normNew = foldText(data.name);
+        const nameMatch = normNew.length >= 4
+          ? places.find((p) => !isMarketMeta(p) && foldText(p.name) === normNew)
+          : null;
+        if (nameMatch || nearby) {
+          const hit = nameMatch || nearby.place;
+          const distTxt = nearby ? ` (${nearby.km.toFixed(2)} km away)` : "";
+          const box = document.getElementById("dupWarnBox");
+          box.textContent = `Already in atlas: "${hit.name}" (${hit.territory})${distTxt}. Check before saving a duplicate.`;
+          box.classList.add("show");
+        }
+      }
+    }
+
+    async function selectGooglePrediction(prediction) {
+      if (!prediction) return;
+      closePlaceSuggest();
+      const label = (prediction.text && prediction.text.text) ? prediction.text.text : "place";
+      placeQuickSearch.value = label;
+      placeQuickClearBtn.classList.add("visible");
+      setQuickLookupStatus("Fetching full Google Places details (address, phone, website, rating)...");
+
+      try {
+        const place = prediction.toPlace();
+        await place.fetchFields({
+          fields: [
+            "displayName",
+            "formattedAddress",
+            "addressComponents",
+            "location",
+            "internationalPhoneNumber",
+            "websiteURI",
+            "rating",
+            "userRatingCount",
+            "primaryType",
+            "types",
+            "googleMapsURI"
+          ]
+        });
+        // Session completes on fetchFields; reset token for next lookup
+        gPlacesSessionToken = null;
+
+        const lat = place.location ? (typeof place.location.lat === "function" ? place.location.lat() : Number(place.location.lat)) : null;
+        const lng = place.location ? (typeof place.location.lng === "function" ? place.location.lng() : Number(place.location.lng)) : null;
+        const terrMatch = resolveTerritoryFromGooglePlace(place, lat, lng);
+        const inferredChannel = inferChannelFromGoogleTypes(place.types, place.primaryType, place.displayName);
+
+        applyResolvedPlaceFields({
+          name: place.displayName || "",
+          territory: terrMatch ? terrMatch.name : (territoryInput.value.trim() || ""),
+          region: terrMatch ? terrMatch.region : "",
+          address: place.formattedAddress || "",
+          lat,
+          lng,
+          phone: place.internationalPhoneNumber || "",
+          url: place.websiteURI || place.googleMapsURI || "",
+          gRating: place.rating != null ? Number(place.rating) : null,
+          gReviews: place.userRatingCount != null ? Number(place.userRatingCount) : 0,
+          inferredChannel
+        });
+
+        const filledParts = ["address", "coords"];
+        if (place.internationalPhoneNumber) filledParts.push("phone");
+        if (place.websiteURI) filledParts.push("website");
+        if (place.rating != null) filledParts.push(`G ${Number(place.rating).toFixed(1)} (${place.userRatingCount || 0})`);
+        setQuickLookupStatus(`Auto-filled ${place.displayName || "place"} (${filledParts.join(", ")}).`, "ok");
+      } catch (err) {
+        gPlacesSessionToken = null;
+        setQuickLookupStatus(`Google Places details error: ${err && err.message ? err.message : "Could not load details."}`, "err");
+      }
+    }
+
+    function parseGoogleMapsUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!/^https?:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(s)) {
+        return null;
+      }
+      let name = "";
+      const placeMatch = s.match(/\/maps\/place\/([^/@?]+)/i);
+      if (placeMatch) {
+        try { name = decodeURIComponent(placeMatch[1].replace(/\+/g, " ")); } catch (_) { name = placeMatch[1].replace(/\+/g, " "); }
+      } else {
+        const qMatch = s.match(/[?&](?:q|query)=([^&]+)/i);
+        if (qMatch) {
+          try { name = decodeURIComponent(qMatch[1].replace(/\+/g, " ")); } catch (_) { name = qMatch[1]; }
+        }
+      }
+
+      let lat = null;
+      let lng = null;
+      const dMatch = s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+      const atMatch = s.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+      const coordQuery = name.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+      if (dMatch) {
+        lat = parseFloat(dMatch[1]);
+        lng = parseFloat(dMatch[2]);
+      } else if (atMatch) {
+        lat = parseFloat(atMatch[1]);
+        lng = parseFloat(atMatch[2]);
+      } else if (coordQuery) {
+        lat = parseFloat(coordQuery[1]);
+        lng = parseFloat(coordQuery[2]);
+        name = "";
+      }
+      return { url: s, name: name.trim(), lat, lng };
+    }
+
+    async function handleGoogleMapsUrlPaste(parsed) {
+      closePlaceSuggest();
+      const terrMatch = resolveTerritoryFromGooglePlace(null, parsed.lat, parsed.lng);
+      applyResolvedPlaceFields({
+        name: parsed.name || document.getElementById("fName").value.trim(),
+        territory: terrMatch ? terrMatch.name : territoryInput.value.trim(),
+        region: terrMatch ? terrMatch.region : "",
+        lat: parsed.lat,
+        lng: parsed.lng,
+        url: parsed.url
+      });
+
+      if (getGooglePlacesKey() && parsed.name) {
+        setQuickLookupStatus(`Parsed Maps link; enriching "${parsed.name}" via Google Places...`);
+        try {
+          const { Place } = await ensureGooglePlacesLib();
+          const req = {
+            textQuery: parsed.name,
+            fields: [
+              "displayName",
+              "formattedAddress",
+              "addressComponents",
+              "location",
+              "internationalPhoneNumber",
+              "websiteURI",
+              "rating",
+              "userRatingCount",
+              "primaryType",
+              "types",
+              "googleMapsURI"
+            ],
+            maxResultCount: 1
+          };
+          if (parsed.lat != null && parsed.lng != null) {
+            req.locationBias = { center: { lat: parsed.lat, lng: parsed.lng }, radius: 5000 };
+          }
+          const { places: found } = await Place.searchByText(req);
+          if (found && found.length) {
+            const p = found[0];
+            const lat = p.location ? (typeof p.location.lat === "function" ? p.location.lat() : Number(p.location.lat)) : parsed.lat;
+            const lng = p.location ? (typeof p.location.lng === "function" ? p.location.lng() : Number(p.location.lng)) : parsed.lng;
+            const tm = resolveTerritoryFromGooglePlace(p, lat, lng);
+            applyResolvedPlaceFields({
+              name: p.displayName || parsed.name,
+              territory: tm ? tm.name : (terrMatch ? terrMatch.name : ""),
+              region: tm ? tm.region : "",
+              address: p.formattedAddress || "",
+              lat,
+              lng,
+              phone: p.internationalPhoneNumber || "",
+              url: p.websiteURI || p.googleMapsURI || parsed.url,
+              gRating: p.rating != null ? Number(p.rating) : null,
+              gReviews: p.userRatingCount != null ? Number(p.userRatingCount) : 0,
+              inferredChannel: inferChannelFromGoogleTypes(p.types, p.primaryType, p.displayName)
+            });
+            setQuickLookupStatus(`Auto-filled full details from Google Maps link: ${p.displayName || parsed.name}.`, "ok");
+            return;
+          }
+        } catch (_) {}
+      }
+
+      if (parsed.lat != null && parsed.lng != null) {
+        setQuickLookupStatus(`Parsed name & coordinates from Google Maps link${getGooglePlacesKey() ? "" : " (connect Google Places key to auto-fill phone, website & rating)"}.`, "ok");
+      } else {
+        setQuickLookupStatus("Short Google Maps links (maps.app.goo.gl) do not expose coordinates directly. Open the link in Maps and copy the full URL, or search by name above.", "err");
+      }
+    }
+
+    async function fetchGooglePlaceSuggestions(rawInput) {
+      const q = String(rawInput || "").trim();
+      if (q.length < 2) {
+        closePlaceSuggest();
+        return;
+      }
+
+      const parsedUrl = parseGoogleMapsUrl(q);
+      if (parsedUrl) {
+        handleGoogleMapsUrlPaste(parsedUrl);
+        return;
+      }
+
+      if (!getGooglePlacesKey()) {
+        placeSuggestions = [];
+        placeSuggestList.innerHTML = `
+          <div class="suggest-empty">
+            Google Places API (New) key is not connected yet. Click <strong>Connect Google Places</strong> above to paste your referrer-restricted key, or paste a full Google Maps URL here.
+          </div>`;
+        placeSuggestList.classList.add("open");
+        placeQuickSearch.setAttribute("aria-expanded", "true");
+        return;
+      }
+
+      const seq = ++placeRequestSeq;
+      setQuickLookupStatus("Searching Google Places...");
+      try {
+        const { AutocompleteSuggestion, AutocompleteSessionToken } = await ensureGooglePlacesLib();
+        if (seq !== placeRequestSeq) return;
+        if (!gPlacesSessionToken) gPlacesSessionToken = new AutocompleteSessionToken();
+
+        const req = {
+          input: q,
+          sessionToken: gPlacesSessionToken
+        };
+        const activeTerr = findTerritoryEntry(territoryInput.value);
+        if (activeTerr) {
+          if (activeTerr.lat != null && activeTerr.lng != null) {
+            req.locationBias = { center: { lat: activeTerr.lat, lng: activeTerr.lng }, radius: 50000 };
+          }
+          if (activeTerr.iso2 && activeTerr.iso2.length) {
+            req.includedRegionCodes = activeTerr.iso2.slice(0, 5);
+          }
+        } else if (map) {
+          const c = map.getCenter();
+          req.locationBias = { center: { lat: c.lat, lng: c.lng }, radius: 50000 };
+        }
+
+        const res = await AutocompleteSuggestion.fetchAutocompleteSuggestions(req);
+        if (seq !== placeRequestSeq) return;
+        const list = (res && Array.isArray(res.suggestions))
+          ? res.suggestions.map((s) => s.placePrediction).filter(Boolean)
+          : [];
+
+        placeSuggestions = list;
+        placeActiveIdx = list.length ? 0 : -1;
+
+        if (!list.length) {
+          placeSuggestList.innerHTML = `<div class="suggest-empty">No Google Places matches found${activeTerr ? ` in ${esc(activeTerr.name)}` : ""}. Try clearing Territory or typing a broader name.</div>`;
+          setQuickLookupStatus("No Google Places matches found.");
+        } else {
+          placeSuggestList.innerHTML = list.map((pred, i) => {
+            const mainTxt = (pred.mainText && pred.mainText.text) ? pred.mainText.text : ((pred.text && pred.text.text) || "Place");
+            const subTxt = (pred.secondaryText && pred.secondaryText.text) ? pred.secondaryText.text : "";
+            return `
+              <button class="suggest-item${i === 0 ? " active" : ""}" type="button" role="option" data-gp-idx="${i}">
+                <span class="suggest-main">
+                  <span class="suggest-title">${esc(mainTxt)}</span>
+                  ${subTxt ? `<span class="suggest-sub">${esc(subTxt)}</span>` : ""}
+                </span>
+                <span class="suggest-meta">Fill</span>
+              </button>
+            `;
+          }).join("") + `<div class="suggest-powered"><span>Powered by Google Places</span><span>Click to auto-fill all fields</span></div>`;
+
+          placeSuggestList.querySelectorAll("[data-gp-idx]").forEach((btn) => {
+            btn.addEventListener("mousedown", (e) => {
+              e.preventDefault();
+              selectGooglePrediction(placeSuggestions[Number(btn.getAttribute("data-gp-idx"))]);
+            });
+          });
+          setQuickLookupStatus(`Found ${list.length} Google Places match${list.length === 1 ? "" : "es"}. Pick one to auto-fill.`);
+        }
+        placeSuggestList.classList.add("open");
+        placeQuickSearch.setAttribute("aria-expanded", "true");
+      } catch (err) {
+        if (seq !== placeRequestSeq) return;
+        closePlaceSuggest();
+        setQuickLookupStatus(err && err.message ? err.message : "Google Places search failed.", "err");
+      }
+    }
+
+    placeQuickSearch.addEventListener("input", () => {
+      const val = placeQuickSearch.value;
+      placeQuickClearBtn.classList.toggle("visible", val.trim().length > 0);
+      if (placeDebounceTimer) clearTimeout(placeDebounceTimer);
+      if (val.trim().length < 2) {
+        closePlaceSuggest();
+        return;
+      }
+      if (parseGoogleMapsUrl(val)) {
+        fetchGooglePlaceSuggestions(val);
+        return;
+      }
+      placeDebounceTimer = setTimeout(() => fetchGooglePlaceSuggestions(val), 260);
+    });
+
+    placeQuickSearch.addEventListener("blur", () => {
+      setTimeout(closePlaceSuggest, 140);
+    });
+
+    placeQuickSearch.addEventListener("keydown", (e) => {
+      if (!placeSuggestList.classList.contains("open") || !placeSuggestions.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        placeActiveIdx = (placeActiveIdx + 1) % placeSuggestions.length;
+        updateSuggestHighlight(placeSuggestList, placeActiveIdx);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        placeActiveIdx = (placeActiveIdx - 1 + placeSuggestions.length) % placeSuggestions.length;
+        updateSuggestHighlight(placeSuggestList, placeActiveIdx);
+      } else if (e.key === "Enter" && placeActiveIdx >= 0) {
+        e.preventDefault();
+        selectGooglePrediction(placeSuggestions[placeActiveIdx]);
+      }
+    });
+
+    placeQuickClearBtn.addEventListener("click", () => {
+      placeQuickSearch.value = "";
+      placeQuickClearBtn.classList.remove("visible");
+      gPlacesSessionToken = null;
+      closePlaceSuggest();
+      syncQuickLookupKeyPill();
+      placeQuickSearch.focus();
+    });
+
+    // Google Places API Key Modal
+    function setPlacesKeyMsg(msg, isErr) {
+      const el = document.getElementById("placesKeyStatusMsg");
+      el.textContent = msg;
+      el.className = "geo-status" + (isErr ? " err" : "");
+    }
+
+    function openPlacesKeyModal() {
+      const inp = document.getElementById("fGooglePlacesKey");
+      inp.value = getGooglePlacesKey();
+      setPlacesKeyMsg(inp.value ? "A Google Places API key is currently saved in this browser." : "Paste your referrer-restricted Google Places API (New) key.", false);
+      placesKeyBackdrop.classList.add("open");
+      setTimeout(() => inp.focus(), 30);
+    }
+
+    function closePlacesKeyModal() {
+      placesKeyBackdrop.classList.remove("open");
+    }
+
+    quickLookupModePill.addEventListener("click", openPlacesKeyModal);
+    document.getElementById("cancelPlacesKeyBtn").addEventListener("click", closePlacesKeyModal);
+    placesKeyBackdrop.addEventListener("click", (e) => {
+      if (e.target === placesKeyBackdrop) closePlacesKeyModal();
+    });
+
+    document.getElementById("clearPlacesKeyBtn").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY_GPLACES); } catch (_) {}
+      gPlacesLibPromise = null;
+      gPlacesLoadedKey = "";
+      gPlacesSessionToken = null;
+      document.getElementById("fGooglePlacesKey").value = "";
+      syncQuickLookupKeyPill();
+      setPlacesKeyMsg("Google Places API key removed from this browser.", false);
+      showToast("Removed Google Places key", false);
+    });
+
+    document.getElementById("savePlacesKeyBtn").addEventListener("click", async () => {
+      const key = document.getElementById("fGooglePlacesKey").value.trim();
+      if (!key) {
+        setPlacesKeyMsg("Enter a Google Places API key first (or click Remove Key).", true);
+        return;
+      }
+      const btn = document.getElementById("savePlacesKeyBtn");
+      btn.disabled = true;
+      setPlacesKeyMsg("Testing Google Places API (New)...", false);
+      try {
+        await ensureGooglePlacesLib(key);
+        try { localStorage.setItem(STORAGE_KEY_GPLACES, key); } catch (_) {}
+        syncQuickLookupKeyPill();
+        setPlacesKeyMsg("Google Places API (New) connected and ready!", false);
+        showToast("Google Places API connected", false);
+        setTimeout(() => closePlacesKeyModal(), 450);
+      } catch (err) {
+        setPlacesKeyMsg(err && err.message ? err.message : "Could not connect Google Places API.", true);
+      } finally {
+        btn.disabled = false;
       }
     });
 
