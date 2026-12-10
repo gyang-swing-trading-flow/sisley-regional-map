@@ -1315,6 +1315,8 @@
     .tip-g-status.is-strong { background: var(--ok-soft); color: var(--ok); }
     .tip-g-status.is-mid { background: var(--accent-soft); color: var(--accent); }
     .tip-g-status.is-low { background: var(--danger-soft); color: var(--danger); }
+    .tip-g-status.is-pick { background: rgba(225, 29, 72, 0.16); color: #e11d48; }
+    [data-theme="dark"] .tip-g-status.is-pick { background: rgba(251, 113, 133, 0.2); color: #fb7185; }
     .tip-g-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1411,6 +1413,36 @@
     }
     .tip-fit-steps span.on { background: #e2a73e; }
     .tip-fit-steps.is-top span.on { background: var(--ok); }
+    .tip-fit-steps.is-pick span.on { background: #e11d48; }
+    [data-theme="dark"] .tip-fit-steps.is-pick span.on { background: #fb7185; }
+    .tip-pick-note-box {
+      margin-top: 2px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    [data-theme="dark"] .tip-pick-note-box {
+      background: #141820;
+      border-color: #28303e;
+    }
+    .tip-pick-kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .tip-pick-kv-list strong {
+      color: var(--text);
+      font-weight: 700;
+    }
     .tip-fit-chip {
       display: inline-flex;
       align-items: center;
@@ -2191,6 +2223,29 @@
     .fit-rating-group:focus-visible {
       border-color: var(--border);
       background: var(--surface);
+      outline: none;
+    }
+    .pick-rating-group {
+      padding: 1px 5px;
+      margin: -1px -5px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .pick-rating-group:hover,
+    .pick-rating-group:focus-within {
+      border-color: var(--border);
+      background: var(--surface);
+    }
+    .pick-label {
+      cursor: help;
+      border-bottom: 1px dotted transparent;
+      transition: color 0.14s, border-color 0.14s;
+    }
+    .pick-rating-group:hover .pick-label,
+    .pick-label:focus-visible {
+      color: var(--text);
+      border-bottom-color: var(--text-muted);
       outline: none;
     }
     .stars-strip {
@@ -5358,6 +5413,104 @@ function doPost(e) {
       `;
     }
 
+    function buildMyPickTooltipHtml(partnerId, hoveredHeartVal = 0) {
+      const p = places.find((x) => x.id === partnerId);
+      if (!p) return "";
+      const seed = DEFAULT_PLACES.find((d) => d.id === partnerId) || null;
+      const meta = parsePartnerMeta(p);
+      const seedMeta = seed ? parsePartnerMeta(seed) : null;
+
+      const hearts = meta.hearts || 0;
+      const stage = p.typeLabel || "To Research";
+      const isCustomEntry = !seed;
+      const notesEdited = !seed || (seedMeta && meta.cleanNotes.trim() !== seedMeta.cleanNotes.trim());
+      const stageEdited = !seed || (seed.typeLabel || "To Research") !== stage;
+      const phoneEdited = !seed || (p.phone || "").trim() !== (seed.phone || "").trim();
+      const urlEdited = !seed || (p.url || "").trim() !== (seed.url || "").trim();
+
+      const stepsHtml = [1, 2, 3, 4, 5].map((n) => `<span class="${n <= hearts ? "on" : ""}"></span>`).join("");
+
+      let statusLabel = "Not Rated Yet";
+      let statusCls = "is-mid";
+      let ratingCaption = "Click hearts 1-5 to rank";
+      if (hearts >= 4) {
+        statusLabel = `Shortlisted (${hearts}/5)`;
+        statusCls = "is-pick";
+        ratingCaption = hearts === 5 ? "Top personal priority" : "Strong personal pick";
+      } else if (hearts >= 1) {
+        statusLabel = `Rated ${hearts}/5`;
+        statusCls = "is-pick";
+        ratingCaption = hearts === 3 ? "Interesting backup" : "Low priority / monitor";
+      } else if (stageEdited || notesEdited || isCustomEntry) {
+        statusLabel = "User Updated";
+        statusCls = "is-strong";
+      }
+
+      const stageCls = stage === "Partnered" ? "is-open" : (stage === "To Research" ? "" : "is-active");
+      const syncLabel = sheetConfig && sheetConfig.url ? "Live Sheet sync" : "Local device";
+      const updatedLabel = p.lastVerified ? `Updated ${esc(p.lastVerified)}` : "Not dated";
+
+      const noteHeading = isCustomEntry
+        ? "Your Notes (Added by you)"
+        : (notesEdited ? "Your Field Notes (Edited)" : "Target Notes (Default brief)");
+      const rawNote = (meta.cleanNotes || "").trim();
+      const noteText = rawNote.length > 220 ? `${rawNote.slice(0, 217)}...` : rawNote;
+      const noteBoxHtml = noteText
+        ? `<div class="tip-pick-note-box">${esc(noteText)}</div>`
+        : `<div class="tip-pick-note-box" style="color:var(--text-muted)">No field notes entered yet. Tap the pencil icon on this card to add contact names, pitch notes, or follow-up dates.</div>`;
+
+      const phoneVal = p.phone ? `${esc(p.phone)}${phoneEdited ? " (edited)" : ""}` : "Not entered yet";
+      const siteVal = p.url ? `${esc(domainOf(p.url))}${urlEdited ? " (edited)" : ""}` : "Not entered yet";
+      const addrShort = (p.address || "").trim();
+      const addrVal = addrShort ? esc(addrShort.length > 78 ? `${addrShort.slice(0, 75)}...` : addrShort) : "Not entered yet";
+
+      const actionHint = hoveredHeartVal > 0
+        ? (hoveredHeartVal === hearts
+          ? `Click heart ${hoveredHeartVal} now to clear your ${hearts}/5 rating.`
+          : `Click heart ${hoveredHeartVal} now to save ${hoveredHeartVal}/5 (${syncLabel}).`)
+        : "Click hearts 1-5 to rank (feeds My Favorites & Share Shortlist), switch Stage top-right, or click the pencil icon to update your field notes & contacts.";
+
+      return `
+        <div class="tip-head">
+          <span class="tip-kind is-action">Action</span>
+          <span class="tip-title">My Pick &amp; Field Record</span>
+          <span class="tip-g-status ${statusCls}">${statusLabel}</span>
+        </div>
+        <div class="tip-g-grid">
+          <div class="tip-g-card">
+            <span class="tip-g-lbl">Your Rating</span>
+            <span class="tip-g-num">&#9829; ${hearts} <small>/ 5</small></span>
+            <div class="tip-fit-steps is-pick" aria-hidden="true">${stepsHtml}</div>
+            <span class="tip-g-sub">${ratingCaption}</span>
+          </div>
+          <div class="tip-g-card">
+            <span class="tip-g-lbl">Outreach Stage</span>
+            <span class="tip-g-num" style="font-size:12px">${esc(stage)}</span>
+            <span class="tip-fit-chip ${stageCls}">${syncLabel}</span>
+            <span class="tip-g-sub">${updatedLabel}</span>
+          </div>
+        </div>
+        <div class="tip-rows">
+          <div class="tip-row">
+            <span class="tip-row-key k-up">${noteHeading}</span>
+            ${noteBoxHtml}
+          </div>
+          <div class="tip-row">
+            <span class="tip-row-key k-down">Saved Target Info</span>
+            <div class="tip-pick-kv-list">
+              <span><strong>Phone:</strong> ${phoneVal}</span>
+              <span><strong>Website:</strong> ${siteVal}</span>
+              <span><strong>Address:</strong> ${addrVal}</span>
+            </div>
+          </div>
+          <div class="tip-row">
+            <span class="tip-row-key k-keep">Quick Update</span>
+            <span class="tip-row-val">${esc(actionHint)}</span>
+          </div>
+        </div>
+      `;
+    }
+
     function buildHierarchicalTooltipHtml(el, rawTip) {
       if (el && el.hasAttribute("data-g-rating")) {
         const gVal = parseFloat(el.getAttribute("data-g-rating"));
@@ -5377,6 +5530,12 @@ function doPost(e) {
             el.getAttribute("data-fit-doors")
           );
         }
+      }
+      if (el && el.hasAttribute("data-pick-id")) {
+        const pid = el.getAttribute("data-pick-id");
+        const hoverHeart = parseInt(el.getAttribute("data-hover-heart") || "0", 10) || 0;
+        const html = buildMyPickTooltipHtml(pid, hoverHeart);
+        if (html) return html;
       }
       const kind = inferTooltipKind(el);
       const kindLabel = kind === "action" ? "Action" : "Info";
@@ -5465,8 +5624,23 @@ function doPost(e) {
       appTooltip.style.top = `${Math.round(top)}px`;
     }
 
-    // Touch & click support for dedicated info icons (.weight-info-btn), Google Rating pills (.g-rating-pill), and Analyst Fit groups (.fit-rating-group)
+    // Touch & click support for dedicated info icons (.weight-info-btn), Google Rating pills (.g-rating-pill), Analyst Fit (.fit-rating-group), and My Pick label (.pick-label)
     document.addEventListener("click", (e) => {
+      const pickLbl = e.target && e.target.closest ? e.target.closest(".pick-label") : null;
+      if (pickLbl) {
+        const group = pickLbl.closest(".pick-rating-group");
+        if (group) {
+          e.preventDefault();
+          e.stopPropagation();
+          group.removeAttribute("data-hover-heart");
+          if (tipTarget === group && appTooltip.classList.contains("visible")) {
+            hideTooltip();
+          } else {
+            showTooltipFor(group, true);
+          }
+          return;
+        }
+      }
       const infoBtn = e.target && e.target.closest ? e.target.closest(".weight-info-btn, .g-rating-pill, .fit-rating-group") : null;
       if (infoBtn) {
         e.preventDefault();
@@ -5483,9 +5657,20 @@ function doPost(e) {
 
     if (hasFinePointer) {
       document.addEventListener("mouseover", (e) => {
+        const heartBtn = e.target && e.target.closest ? e.target.closest(".heart-btn") : null;
+        const pickGroup = heartBtn ? heartBtn.closest(".pick-rating-group") : null;
+        if (pickGroup) {
+          pickGroup.setAttribute("data-hover-heart", heartBtn.getAttribute("data-heart-val") || "0");
+          showTooltipFor(pickGroup);
+          return;
+        }
         const el = e.target && e.target.closest ? e.target.closest("[title],[data-tip]") : null;
-        if (el) showTooltipFor(el);
-        else if (tipTarget) hideTooltip();
+        if (el) {
+          if (el.hasAttribute("data-pick-id")) el.removeAttribute("data-hover-heart");
+          showTooltipFor(el);
+        } else if (tipTarget) {
+          hideTooltip();
+        }
       });
       document.addEventListener("mouseout", (e) => {
         if (!tipTarget) return;
@@ -6233,12 +6418,17 @@ function doPost(e) {
       let out = "";
       for (let i = 1; i <= 5; i++) {
         const filled = i <= hearts;
-        const tip = filled && i === hearts
-          ? `Click to clear your heart rating (${hearts}/5)`
-          : `Rate ${i} out of 5 hearts (saves live to Google Sheet)`;
-        out += `<button class="heart-btn${filled ? " filled" : ""}" data-heart-id="${esc(partnerId)}" data-heart-val="${i}" type="button" aria-label="Rate ${i} of 5 hearts" title="${esc(tip)}">${filled ? "&#9829;" : "&#9825;"}</button>`;
+        const aria = filled && i === hearts
+          ? `Clear your heart rating (${hearts} of 5)`
+          : `Rate ${i} out of 5 hearts`;
+        out += `<button class="heart-btn${filled ? " filled" : ""}" data-heart-id="${esc(partnerId)}" data-heart-val="${i}" type="button" aria-label="${esc(aria)}">${filled ? "&#9829;" : "&#9825;"}</button>`;
       }
       return out;
+    }
+
+    function renderPickRatingGroup(p, hearts, compact = false) {
+      const fallbackTip = `My Pick & Field Record (${hearts}/5 hearts, ${p.typeLabel || "To Research"})`;
+      return `<span class="rating-group pick-rating-group" data-pick-id="${esc(p.id)}" data-tip-kind="action" data-tip-title="My Pick &amp; Field Record" data-tip="${esc(fallbackTip)}"><span class="pick-label" tabindex="0" role="button" aria-label="View your saved rating, stage, notes, and contacts for ${esc(p.name)}">${compact ? "You" : "My Pick"}</span><span class="hearts-strip">${renderHeartsHtml(p.id, hearts)}</span></span>`;
     }
 
     function setPartnerHearts(partnerId, clickedVal) {
@@ -6446,10 +6636,7 @@ function doPost(e) {
         <div class="popup-sub">${esc(p.territory)} &middot; Target Partner</div>
         <div class="partner-ratings-row" style="margin:6px 0">
           ${fitGroupHtml}
-          <span class="rating-group">
-            <span>You</span>
-            <span class="hearts-strip">${renderHeartsHtml(p.id, hearts)}</span>
-          </span>
+          ${renderPickRatingGroup(p, hearts, true)}
           ${gPillHtml}
         </div>
         <div class="popup-addr">${esc(p.address)}</div>
@@ -6803,10 +6990,7 @@ function doPost(e) {
           </div>
           <div class="partner-ratings-row">
             ${renderFitRatingGroup(stars, channel, mkt, false)}
-            <span class="rating-group" title="Your personal heart rating (1 to 5 hearts, synced live to Google Sheet)">
-              <span>My Pick</span>
-              <span class="hearts-strip">${renderHeartsHtml(p.id, hearts)}</span>
-            </span>
+            ${renderPickRatingGroup(p, hearts, false)}
             ${gPillHtml}
           </div>
           <div class="partner-addr">${esc(p.address)}</div>
