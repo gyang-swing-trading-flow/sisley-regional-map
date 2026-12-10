@@ -2035,9 +2035,95 @@
     .partner-card:hover { border-color: var(--accent); }
     .partner-head {
       display: flex;
-      align-items: flex-start;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .partner-meta-row {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .partner-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .partner-title-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .door-logo-badge {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      border: 1px solid rgba(216, 162, 68, 0.34);
+      color: var(--accent);
+      overflow: hidden;
+      user-select: none;
+    }
+    [data-theme="light"] .door-logo-badge {
+      border-color: rgba(138, 93, 14, 0.28);
+    }
+    .door-logo-badge.is-sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+    }
+    .door-logo-badge.has-logo {
+      background: #e9e6de;
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+    }
+    [data-theme="light"] .door-logo-badge.has-logo {
+      background: #f5f3ee;
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(24, 23, 21, 0.08);
+    }
+    .door-logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 4px;
+      display: block;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .door-logo-badge.has-logo img {
+      opacity: 1;
+    }
+    .door-logo-badge.is-sm img {
+      padding: 3px;
+    }
+    .door-logo-monogram {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      z-index: 1;
+    }
+    .door-logo-badge.is-sm .door-logo-monogram {
+      font-size: 9.5px;
+    }
+    .door-logo-badge.has-logo .door-logo-monogram {
+      opacity: 0;
     }
     .partner-terr {
       font-size: 11px;
@@ -2047,11 +2133,30 @@
       color: var(--accent);
     }
     .partner-name {
-      margin: 2px 0 0;
+      margin: 0;
       font-size: 15px;
       font-weight: 700;
       color: var(--text);
       line-height: 1.25;
+      flex: 1;
+      min-width: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .partner-card.in-detail-modal .partner-name {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
+    .place-name {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .partner-addr {
       font-size: 12.5px;
@@ -3235,6 +3340,88 @@
       flex-wrap: wrap;
       gap: 6px;
     }
+    @keyframes stickyDockReveal {
+      0% {
+        opacity: 0.65;
+        transform: translateY(-8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes stickyGoldEdgePulse {
+      0% {
+        border-bottom-color: var(--accent);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(216, 162, 68, 0.55), 0 3px 16px rgba(216, 162, 68, 0.34);
+      }
+      45% {
+        border-bottom-color: var(--accent);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26), 0 0 0 1px rgba(216, 162, 68, 0.4), 0 2px 12px rgba(216, 162, 68, 0.22);
+      }
+      100% {
+        border-bottom-color: var(--border);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      }
+    }
+    @keyframes stickyGoldSheen {
+      0% {
+        background-position: -60% 0;
+        opacity: 0;
+      }
+      18% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        background-position: 160% 0;
+        opacity: 0;
+      }
+    }
+    .sticky-view-bar,
+    .sticky-filter-dock-row {
+      position: relative;
+    }
+    .sticky-view-bar::after,
+    .sticky-filter-dock-row::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background-image: linear-gradient(90deg, transparent 0%, rgba(216, 162, 68, 0.32) 28%, var(--accent) 50%, rgba(216, 162, 68, 0.32) 72%, transparent 100%);
+      background-size: 46% 100%;
+      background-repeat: no-repeat;
+      background-position: -60% 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (min-width: 961px) {
+      .sticky-view-bar.is-arriving {
+        animation: stickyGoldEdgePulse 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sticky-view-bar.is-arriving::after {
+        animation: stickyGoldSheen 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sticky-filter-dock.is-arriving .sticky-filter-dock-row {
+        animation: stickyDockReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1), stickyGoldEdgePulse 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sticky-filter-dock.is-arriving .sticky-filter-dock-row::after {
+        animation: stickyGoldSheen 0.76s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sticky-view-bar.is-arriving,
+      .sticky-view-bar.is-arriving::after,
+      .sticky-filter-dock.is-arriving .sticky-filter-dock-row,
+      .sticky-filter-dock.is-arriving .sticky-filter-dock-row::after {
+        animation: none !important;
+      }
+    }
+
     @media (min-width: 961px) {
       .sticky-view-bar {
         position: sticky;
@@ -3641,14 +3828,28 @@
     .plist-name-line {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    .plist-name-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
       flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
     }
     .plist-name {
       font-size: 13px;
       font-weight: 800;
       color: var(--text);
       line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .plist-row-hint {
       font-size: 11px;
@@ -8958,6 +9159,121 @@ function doPost(e) {
       if (saveNow && typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
     }
 
+    const BRAND_LOGO_DOMAINS = [
+      ["four seasons", "fourseasons.com"],
+      ["ritz-carlton", "ritzcarlton.com"],
+      ["st. regis", "marriott.com"],
+      ["rosewood", "rosewoodhotels.com"],
+      ["belmond", "belmond.com"],
+      ["cap juluca", "belmond.com"],
+      ["la samanna", "belmond.com"],
+      ["aman", "aman.com"],
+      ["amanera", "aman.com"],
+      ["amanyara", "aman.com"],
+      ["mandarin oriental", "mandarinoriental.com"],
+      ["fairmont", "fairmont.com"],
+      ["park hyatt", "hyatt.com"],
+      ["grand hyatt", "hyatt.com"],
+      ["waldorf astoria", "hilton.com"],
+      ["conrad", "hilton.com"],
+      ["one&only", "oneandonlyresorts.com"],
+      ["auberge", "aubergeresorts.com"],
+      ["malliovhana", "aubergeresorts.com"],
+      ["malliouhana", "aubergeresorts.com"],
+      ["six senses", "sixsenses.com"],
+      ["como ", "comohotels.com"],
+      ["parrot cay", "comohotels.com"],
+      ["baha mar", "bahamar.com"],
+      ["john bull", "johnbull.com"],
+      ["penha", "jlpenha.com"],
+      ["dufry", "avoltaworld.com"],
+      ["avolta", "avoltaworld.com"],
+      ["heinemann", "heinemann-shop.com"],
+      ["attenza", "attenza.net"],
+      ["maduro", "felix.com.pa"],
+      ["cheval blanc", "chevalblanc.com"],
+      ["eden rock", "oetkercollection.com"],
+      ["jumby bay", "oetkercollection.com"],
+      ["sandy lane", "sandylane.com"],
+      ["casa de campo", "casadecampo.com.do"],
+      ["falabella", "falabella.com.co"],
+      ["macy's", "macys.com"],
+      ["multiplaza", "multiplaza.com"],
+      ["mall of san juan", "themallofsanjuan.com"],
+      ["plaza las am", "plazalasamericas.com"],
+      ["fedco", "fedco.com.co"],
+      ["la riviera", "lariviera.com.co"],
+      ["siman", "siman.com"],
+      ["fetiche", "soyfetiche.com"],
+      ["sofitel", "sofitel.accor.com"],
+      ["viceroy", "viceroyhotelsandresorts.com"],
+      ["sugar beach", "viceroyhotelsandresorts.com"],
+      ["kimpton", "ihg.com"],
+      ["jw marriott", "marriott.com"],
+      ["w hotel", "marriott.com"],
+      ["le barth", "lebarthelemyhotel.com"],
+      ["le sereno", "serenohotels.com"],
+      ["fouquet", "hotelsbarriere.com"],
+      ["coral reef club", "coralreefclub.com"],
+      ["round hill", "roundhill.com"],
+      ["half moon", "halfmoon.com"],
+      ["jade mountain", "jademountain.com"],
+      ["silversands", "silversandsgrenada.com"],
+      ["marigot bay", "marigotbayresort.com"],
+      ["carlisle bay", "carlisle-bay.com"],
+      ["curtain bluff", "curtainbluff.com"],
+      ["blue mall", "bluemall.com.do"],
+      ["camana bay", "camanabay.com"],
+      ["goldwynn", "goldwynnresorts.com"],
+      ["dorado beach", "ritzcarlton.com"],
+      ["nekajui", "ritzcarlton.com"],
+      ["excellence", "excellenceresorts.com"],
+      ["live aqua", "liveaqua.com"],
+      ["condado vanderbilt", "condadovanderbilt.com"],
+      ["a.s. cooper", "ascooper.bm"],
+      ["little switzerland", "littleswitzerland.com"],
+      ["colombian emeralds", "colombianemeralds.com"]
+    ];
+
+    function resolveDoorLogoDomain(name, url) {
+      const folded = foldText(name || "");
+      for (const [needle, host] of BRAND_LOGO_DOMAINS) {
+        if (folded.includes(needle)) return host;
+      }
+      const href = safeUrl(url);
+      if (href) {
+        try {
+          const h = new URL(href).hostname.replace(/^www\./i, "").toLowerCase();
+          if (h && !/google\.|facebook\.|instagram\.|linkedin\.|tripadvisor\.|booking\.|expedia\./i.test(h)) {
+            return h;
+          }
+        } catch (_) {}
+      }
+      return "";
+    }
+
+    function doorMonogramLetters(name) {
+      const stop = new Set(["the", "le", "la", "les", "el", "los", "las", "de", "du", "des", "of", "and", "a", "at", "by", "hotel", "resort", "spa", "mall"]);
+      const words = String(name || "").replace(/\([^)]*\)/g, " ").replace(/[^A-Za-zÀ-ÿ0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean);
+      const sig = words.filter((w) => !stop.has(w.toLowerCase()));
+      const pick = sig.length ? sig : words;
+      if (!pick.length) return "SP";
+      if (pick.length === 1) return pick[0].slice(0, 2).toUpperCase();
+      return (pick[0][0] + pick[1][0]).toUpperCase();
+    }
+
+    function renderDoorLogoHtml(name, url, size = "md", eager = false) {
+      const host = resolveDoorLogoDomain(name, url);
+      const mono = doorMonogramLetters(name);
+      const cls = `door-logo-badge${size === "sm" ? " is-sm" : ""}`;
+      const imgUrl = host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128` : "";
+      const loadAttr = eager ? 'decoding="async"' : 'loading="lazy" decoding="async"';
+      const imgHtml = imgUrl
+        ? `<img src="${esc(imgUrl)}" alt="" ${loadAttr} referrerpolicy="no-referrer" onload="if(this.naturalWidth>16&&this.naturalHeight>16){var p=this.parentElement;if(p)p.classList.add('has-logo');}else{this.remove();}" onerror="this.remove();" />`
+        : "";
+      return `<span class="${cls}" aria-hidden="true">${imgHtml}<span class="door-logo-monogram">${esc(mono)}</span></span>`;
+    }
+
     function buildPartnerCardElement(p, idx, scored, opts = {}) {
       const inModal = Boolean(opts.inModal);
       const stage = PARTNER_STAGES.includes(p.typeLabel) ? p.typeLabel : (p.typeLabel || "To Research");
@@ -8986,23 +9302,28 @@ function doPost(e) {
       const partnerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(p.id, p.name, p.territory, false) : "";
       const buyerUrl = buildLinkedInBuyerUrl(p, channel);
 
+      const doorLogoHtml = renderDoorLogoHtml(p.name, p.url, "md", idx < 15);
+
       const card = document.createElement("article");
       card.className = inModal ? "partner-card in-detail-modal" : "partner-card";
       if (!inModal) card.setAttribute("data-partner-card-id", p.id);
       card.innerHTML = `
         <div class="partner-head">
-          <div>
-            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <div class="partner-meta-row">
+            <div class="partner-meta-left">
               <span class="partner-rank-num">#${idx + 1}</span>
               <span class="partner-terr">${esc(p.territory)}</span>
               ${idxPill}
               <span class="partner-channel-tag">${esc(channel)}</span>
             </div>
-            <h3 class="partner-name">${esc(p.name)}</h3>
+            <select class="card-stage-select ${partnerStageBadgeClass(stage)}" data-stage-sel="${esc(p.id)}" aria-label="Outreach stage for ${esc(p.name)}" title="Change outreach stage in one tap (saves live to Google Sheet)">
+              ${stageOptions}
+            </select>
           </div>
-          <select class="card-stage-select ${partnerStageBadgeClass(stage)}" data-stage-sel="${esc(p.id)}" aria-label="Outreach stage for ${esc(p.name)}" title="Change outreach stage in one tap (saves live to Google Sheet)">
-            ${stageOptions}
-          </select>
+          <div class="partner-title-row">
+            ${doorLogoHtml}
+            <h3 class="partner-name" title="${esc(p.name)}">${esc(p.name)}</h3>
+          </div>
         </div>
         <div class="partner-ratings-row">
           ${renderFitRatingGroup(stars, channel, mkt, false)}
@@ -9261,10 +9582,13 @@ function doPost(e) {
           <td class="plist-rank">#${idx + 1}</td>
           <td class="plist-main">
             <div class="plist-name-line">
-              <span class="plist-name">${esc(p.name)}</span>
-              ${peerTagHtml}
-              ${openSlotHtml}
-              ${contactDotHtml}
+              ${renderDoorLogoHtml(p.name, p.url, "sm", idx < 20)}
+              <div class="plist-name-meta">
+                <span class="plist-name" title="${esc(p.name)}">${esc(p.name)}</span>
+                ${peerTagHtml}
+                ${openSlotHtml}
+                ${contactDotHtml}
+              </div>
             </div>
             <div class="plist-sub">
               <span class="plist-terr">${esc(p.territory)}</span>
@@ -9705,7 +10029,6 @@ function doPost(e) {
       document.getElementById("legendPartnerItems").style.display = isPartners ? "block" : "none";
       document.getElementById("legendPeerItems").style.display = isPeers ? "block" : "none";
       renderOnMapLegend();
-      if (typeof renderStickyFilterDock === "function") renderStickyFilterDock();
       if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
 
       const tocCountAllEl = document.getElementById("tocCountAll");
@@ -9778,6 +10101,7 @@ function doPost(e) {
         else tocCountAllEl.textContent = places.filter(isStorePlace).filter(matchesFilters).length;
       }
       renderStatsStrip();
+      if (typeof renderStickyFilterDock === "function") renderStickyFilterDock();
       updateScrollSpy();
     }
 
@@ -12154,21 +12478,26 @@ function doPost(e) {
       const peerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(peerContactKey, d.name, d.territory, false) : "";
       const peerContactActHtml = typeof renderDoorContactActionBtnHtml === "function" ? renderDoorContactActionBtnHtml(peerContactKey, d.name, d.territory) : "";
 
+      const peerLogoHtml = renderDoorLogoHtml(d.name, d.url, "md", idx < 15);
+
       const card = document.createElement("article");
       card.className = inModal ? "partner-card in-detail-modal" : "partner-card";
       if (!inModal) card.setAttribute("data-peer-card-id", d.id);
       card.innerHTML = `
         <div class="partner-head">
-          <div>
-            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <div class="partner-meta-row">
+            <div class="partner-meta-left">
               <span class="partner-rank-num">#${idx + 1}</span>
               <span class="partner-terr">${esc(d.territory)}</span>
               ${idxPill}
               <span class="partner-channel-tag">${esc(d.channel)}</span>
             </div>
-            <h3 class="partner-name">${esc(d.name)}</h3>
+            <span class="peer-status-badge ${st.cls}">${esc(st.label)}</span>
           </div>
-          <span class="peer-status-badge ${st.cls}">${esc(st.label)}</span>
+          <div class="partner-title-row">
+            ${peerLogoHtml}
+            <h3 class="partner-name" title="${esc(d.name)}">${esc(d.name)}</h3>
+          </div>
         </div>
         <div class="peer-brand-row">${brandsHtml}${gPillHtml}</div>
         ${peerContactHtml}
@@ -12254,8 +12583,11 @@ function doPost(e) {
           <td class="plist-rank">#${idx + 1}</td>
           <td class="plist-main">
             <div class="plist-name-line">
-              <span class="plist-name">${esc(d.name)}</span>
-              ${contactDotHtml}
+              ${renderDoorLogoHtml(d.name, d.url, "sm", idx < 20)}
+              <div class="plist-name-meta">
+                <span class="plist-name" title="${esc(d.name)}">${esc(d.name)}</span>
+                ${contactDotHtml}
+              </div>
             </div>
             <div class="plist-sub">
               <span class="plist-terr">${esc(d.territory)}</span>
@@ -13609,26 +13941,72 @@ function doPost(e) {
       return document.querySelector("#sec-map .controls-bar");
     }
 
+    let wasViewBarStuck = false;
+    let wasFilterDockVisible = false;
+    let lastViewArriveTs = 0;
+    let lastDockArriveTs = 0;
+    let viewArriveTimer = null;
+    let dockArriveTimer = null;
+
+    function triggerStickyArrivalCue(el, isDock) {
+      if (!el) return;
+      const now = Date.now();
+      if (isDock) {
+        if (now - lastDockArriveTs < 1200) return;
+        lastDockArriveTs = now;
+        el.classList.remove("is-arriving");
+        void el.offsetWidth;
+        el.classList.add("is-arriving");
+        if (dockArriveTimer) clearTimeout(dockArriveTimer);
+        dockArriveTimer = setTimeout(() => { el.classList.remove("is-arriving"); }, 820);
+      } else {
+        if (now - lastViewArriveTs < 1200) return;
+        lastViewArriveTs = now;
+        el.classList.remove("is-arriving");
+        void el.offsetWidth;
+        el.classList.add("is-arriving");
+        if (viewArriveTimer) clearTimeout(viewArriveTimer);
+        viewArriveTimer = setTimeout(() => { el.classList.remove("is-arriving"); }, 820);
+      }
+    }
+
     function updateStickyDualDockScroll() {
       if (!stickyViewBarEl || !stickyFilterDockEl) return;
       if (window.innerWidth < 961) {
-        stickyViewBarEl.classList.remove("is-stuck", "has-dock-below", "show-map-jump");
-        stickyFilterDockEl.classList.remove("is-dock-visible");
+        stickyViewBarEl.classList.remove("is-stuck", "has-dock-below", "show-map-jump", "is-arriving");
+        stickyFilterDockEl.classList.remove("is-dock-visible", "is-arriving");
+        wasViewBarStuck = false;
+        wasFilterDockVisible = false;
         closeStickyDockPopover();
         return;
       }
       const viewRect = stickyViewBarEl.getBoundingClientRect();
-      const isStuck = viewRect.top <= 1 && window.scrollY > 36;
+      const isStuck = wasViewBarStuck
+        ? (viewRect.top <= 2 && window.scrollY > 18)
+        : (viewRect.top <= 1 && window.scrollY > 36);
       stickyViewBarEl.classList.toggle("is-stuck", isStuck);
+      if (isStuck && !wasViewBarStuck) {
+        triggerStickyArrivalCue(stickyViewBarEl, false);
+      }
+      wasViewBarStuck = isStuck;
 
       const mapSec = document.getElementById("sec-map");
       const mapPassed = mapSec ? mapSec.getBoundingClientRect().bottom < (viewRect.bottom + 8) : false;
       stickyViewBarEl.classList.toggle("show-map-jump", isStuck && mapPassed);
 
       const anchor = getActiveControlsAnchorEl();
-      const dockShouldShow = isStuck && anchor && anchor.getBoundingClientRect().bottom < (viewRect.bottom + 4);
+      const anchorBottom = anchor ? anchor.getBoundingClientRect().bottom : 9999;
+      const dockShouldShow = isStuck && anchor && (
+        wasFilterDockVisible
+          ? anchorBottom < (viewRect.bottom + 28)
+          : anchorBottom < (viewRect.bottom + 4)
+      );
       stickyFilterDockEl.classList.toggle("is-dock-visible", Boolean(dockShouldShow));
       stickyViewBarEl.classList.toggle("has-dock-below", Boolean(dockShouldShow));
+      if (dockShouldShow && !wasFilterDockVisible) {
+        triggerStickyArrivalCue(stickyFilterDockEl, true);
+      }
+      wasFilterDockVisible = Boolean(dockShouldShow);
       if (!dockShouldShow) closeStickyDockPopover();
     }
 
