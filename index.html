@@ -970,7 +970,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.56);
-      z-index: 100;
+      z-index: 1100;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -1083,7 +1083,7 @@
       position: fixed;
       bottom: 20px;
       right: 20px;
-      z-index: 120;
+      z-index: 1200;
       background: var(--text);
       color: var(--surface);
       padding: 10px 14px;
@@ -3474,6 +3474,422 @@
       tbody tr.clickable-row td { display: block; padding: 0; border: none; }
       .row-actions { margin-top: 4px; }
     }
+
+    /* Target Partners Cards | List Switch, Compact Triage Table & Detail Stepper Modal */
+    .partner-summary-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .view-mode-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      flex-shrink: 0;
+    }
+    .view-mode-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 68px;
+      height: 26px;
+      padding: 0 9px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .view-mode-switch-btn:hover { color: var(--text); }
+    .view-mode-switch-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: rgba(216, 162, 68, 0.42);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+    [data-theme="light"] .view-mode-switch-btn[aria-pressed="true"] {
+      border-color: rgba(138, 93, 14, 0.36);
+      box-shadow: 0 1px 3px rgba(24, 23, 21, 0.08);
+    }
+    .view-mode-switch.is-dock-compact .view-mode-switch-btn {
+      min-width: 58px;
+      height: 24px;
+      padding: 0 7px;
+      font-size: 11px;
+    }
+    .partners-grid.is-list-mode {
+      display: block;
+    }
+    .partner-list-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .partner-list-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+    .partner-list-table thead th {
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+    }
+    .partner-list-table thead th.sortable-col {
+      cursor: pointer;
+      transition: color 0.14s ease, background 0.14s ease;
+    }
+    .partner-list-table thead th.sortable-col:hover {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+    .partner-list-table thead th.sortable-col.is-sorted {
+      color: var(--accent);
+    }
+    .partner-list-table thead th .sort-arrow {
+      display: inline-block;
+      margin-left: 3px;
+      font-size: 9px;
+      opacity: 0.45;
+    }
+    .partner-list-table thead th.is-sorted .sort-arrow {
+      opacity: 1;
+    }
+    .partner-list-row {
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.13s ease, box-shadow 0.13s ease;
+    }
+    .partner-list-row:last-child { border-bottom: none; }
+    .partner-list-row:hover {
+      background: rgba(216, 162, 68, 0.06);
+    }
+    [data-theme="light"] .partner-list-row:hover {
+      background: rgba(138, 93, 14, 0.05);
+    }
+    .partner-list-row.is-detail-active {
+      background: var(--accent-soft);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .partner-list-row td {
+      padding: 8px 10px;
+      vertical-align: middle;
+      font-size: 12.5px;
+    }
+    .plist-rank {
+      width: 38px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .plist-main {
+      min-width: 210px;
+    }
+    .plist-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .plist-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .plist-row-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.78;
+      white-space: nowrap;
+    }
+    .plist-sub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .plist-terr {
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 10.5px;
+    }
+    .plist-peer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(34, 181, 134, 0.3);
+      white-space: nowrap;
+    }
+    .plist-slot-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(124, 58, 237, 0.13);
+      color: var(--c-verify);
+      border: 1px solid rgba(124, 58, 237, 0.28);
+      white-space: nowrap;
+    }
+    .plist-contact-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(216, 162, 68, 0.34);
+      white-space: nowrap;
+    }
+    .plist-fit-cell,
+    .plist-g-cell,
+    .plist-hearts-cell,
+    .plist-stage-cell,
+    .plist-act-cell {
+      white-space: nowrap;
+    }
+    .plist-fit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(216, 162, 68, 0.32);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      cursor: help;
+    }
+    .plist-hearts-cell .heart-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+    }
+    .plist-hearts-cell .heart-btn {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      font-size: 13px;
+    }
+    .plist-act-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+    .plist-open-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      color: var(--text-muted);
+      transition: color 0.14s ease, transform 0.14s ease;
+    }
+    .partner-list-row:hover .plist-open-chevron {
+      color: var(--accent);
+      transform: translateX(2px);
+    }
+
+    /* Partner Detail Stepper Modal */
+    .modal.modal-detail {
+      max-width: 640px;
+    }
+    .detail-modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+    }
+    .detail-modal-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .detail-modal-title-group h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .detail-pos-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .detail-stepper-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .detail-step-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 74px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+    }
+    .detail-step-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .detail-step-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    .detail-close-x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .detail-close-x:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .detail-modal-body {
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .partner-card.in-detail-modal {
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      background: transparent;
+    }
+    .partner-card.in-detail-modal:hover {
+      border-color: transparent;
+    }
+    .partner-card.in-detail-modal .partner-footer {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .partner-list-table thead { display: none; }
+      .partner-list-table,
+      .partner-list-table tbody { display: block; width: 100%; }
+      .partner-list-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 6px 6px;
+        padding: 10px 12px;
+      }
+      .partner-list-row td {
+        display: inline-flex;
+        align-items: center;
+        padding: 0;
+        border: none;
+      }
+      .partner-list-row td.plist-rank {
+        width: auto;
+        padding-top: 2px;
+        order: 1;
+      }
+      .partner-list-row td.plist-main {
+        flex: 1 1 calc(100% - 165px);
+        min-width: 145px;
+        display: block;
+        order: 2;
+      }
+      .partner-list-row td.plist-stage-cell {
+        order: 3;
+        margin-left: auto;
+      }
+      .partner-list-row td.plist-type-cell { order: 4; }
+      .partner-list-row td.plist-fit-cell { order: 5; }
+      .partner-list-row td.plist-g-cell { order: 6; }
+      .partner-list-row td.plist-hearts-cell { order: 7; margin-top: 2px; }
+      .partner-list-row td.plist-act-cell {
+        order: 8;
+        margin-left: auto;
+        margin-top: 1px;
+      }
+      .detail-modal-header {
+        padding: 10px 12px;
+      }
+      .detail-step-btn {
+        min-width: 64px;
+        padding: 0 7px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3663,6 +4079,16 @@
         <span class="row-label">Filters</span>
         <div class="sticky-dock-pills" id="stickyDockPills"></div>
         <div class="sticky-dock-actions">
+          <div class="view-mode-switch is-dock-compact" id="stickyDockLayoutSwitch" role="group" aria-label="Target Partners display layout" style="display:none">
+            <button class="view-mode-switch-btn" type="button" data-partner-layout="cards" aria-pressed="true" title="View Target Partners as rich cards">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1"></rect><rect x="9.5" y="1.5" width="5" height="5" rx="1"></rect><rect x="1.5" y="9.5" width="5" height="5" rx="1"></rect><rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect></svg>
+              <span>Cards</span>
+            </button>
+            <button class="view-mode-switch-btn" type="button" data-partner-layout="list" aria-pressed="false" title="View Target Partners as a compact triage list (click any line for full details)">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="8" x2="14" y2="8"></line><line x1="2" y1="12.5" x2="14" y2="12.5"></line></svg>
+              <span>List</span>
+            </button>
+          </div>
           <button class="sticky-dock-btn" id="stickyDockResetBtn" type="button" style="display:none" title="Clear all active filters for this view">Reset All</button>
           <button class="sticky-dock-btn" id="stickyDockExpandBtn" type="button" aria-expanded="false" aria-controls="stickyDockPopover" title="Open quick filters right here without losing your scroll position">
             <span id="stickyDockExpandLabel">&#9662; Filters</span>
@@ -3991,7 +4417,19 @@
 
         <div class="partner-summary-bar">
           <span id="partnerListReadout">Showing 150 of 150 target partners across 30 territories</span>
-          <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, sort, rating, type, stage, hunt preset, group, and untapped-market filters">Reset All</button>
+          <div class="partner-summary-right">
+            <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, sort, rating, type, stage, hunt preset, group, and untapped-market filters">Reset All</button>
+            <div class="view-mode-switch" id="partnerViewModeSwitch" role="group" aria-label="Target Partners display layout">
+              <button class="view-mode-switch-btn" id="partnerViewCardsBtn" type="button" data-partner-layout="cards" aria-pressed="true" title="Display Target Partners as full cards">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1"></rect><rect x="9.5" y="1.5" width="5" height="5" rx="1"></rect><rect x="1.5" y="9.5" width="5" height="5" rx="1"></rect><rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect></svg>
+                <span>Cards</span>
+              </button>
+              <button class="view-mode-switch-btn" id="partnerViewListBtn" type="button" data-partner-layout="list" aria-pressed="false" title="Display Target Partners as a compact triage list (click any line to open full partner dossier)">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="8" x2="14" y2="8"></line><line x1="2" y1="12.5" x2="14" y2="12.5"></line></svg>
+                <span>List</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -4215,6 +4653,30 @@
       </div>
     </section>
   </main>
+
+  <!-- Target Partner Full Detail Stepper Modal (opened from List mode) -->
+  <div class="modal-backdrop" id="partnerDetailModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="partnerDetailModalTitle">
+    <div class="modal modal-detail">
+      <div class="detail-modal-header">
+        <div class="detail-modal-title-group">
+          <h3 id="partnerDetailModalTitle">Partner Dossier</h3>
+          <span class="detail-pos-badge" id="partnerDetailPosBadge">#1 of 150</span>
+        </div>
+        <div class="detail-stepper-bar">
+          <button class="detail-step-btn" id="partnerDetailPrevBtn" type="button" title="Previous partner in current list (Arrow Left or Up)">&larr; Prev</button>
+          <button class="detail-step-btn" id="partnerDetailNextBtn" type="button" title="Next partner in current list (Arrow Right or Down)">Next &rarr;</button>
+          <button class="detail-close-x" id="partnerDetailCloseX" type="button" aria-label="Close partner details" title="Close partner dossier (Esc)">&times;</button>
+        </div>
+      </div>
+      <div class="detail-modal-body" id="partnerDetailBody"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="partnerDetailLocateBtn" type="button" title="Close dossier and zoom to this partner on the map">Locate on Map</button>
+        <button class="btn-secondary" id="partnerDetailEditBtn" type="button" title="Edit this partner's details, notes, website, or pin location">Edit Partner</button>
+        <button class="btn-secondary spacer" id="partnerDetailDeleteBtn" type="button" style="color:var(--danger)" title="Remove this target partner (Undo available)">Delete</button>
+        <button class="btn-primary" id="partnerDetailDoneBtn" type="button" title="Close partner dossier (Esc)">Done</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Add / Edit Entry Modal -->
   <div class="modal-backdrop" id="entryModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
@@ -6881,8 +7343,30 @@ function doPost(e) {
       link.addEventListener("click", closeMobileDrawer);
     });
 
-    // Global Escape
+    // Global Escape & Partner Detail Stepper Arrow Keys
     document.addEventListener("keydown", (e) => {
+      const pdBackdrop = document.getElementById("partnerDetailModalBackdrop");
+      if (pdBackdrop && pdBackdrop.classList.contains("open")) {
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        const inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+        const childModalOpen =
+          confirmBackdrop.classList.contains("open") ||
+          entryBackdrop.classList.contains("open") ||
+          document.getElementById("contactEditModalBackdrop").classList.contains("open") ||
+          document.getElementById("contactsVaultModalBackdrop").classList.contains("open");
+        if (!inField && !childModalOpen) {
+          if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+            e.preventDefault();
+            if (typeof stepPartnerDetail === "function") stepPartnerDetail(-1);
+            return;
+          }
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+            e.preventDefault();
+            if (typeof stepPartnerDetail === "function") stepPartnerDetail(1);
+            return;
+          }
+        }
+      }
       if (e.key !== "Escape") return;
       const openList = document.querySelector(".suggest-list.open");
       if (openList) {
@@ -6901,6 +7385,9 @@ function doPost(e) {
       else if (sheetBackdrop.classList.contains("open")) closeSheetModal();
       else if (marketBackdrop && marketBackdrop.classList.contains("open")) closeMarketModal();
       else if (entryBackdrop.classList.contains("open")) closeEntryModal();
+      else if (pdBackdrop && pdBackdrop.classList.contains("open")) {
+        if (typeof closePartnerDetailModal === "function") closePartnerDetailModal();
+      }
       else if (tocSidebar.classList.contains("drawer-open")) closeMobileDrawer();
       else if (pickingLocation) endPickMode(true);
       else if (navHistory.length > 0) goBackNavState(false);
@@ -7605,6 +8092,9 @@ function doPost(e) {
     let partnerGroupFilter = "all";
     let partnerSearchQuery = "";
     let partnerSortBy = "rank";
+    let partnerViewMode = "cards"; // "cards" | "list"
+    let lastRenderedPartners = [];
+    let activePartnerDetailId = null;
 
     function partnerStageColor(stage) {
       const s = String(stage || "").trim().toLowerCase();
@@ -8371,6 +8861,335 @@ function doPost(e) {
       });
     }
 
+    function syncPartnerViewModeButtons() {
+      document.querySelectorAll("[data-partner-layout]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-partner-layout") === partnerViewMode));
+      });
+    }
+
+    function setPartnerViewMode(mode, saveNow = true) {
+      const next = mode === "list" ? "list" : "cards";
+      if (partnerViewMode === next) {
+        syncPartnerViewModeButtons();
+        return;
+      }
+      partnerViewMode = next;
+      syncPartnerViewModeButtons();
+      renderPartners();
+      if (saveNow && typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
+    }
+
+    function buildPartnerCardElement(p, idx, scored, opts = {}) {
+      const inModal = Boolean(opts.inModal);
+      const stage = PARTNER_STAGES.includes(p.typeLabel) ? p.typeLabel : (p.typeLabel || "To Research");
+      const { channel, stars, hearts, gRating, gReviews, cleanNotes } = parsePartnerMeta(p);
+      const gPillHtml = renderGoogleRatingPill(gRating, gReviews);
+      const mkt = matchMarketForTerritory(p.territory, scored);
+      const mktIdx = mkt ? mkt.index : null;
+      const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Index ${mktIdx}</span>` : "";
+      const href = safeUrl(p.url);
+      const siteBtn = href
+        ? `<a class="partner-url-btn" href="${esc(href)}" target="_blank" rel="noopener" title="Open ${esc(p.name)}'s official website in a new tab">${ICON_GLOBE}<span>${esc(domainOf(href))} &nearr;</span></a>`
+        : `<span class="partner-sub-link" style="opacity:0.7">No website URL yet</span>`;
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
+      const telHref = p.phone ? `tel:${p.phone.replace(/[^+\d]/g, "")}` : "";
+      const phoneHtml = p.phone ? `<a class="partner-sub-link" href="${esc(telHref)}">${esc(p.phone)}</a>` : "";
+
+      const stageOptions = (PARTNER_STAGES.includes(stage) ? PARTNER_STAGES : [stage, ...PARTNER_STAGES])
+        .map((st) => `<option value="${esc(st)}"${st === stage ? " selected" : ""}>${esc(st)}</option>`)
+        .join("");
+
+      const partnerPeerMatch = typeof getMatchedPeerSummaryForPlace === "function" ? getMatchedPeerSummaryForPlace(p) : null;
+      const partnerPeerHtml = partnerPeerMatch && partnerPeerMatch.brands.length
+        ? `<div class="peer-brand-row">${renderDoorBrandPillsHtml(partnerPeerMatch.brands, partnerPeerMatch.hasSisley, true)}</div>`
+        : "";
+      const partnerIntelHtml = renderPartnerIntelPillsHtml(p, true, true);
+      const partnerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(p.id, p.name, p.territory, false) : "";
+      const buyerUrl = buildLinkedInBuyerUrl(p, channel);
+
+      const card = document.createElement("article");
+      card.className = inModal ? "partner-card in-detail-modal" : "partner-card";
+      if (!inModal) card.setAttribute("data-partner-card-id", p.id);
+      card.innerHTML = `
+        <div class="partner-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+              <span class="partner-rank-num">#${idx + 1}</span>
+              <span class="partner-terr">${esc(p.territory)}</span>
+              ${idxPill}
+              <span class="partner-channel-tag">${esc(channel)}</span>
+            </div>
+            <h3 class="partner-name">${esc(p.name)}</h3>
+          </div>
+          <select class="card-stage-select ${partnerStageBadgeClass(stage)}" data-stage-sel="${esc(p.id)}" aria-label="Outreach stage for ${esc(p.name)}" title="Change outreach stage in one tap (saves live to Google Sheet)">
+            ${stageOptions}
+          </select>
+        </div>
+        <div class="partner-ratings-row">
+          ${renderFitRatingGroup(stars, channel, mkt, false)}
+          ${renderPickRatingGroup(p, hearts, false)}
+          ${gPillHtml}
+        </div>
+        ${partnerPeerHtml}
+        ${partnerIntelHtml}
+        ${partnerContactHtml}
+        <div class="partner-addr">${esc(p.address)}</div>
+        <div class="partner-notes">${esc(cleanNotes)}</div>
+        <div class="partner-links">
+          ${siteBtn}
+          <a class="partner-sub-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener" title="Open this partner's location in Google Maps">Google Maps &nearr;</a>
+          <a class="partner-buyer-link" href="${esc(buyerUrl)}" target="_blank" rel="noopener" title="Open a live LinkedIn People search for the Spa Director, Beauty Buyer, or Leasing Director at ${esc(p.name)}">Find Buyer &nearr;</a>
+          ${typeof renderDoorContactActionBtnHtml === "function" ? renderDoorContactActionBtnHtml(p.id, p.name, p.territory) : ""}
+          ${phoneHtml}
+        </div>
+        <div class="partner-footer">
+          <span style="font-size:11.5px;color:var(--text-muted)">${p.lastVerified ? `Updated ${esc(p.lastVerified)}` : ""}</span>
+          <div class="row-actions">
+            <button class="icon-btn" data-act="edit" type="button" aria-label="Edit partner" title="Edit: update partner details, website link, notes, or pin location">${ICON_EDIT}</button>
+            <button class="icon-btn" data-act="locate" type="button" aria-label="Locate partner on map" title="Locate: show ${esc(p.name)} on the Target Partners map">${ICON_LOCATE}</button>
+            <button class="icon-btn del-btn" data-act="delete" type="button" aria-label="Delete partner" title="Delete: remove this target partner (Undo available)">${ICON_DELETE}</button>
+          </div>
+        </div>
+      `;
+      card.querySelector("[data-stage-sel]").addEventListener("change", (e) => {
+        setPartnerStage(p.id, e.target.value);
+      });
+      card.querySelectorAll("[data-heart-val]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setPartnerHearts(p.id, Number(btn.getAttribute("data-heart-val")));
+        });
+      });
+      const grpBtn = card.querySelector("[data-filter-group]");
+      if (grpBtn) {
+        grpBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const gid = grpBtn.getAttribute("data-filter-group");
+          partnerGroupFilter = partnerGroupFilter === gid ? "all" : gid;
+          if (inModal) closePartnerDetailModal();
+          renderPartners();
+          syncMapLayerMode();
+        });
+      }
+      card.querySelector('[data-act="edit"]').addEventListener("click", () => openEntryModal(p.id));
+      card.querySelector('[data-act="locate"]').addEventListener("click", () => {
+        if (inModal) closePartnerDetailModal();
+        focusPartner(p.id);
+      });
+      card.querySelector('[data-act="delete"]').addEventListener("click", () => askDeleteEntry(p.id));
+      return card;
+    }
+
+    function syncActiveDetailRowHighlight() {
+      document.querySelectorAll(".partner-list-row.is-detail-active").forEach((r) => r.classList.remove("is-detail-active"));
+      if (!activePartnerDetailId) return;
+      const row = document.querySelector(`.partner-list-row[data-partner-card-id="${CSS.escape(activePartnerDetailId)}"]`);
+      if (row) row.classList.add("is-detail-active");
+    }
+
+    function renderPartnerDetailModalContent() {
+      const backdrop = document.getElementById("partnerDetailModalBackdrop");
+      const body = document.getElementById("partnerDetailBody");
+      if (!backdrop || !body || !activePartnerDetailId) return;
+      const idx = lastRenderedPartners.findIndex((item) => item.id === activePartnerDetailId);
+      const p = idx >= 0 ? lastRenderedPartners[idx] : places.find((item) => item.id === activePartnerDetailId);
+      if (!p) {
+        closePartnerDetailModal();
+        return;
+      }
+      const { scored } = evaluateMarkets();
+      const total = lastRenderedPartners.length;
+      const posEl = document.getElementById("partnerDetailPosBadge");
+      const titleEl = document.getElementById("partnerDetailModalTitle");
+      const prevBtn = document.getElementById("partnerDetailPrevBtn");
+      const nextBtn = document.getElementById("partnerDetailNextBtn");
+
+      if (titleEl) titleEl.textContent = "Partner Dossier";
+      if (posEl) posEl.textContent = idx >= 0 ? `#${idx + 1} of ${total}` : "Dossier";
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx < 0 || idx >= total - 1;
+
+      body.innerHTML = "";
+      body.appendChild(buildPartnerCardElement(p, idx >= 0 ? idx : 0, scored, { inModal: true }));
+      syncActiveDetailRowHighlight();
+    }
+
+    function openPartnerDetailModal(partnerId) {
+      const backdrop = document.getElementById("partnerDetailModalBackdrop");
+      if (!backdrop || !partnerId) return;
+      activePartnerDetailId = partnerId;
+      renderPartnerDetailModalContent();
+      backdrop.classList.add("open");
+    }
+
+    function closePartnerDetailModal() {
+      const backdrop = document.getElementById("partnerDetailModalBackdrop");
+      if (backdrop) backdrop.classList.remove("open");
+      activePartnerDetailId = null;
+      syncActiveDetailRowHighlight();
+    }
+
+    function stepPartnerDetail(delta) {
+      if (!activePartnerDetailId || !lastRenderedPartners.length) return;
+      const curIdx = lastRenderedPartners.findIndex((item) => item.id === activePartnerDetailId);
+      if (curIdx === -1) return;
+      const nextIdx = curIdx + delta;
+      if (nextIdx < 0 || nextIdx >= lastRenderedPartners.length) return;
+      activePartnerDetailId = lastRenderedPartners[nextIdx].id;
+      renderPartnerDetailModalContent();
+      const row = document.querySelector(`.partner-list-row[data-partner-card-id="${CSS.escape(activePartnerDetailId)}"]`);
+      if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function setPartnerSortFromColumn(colSortKey) {
+      if (!PARTNER_SORT_LABELS[colSortKey]) return;
+      partnerSortBy = colSortKey;
+      const sel = document.getElementById("partnerSortSelect");
+      if (sel) sel.value = partnerSortBy;
+      renderPartners();
+      syncMapLayerMode();
+      if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
+    }
+
+    function renderPartnersListTable(grid, filtered, scored) {
+      const wrap = document.createElement("div");
+      wrap.className = "partner-list-wrap";
+      const sortCols = [
+        { label: "#", key: "rank", cls: "plist-rank", tip: "Sort by Top Ranked (Stars + Market)" },
+        { label: "Partner & Territory", key: "name", cls: "plist-main", tip: "Sort alphabetically by Partner Name (A to Z)" },
+        { label: "Type", key: "channel", cls: "plist-type-cell", tip: "Sort by Partner Venue Type" },
+        { label: "Fit", key: "rank", cls: "plist-fit-cell", tip: "Sort by Top Ranked (Analyst Fit Stars + Market)" },
+        { label: "Google", key: "gRating", cls: "plist-g-cell", tip: "Sort by Google Rating (High to Low)" },
+        { label: "My Pick", key: "hearts", cls: "plist-hearts-cell", tip: "Sort by My Hearts (5 to 0)" },
+        { label: "Stage", key: "stage", cls: "plist-stage-cell", tip: "Sort by Outreach Stage" },
+        { label: "", key: "", cls: "plist-act-cell", tip: "" }
+      ];
+      const thHtml = sortCols.map((c) => {
+        if (!c.key) return `<th class="${c.cls}" aria-label="Actions"></th>`;
+        const isSorted = partnerSortBy === c.key || (c.label === "Partner & Territory" && partnerSortBy === "territory");
+        return `<th class="${c.cls} sortable-col${isSorted ? " is-sorted" : ""}" data-list-sort="${c.key}" title="${esc(c.tip)}">${esc(c.label)}<span class="sort-arrow" aria-hidden="true">&#9662;</span></th>`;
+      }).join("");
+
+      const table = document.createElement("table");
+      table.className = "partner-list-table";
+      table.setAttribute("aria-label", "Target Partners compact triage list");
+      table.innerHTML = `<thead><tr>${thHtml}</tr></thead><tbody></tbody>`;
+      table.querySelectorAll("th[data-list-sort]").forEach((th) => {
+        th.addEventListener("click", () => {
+          setPartnerSortFromColumn(th.getAttribute("data-list-sort"));
+        });
+      });
+
+      const tbody = table.querySelector("tbody");
+      filtered.forEach((p, idx) => {
+        const stage = PARTNER_STAGES.includes(p.typeLabel) ? p.typeLabel : (p.typeLabel || "To Research");
+        const { channel, stars, hearts, gRating, gReviews } = parsePartnerMeta(p);
+        const mkt = matchMarketForTerritory(p.territory, scored);
+        const mktIdx = mkt ? mkt.index : null;
+        const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Idx ${mktIdx}</span>` : "";
+        const gPillHtml = renderGoogleRatingPill(gRating, gReviews) || `<span style="color:var(--text-muted);font-size:11px">-</span>`;
+        const partnerPeerMatch = typeof getMatchedPeerSummaryForPlace === "function" ? getMatchedPeerSummaryForPlace(p) : null;
+        const peerCount = partnerPeerMatch && partnerPeerMatch.brands ? partnerPeerMatch.brands.length : 0;
+        const peerTagHtml = peerCount > 0
+          ? `<span class="plist-peer-tag" title="Verified ultra-prestige peers inside: ${esc(partnerPeerMatch.brands.join(", "))}">${peerCount} peer${peerCount > 1 ? "s" : ""}</span>`
+          : "";
+        const intel = PARTNER_INTEL[p.id];
+        const openSlotHtml = (!peerCount && intel && intel.slot === "open")
+          ? `<span class="plist-slot-tag" title="${esc(intel.slotNote || "Open ultra-prestige skincare slot")}">Open Slot</span>`
+          : "";
+        const doorContact = (typeof contactsUnlocked !== "undefined" && contactsUnlocked && typeof contactsByDoorId !== "undefined")
+          ? contactsByDoorId.get(p.id)
+          : null;
+        const hasContact = doorContact && typeof hasAnyContactFields === "function" && hasAnyContactFields(doorContact);
+        const contactDotHtml = hasContact
+          ? `<span class="plist-contact-dot" title="Private contact saved: ${esc(doorContact.contactName || doorContact.email || doorContact.deptEmail || "View in dossier")}">Contact</span>`
+          : "";
+
+        const s = Math.max(1, Math.min(5, Math.round(Number(stars) || 3)));
+        const idxAttr = (mkt && mkt.index != null) ? String(mkt.index) : "";
+        const untAttr = mkt ? (mkt.isWhiteSpace ? "1" : "0") : "";
+        const doorsAttr = (mkt && mkt.doors) ? String(mkt.doors.fullDoors || 0) : "0";
+        const fitTip = `Analyst Sisley Fit Rating: ${s} out of 5 stars (${channel})`;
+        const fitPillHtml = `<span class="plist-fit-pill fit-rating-group" tabindex="0" role="button" data-tip-kind="info" data-tip-title="Analyst Sisley Fit" data-fit-stars="${s}" data-fit-channel="${esc(channel)}" data-fit-mkt-idx="${esc(idxAttr)}" data-fit-untapped="${untAttr}" data-fit-doors="${doorsAttr}" data-tip="${esc(fitTip)}">&#9733; ${s}/5</span>`;
+
+        const stageOptions = (PARTNER_STAGES.includes(stage) ? PARTNER_STAGES : [stage, ...PARTNER_STAGES])
+          .map((st) => `<option value="${esc(st)}"${st === stage ? " selected" : ""}>${esc(st)}</option>`)
+          .join("");
+
+        const tr = document.createElement("tr");
+        tr.className = "partner-list-row" + (activePartnerDetailId === p.id ? " is-detail-active" : "");
+        tr.setAttribute("data-partner-card-id", p.id);
+        tr.setAttribute("tabindex", "0");
+        tr.setAttribute("title", `Click to open full partner dossier for ${p.name}`);
+        tr.innerHTML = `
+          <td class="plist-rank">#${idx + 1}</td>
+          <td class="plist-main">
+            <div class="plist-name-line">
+              <span class="plist-name">${esc(p.name)}</span>
+              ${peerTagHtml}
+              ${openSlotHtml}
+              ${contactDotHtml}
+            </div>
+            <div class="plist-sub">
+              <span class="plist-terr">${esc(p.territory)}</span>
+              ${idxPill}
+            </div>
+          </td>
+          <td class="plist-type-cell"><span class="partner-channel-tag">${esc(channel)}</span></td>
+          <td class="plist-fit-cell">${fitPillHtml}</td>
+          <td class="plist-g-cell">${gPillHtml}</td>
+          <td class="plist-hearts-cell">
+            <span class="rating-group pick-rating-group" data-pick-id="${esc(p.id)}" data-tip-kind="action" data-tip-title="My Pick &amp; Field Record" data-tip="${esc(`My Pick & Field Record (${hearts}/5 hearts, ${stage})`)}">
+              <span class="hearts-strip">${renderHeartsHtml(p.id, hearts)}</span>
+            </span>
+          </td>
+          <td class="plist-stage-cell">
+            <select class="card-stage-select ${partnerStageBadgeClass(stage)}" data-stage-sel="${esc(p.id)}" aria-label="Outreach stage for ${esc(p.name)}" title="Change outreach stage in one tap">
+              ${stageOptions}
+            </select>
+          </td>
+          <td class="plist-act-cell">
+            <div class="plist-act-wrap">
+              <button class="icon-btn" data-act="locate" type="button" aria-label="Locate ${esc(p.name)} on map" title="Locate on map">${ICON_LOCATE}</button>
+              <span class="plist-open-chevron" aria-hidden="true">&#8250;</span>
+            </div>
+          </td>
+        `;
+
+        const stageSel = tr.querySelector("[data-stage-sel]");
+        stageSel.addEventListener("click", (e) => e.stopPropagation());
+        stageSel.addEventListener("change", (e) => {
+          e.stopPropagation();
+          setPartnerStage(p.id, e.target.value);
+        });
+        tr.querySelectorAll("[data-heart-val]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setPartnerHearts(p.id, Number(btn.getAttribute("data-heart-val")));
+          });
+        });
+        tr.querySelector('[data-act="locate"]').addEventListener("click", (e) => {
+          e.stopPropagation();
+          focusPartner(p.id);
+        });
+        tr.addEventListener("click", (e) => {
+          if (e.target.closest("select, button, a")) return;
+          if (e.target.closest("[data-tip-kind]") && window.matchMedia && window.matchMedia("(hover: none)").matches) return;
+          openPartnerDetailModal(p.id);
+        });
+        tr.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            if (e.target !== tr) return;
+            e.preventDefault();
+            openPartnerDetailModal(p.id);
+          }
+        });
+        tbody.appendChild(tr);
+      });
+
+      wrap.appendChild(table);
+      grid.appendChild(wrap);
+    }
+
     function renderPartners() {
       const grid = document.getElementById("partnersGrid");
       if (!grid) return;
@@ -8381,6 +9200,7 @@ function doPost(e) {
       updateHuntPresetCounts(allPartners, scored);
       renderPartnerGroupsRollup(allPartners, scored);
       syncHuntPresetChips();
+      syncPartnerViewModeButtons();
       const heartedTotal = allPartners.filter((p) => parsePartnerMeta(p).hearts > 0).length;
       const heartedBadge = document.getElementById("heartedCountNum");
       if (heartedBadge) heartedBadge.textContent = heartedTotal;
@@ -8390,6 +9210,7 @@ function doPost(e) {
         scored,
         partnerSortBy
       );
+      lastRenderedPartners = filtered;
 
       const shownTerrCount = new Set(filtered.map((p) => canonicalTerritoryName(p.territory, scored))).size;
       const readout = document.getElementById("partnerListReadout");
@@ -8408,106 +9229,56 @@ function doPost(e) {
       if (typeof renderStickyFilterDock === "function") renderStickyFilterDock();
 
       grid.innerHTML = "";
+      grid.classList.toggle("is-list-mode", partnerViewMode === "list");
       if (!filtered.length) {
+        grid.classList.remove("is-list-mode");
         grid.innerHTML = `<div class="partner-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px"><div style="margin-bottom:10px">No target partners match your current filters.</div><button class="btn-secondary" type="button" data-empty-reset-partners="1">Reset Partner Filters</button></div>`;
         const rb = grid.querySelector("[data-empty-reset-partners]");
         if (rb) rb.addEventListener("click", resetPartnerFilters);
+        if (activePartnerDetailId) closePartnerDetailModal();
         return;
       }
 
-      filtered.forEach((p, idx) => {
-        const stage = PARTNER_STAGES.includes(p.typeLabel) ? p.typeLabel : (p.typeLabel || "To Research");
-        const { channel, stars, hearts, gRating, gReviews, cleanNotes } = parsePartnerMeta(p);
-        const gPillHtml = renderGoogleRatingPill(gRating, gReviews);
-        const mkt = matchMarketForTerritory(p.territory, scored);
-        const mktIdx = mkt ? mkt.index : null;
-        const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Index ${mktIdx}</span>` : "";
-        const href = safeUrl(p.url);
-        const siteBtn = href
-          ? `<a class="partner-url-btn" href="${esc(href)}" target="_blank" rel="noopener" title="Open ${esc(p.name)}'s official website in a new tab">${ICON_GLOBE}<span>${esc(domainOf(href))} &nearr;</span></a>`
-          : `<span class="partner-sub-link" style="opacity:0.7">No website URL yet</span>`;
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
-        const telHref = p.phone ? `tel:${p.phone.replace(/[^+\d]/g, "")}` : "";
-        const phoneHtml = p.phone ? `<a class="partner-sub-link" href="${esc(telHref)}">${esc(p.phone)}</a>` : "";
-
-        const stageOptions = (PARTNER_STAGES.includes(stage) ? PARTNER_STAGES : [stage, ...PARTNER_STAGES])
-          .map((st) => `<option value="${esc(st)}"${st === stage ? " selected" : ""}>${esc(st)}</option>`)
-          .join("");
-
-        const partnerPeerMatch = typeof getMatchedPeerSummaryForPlace === "function" ? getMatchedPeerSummaryForPlace(p) : null;
-        const partnerPeerHtml = partnerPeerMatch && partnerPeerMatch.brands.length
-          ? `<div class="peer-brand-row">${renderDoorBrandPillsHtml(partnerPeerMatch.brands, partnerPeerMatch.hasSisley, true)}</div>`
-          : "";
-        const partnerIntelHtml = renderPartnerIntelPillsHtml(p, true, true);
-        const partnerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(p.id, p.name, p.territory, false) : "";
-        const buyerUrl = buildLinkedInBuyerUrl(p, channel);
-
-        const card = document.createElement("article");
-        card.className = "partner-card";
-        card.setAttribute("data-partner-card-id", p.id);
-        card.innerHTML = `
-          <div class="partner-head">
-            <div>
-              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-                <span class="partner-rank-num">#${idx + 1}</span>
-                <span class="partner-terr">${esc(p.territory)}</span>
-                ${idxPill}
-                <span class="partner-channel-tag">${esc(channel)}</span>
-              </div>
-              <h3 class="partner-name">${esc(p.name)}</h3>
-            </div>
-            <select class="card-stage-select ${partnerStageBadgeClass(stage)}" data-stage-sel="${esc(p.id)}" aria-label="Outreach stage for ${esc(p.name)}" title="Change outreach stage in one tap (saves live to Google Sheet)">
-              ${stageOptions}
-            </select>
-          </div>
-          <div class="partner-ratings-row">
-            ${renderFitRatingGroup(stars, channel, mkt, false)}
-            ${renderPickRatingGroup(p, hearts, false)}
-            ${gPillHtml}
-          </div>
-          ${partnerPeerHtml}
-          ${partnerIntelHtml}
-          ${partnerContactHtml}
-          <div class="partner-addr">${esc(p.address)}</div>
-          <div class="partner-notes">${esc(cleanNotes)}</div>
-          <div class="partner-links">
-            ${siteBtn}
-            <a class="partner-sub-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener" title="Open this partner's location in Google Maps">Google Maps &nearr;</a>
-            <a class="partner-buyer-link" href="${esc(buyerUrl)}" target="_blank" rel="noopener" title="Open a live LinkedIn People search for the Spa Director, Beauty Buyer, or Leasing Director at ${esc(p.name)}">Find Buyer &nearr;</a>
-            ${typeof renderDoorContactActionBtnHtml === "function" ? renderDoorContactActionBtnHtml(p.id, p.name, p.territory) : ""}
-            ${phoneHtml}
-          </div>
-          <div class="partner-footer">
-            <span style="font-size:11.5px;color:var(--text-muted)">${p.lastVerified ? `Updated ${esc(p.lastVerified)}` : ""}</span>
-            <div class="row-actions">
-              <button class="icon-btn" data-act="edit" type="button" aria-label="Edit partner" title="Edit: update partner details, website link, notes, or pin location">${ICON_EDIT}</button>
-              <button class="icon-btn" data-act="locate" type="button" aria-label="Locate partner on map" title="Locate: show ${esc(p.name)} on the Target Partners map">${ICON_LOCATE}</button>
-              <button class="icon-btn del-btn" data-act="delete" type="button" aria-label="Delete partner" title="Delete: remove this target partner (Undo available)">${ICON_DELETE}</button>
-            </div>
-          </div>
-        `;
-        card.querySelector("[data-stage-sel]").addEventListener("change", (e) => {
-          setPartnerStage(p.id, e.target.value);
+      if (partnerViewMode === "list") {
+        renderPartnersListTable(grid, filtered, scored);
+      } else {
+        filtered.forEach((p, idx) => {
+          grid.appendChild(buildPartnerCardElement(p, idx, scored, { inModal: false }));
         });
-        card.querySelectorAll("[data-heart-val]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            setPartnerHearts(p.id, Number(btn.getAttribute("data-heart-val")));
-          });
-        });
-        const grpBtn = card.querySelector("[data-filter-group]");
-        if (grpBtn) {
-          grpBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const gid = grpBtn.getAttribute("data-filter-group");
-            partnerGroupFilter = partnerGroupFilter === gid ? "all" : gid;
-            renderPartners();
-            syncMapLayerMode();
-          });
-        }
-        card.querySelector('[data-act="edit"]').addEventListener("click", () => openEntryModal(p.id));
-        card.querySelector('[data-act="locate"]').addEventListener("click", () => focusPartner(p.id));
-        card.querySelector('[data-act="delete"]').addEventListener("click", () => askDeleteEntry(p.id));
-        grid.appendChild(card);
+      }
+
+      if (activePartnerDetailId) {
+        renderPartnerDetailModalContent();
+      }
+    }
+
+    // Wire Cards | List switches (main summary bar + scrolled desktop sticky dock)
+    document.querySelectorAll("[data-partner-layout]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setPartnerViewMode(btn.getAttribute("data-partner-layout"), true);
+      });
+    });
+
+    // Wire Partner Detail Stepper Modal controls
+    const partnerDetailBackdropEl = document.getElementById("partnerDetailModalBackdrop");
+    if (partnerDetailBackdropEl) {
+      partnerDetailBackdropEl.addEventListener("click", (e) => {
+        if (e.target === partnerDetailBackdropEl) closePartnerDetailModal();
+      });
+      document.getElementById("partnerDetailCloseX").addEventListener("click", closePartnerDetailModal);
+      document.getElementById("partnerDetailDoneBtn").addEventListener("click", closePartnerDetailModal);
+      document.getElementById("partnerDetailPrevBtn").addEventListener("click", () => stepPartnerDetail(-1));
+      document.getElementById("partnerDetailNextBtn").addEventListener("click", () => stepPartnerDetail(1));
+      document.getElementById("partnerDetailLocateBtn").addEventListener("click", () => {
+        const id = activePartnerDetailId;
+        closePartnerDetailModal();
+        if (id) focusPartner(id);
+      });
+      document.getElementById("partnerDetailEditBtn").addEventListener("click", () => {
+        if (activePartnerDetailId) openEntryModal(activePartnerDetailId);
+      });
+      document.getElementById("partnerDetailDeleteBtn").addEventListener("click", () => {
+        if (activePartnerDetailId) askDeleteEntry(activePartnerDetailId);
       });
     }
 
@@ -12164,6 +12935,7 @@ function doPost(e) {
         partnerHuntPreset,
         partnerGroupFilter,
         partnerSortBy,
+        partnerViewMode,
         overlayStoresOnPartners,
         partnerSearchQuery,
         partnerGroupsOpen: pgDet ? Boolean(pgDet.open) : false,
@@ -12243,6 +13015,8 @@ function doPost(e) {
         if (typeof st.partnerSortBy === "string" && PARTNER_SORT_LABELS[st.partnerSortBy]) {
           partnerSortBy = st.partnerSortBy;
         }
+        partnerViewMode = st.partnerViewMode === "list" ? "list" : "cards";
+        syncPartnerViewModeButtons();
         overlayStoresOnPartners = Boolean(st.overlayStoresOnPartners);
         partnerSearchQuery = searchExpired ? "" : String(st.partnerSearchQuery || "");
 
@@ -12368,6 +13142,8 @@ function doPost(e) {
         const sInp = document.getElementById("searchInput");
         if (sInp) sInp.value = "";
         resetPartnerFilters();
+        partnerViewMode = "cards";
+        syncPartnerViewModeButtons();
         resetPeerFilters();
         overlayStoresOnPartners = false;
         const ovBtn = document.getElementById("overlayStoresToggle");
@@ -12777,6 +13553,10 @@ function doPost(e) {
       if (stickyDockResetBtnEl) {
         stickyDockResetBtnEl.style.display = pills.length > 0 ? "inline-flex" : "none";
         stickyDockResetBtnEl.onclick = () => { if (onResetAll) onResetAll(); };
+      }
+      const dockLayoutSwitch = document.getElementById("stickyDockLayoutSwitch");
+      if (dockLayoutSwitch) {
+        dockLayoutSwitch.style.display = mapMode === "partners" ? "inline-flex" : "none";
       }
       if (stickyDockPopoverEl && stickyDockPopoverEl.classList.contains("open")) {
         renderStickyDockPopoverContent();
