@@ -2617,6 +2617,147 @@
       border-color: rgba(37, 99, 235, 0.30);
       color: #1d4ed8;
     }
+    /* ================= OPTION 3: HUNT PRESETS, GROUP ROLL-UP & B2B INTEL PILLS ================= */
+    .hunt-presets-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px 0 2px;
+    }
+    .hunt-preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .hunt-preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .hunt-preset-chip .hp-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .hunt-preset-chip .chip-count {
+      font-variant-numeric: tabular-nums;
+      opacity: 0.78;
+      font-weight: 700;
+    }
+    .hunt-preset-chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .partner-intel-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 2px 0 4px;
+    }
+    .intel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      max-width: 100%;
+      white-space: normal;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+    }
+    .intel-pill.wallet-ultra {
+      background: rgba(216, 162, 68, 0.12);
+      border-color: rgba(216, 162, 68, 0.34);
+      color: var(--accent);
+    }
+    .intel-pill.slot-open {
+      background: var(--ok-soft);
+      border-color: rgba(15, 138, 101, 0.34);
+      color: var(--ok);
+    }
+    .intel-pill.slot-peer {
+      background: rgba(217, 119, 6, 0.12);
+      border-color: rgba(217, 119, 6, 0.32);
+      color: var(--c-official);
+    }
+    .intel-pill.slot-house {
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+    .intel-group-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(37, 99, 235, 0.10);
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      color: var(--c-dutyfree);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .intel-group-btn:hover {
+      border-color: var(--c-dutyfree);
+      background: rgba(37, 99, 235, 0.18);
+    }
+    .partner-buyer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .partner-buyer-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .group-rollup-details {
+      margin-bottom: 12px;
+    }
+    @media (max-width: 720px) {
+      .group-rollup-details .peer-matrix-table th:first-child,
+      .group-rollup-details .peer-matrix-table td:first-child {
+        white-space: normal;
+        min-width: 130px;
+        max-width: 155px;
+        line-height: 1.25;
+      }
+      .group-rollup-details .peer-matrix-table th:nth-child(2),
+      .group-rollup-details .peer-matrix-table td:nth-child(2) {
+        display: none;
+      }
+    }
     .peer-status-badge {
       display: inline-flex;
       align-items: center;
@@ -3234,6 +3375,25 @@
       </div>
 
       <div class="market-controls">
+        <div class="hunt-presets-bar" id="huntPresetsBar" role="group" aria-label="One-click target hunting presets">
+          <span class="row-label">Hunt</span>
+          <button class="hunt-preset-chip" data-hunt-preset="peer-untapped" aria-pressed="false" type="button" title="Untapped Markets (0 Sisley doors) where a verified ultra-prestige peer is already inside (sorted by Peer Proof)">
+            <span class="hp-dot" style="background:var(--ok)"></span> Call First: Peer-Proven Untapped <span class="chip-count" id="hpCountPeerUntapped">0</span>
+          </button>
+          <button class="hunt-preset-chip" data-hunt-preset="open-slot" aria-pressed="false" type="button" title="Top Untapped luxury spas & malls verified to have NO Top-8 ultra-prestige skincare rival locked in yet">
+            <span class="hp-dot" style="background:var(--c-verify)"></span> Open Prestige Slot <span class="chip-count" id="hpCountOpenSlot">0</span>
+          </button>
+          <button class="hunt-preset-chip" data-hunt-preset="top-spas" aria-pressed="false" type="button" title="Untapped 5-Star Hotel Spas with 4.5+ Google score and 250+ reviews (proven high-volume luxury traffic)">
+            <span class="hp-dot" style="background:var(--accent)"></span> High-Traffic 5&#9733; Spas <span class="chip-count" id="hpCountTopSpas">0</span>
+          </button>
+          <button class="hunt-preset-chip" data-hunt-preset="multi-door" aria-pressed="false" type="button" title="Targets owned by a regional multi-door operator group where one meeting can unlock 2 to 12 doors">
+            <span class="hp-dot" style="background:var(--c-dutyfree)"></span> Multi-Door Groups <span class="chip-count" id="hpCountMultiDoor">0</span>
+          </button>
+          <button class="hunt-preset-chip" data-hunt-preset="duty-free" aria-pressed="false" type="button" title="Untapped Duty-Free & cruise/airport retail hubs">
+            <span class="hp-dot" style="background:var(--c-official)"></span> Duty-Free Hubs <span class="chip-count" id="hpCountDutyFree">0</span>
+          </button>
+        </div>
+
         <button class="mobile-filter-toggle" id="partnerFiltersToggleBtn" type="button" aria-expanded="false" aria-controls="partnerFiltersBody" title="Show or hide Target Partners search, sort, and filter controls">
           <span class="adv-summary-label">
             <svg class="adv-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
@@ -3254,6 +3414,7 @@
             </select>
             <select class="partner-select" id="partnerSortSelect" aria-label="Sort target partners" title="Change the ranking and sort order of partner cards">
               <option value="rank">Sort: Top Ranked (Stars + Market)</option>
+              <option value="peerProof">Sort: Peer-Proven First (Peers + Market)</option>
               <option value="hearts">Sort: My Hearts (5 to 0)</option>
               <option value="combined">Sort: Combined (Stars + Hearts)</option>
               <option value="gRating">Sort: Google Rating (High to Low)</option>
@@ -3311,9 +3472,34 @@
 
         <div class="partner-summary-bar">
           <span id="partnerListReadout">Showing 150 of 150 target partners across 30 territories</span>
-          <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, sort, rating, type, stage, and untapped-market filters">Reset All</button>
+          <button class="side-btn" id="partnerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset search, territory, sort, rating, type, stage, hunt preset, group, and untapped-market filters">Reset All</button>
         </div>
       </div>
+
+      <details class="adv-details peer-matrix-details group-rollup-details" id="partnerGroupsDetails">
+        <summary title="Expand or collapse the Multi-Door Operator Groups table (click any group row to filter all its doors across territories)">
+          <span class="adv-summary-label">
+            <svg class="adv-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span id="partnerGroupsSummaryLabel">Multi-Door Operator Groups (click any group to filter)</span>
+          </span>
+          <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </summary>
+        <div class="peer-matrix-wrap">
+          <table class="peer-matrix-table" aria-label="Multi-door regional operator groups">
+            <thead>
+              <tr>
+                <th>Operator / Holding Group</th>
+                <th>Channel Focus</th>
+                <th>Doors</th>
+                <th>Territories</th>
+                <th>Untapped</th>
+                <th>Peer-Proven</th>
+              </tr>
+            </thead>
+            <tbody id="partnerGroupsBody"></tbody>
+          </table>
+        </div>
+      </details>
 
       <div class="partners-grid" id="partnersGrid"></div>
     </section>
@@ -6613,11 +6799,142 @@ function doPost(e) {
 
     const PARTNER_STAGES = ["To Research", "Contacted", "In Talks", "Partnered"];
 
+    // Option 3 B2B Intelligence Overlay (verified current skincare/spa brand lineups, luxury wallet tiers & slot openness for top targets)
+    // Kept separate from Google Sheet notes so operator edits and Sheet rows stay untouched.
+    const PARTNER_INTEL = {
+      // Bahamas (Index 127 - Untapped)
+      "prospect-bs-johnbull": { wallet: "$$$", walletNote: "Premier Nassau luxury duty-free & department flagship (Rolex, Cartier, Tiffany)", brands: "La Mer, Guerlain, Chanel, Dior", slot: "peer", slotNote: "Already buys ultra-prestige skincare (La Mer + Guerlain); proven beauty counter buyer with zero Sisley." },
+      "prospect-bs-bahamar": { wallet: "$$$$", walletNote: "Mega-luxury resort complex ($600-$1,400+/nt) + high-roller casino clientele", brands: "ESPA", slot: "open", slotNote: "Flagship ESPA spa with high affluent traffic; open slot for a French phyto-botanical ultra-prestige facial & retail line." },
+      "prospect-bs-oceanclub": { wallet: "$$$$", walletNote: "Ultra-luxury Four Seasons enclave ($1,600-$3,000+/nt ADR)", brands: "ESPA", slot: "open", slotNote: "Balinese spa villas currently on ESPA; ultra-wealthy repeat guests match Sisley's EUR 250-500 basket with no Top-8 rival." },
+      "prospect-bs-rosewood": { wallet: "$$$$", walletNote: "Ultra-luxury Rosewood tier ($1,100-$2,200+/nt ADR)", brands: "ESPA, local botanicals", slot: "open", slotNote: "Sense Spa focuses on botanical rituals with no Top-8 skincare flagship; strong alignment with Sisley phyto-cosmetology." },
+      "prospect-bs-albany": { wallet: "$$$$", walletNote: "Private billionaire club & 600-acre resort community ($2,000+/nt)", brands: "Clinical aesthetic lines", slot: "open", slotNote: "Private-jet residents & high-net-worth families; zero Top-8 French skincare brand anchored." },
+      // Puerto Rico (Index 126 - Untapped)
+      "prospect-pr-dorado": { wallet: "$$$$", walletNote: "Ultra-luxury Ritz-Carlton Reserve ($2,200-$4,500+/nt ADR)", brands: "Natura Bissé, garden botanicals", slot: "peer", slotNote: "Spa Botánico carries Natura Bissé alongside 5-acre botanical gardens; proves EUR 300+ facial demand and botanical fit." },
+      "prospect-pr-mall": { wallet: "$$$$", walletNote: "Luxury anchor mall (Louis Vuitton, Cartier, Gucci, Saks/Nordstrom tier)", brands: "LV, Cartier, Gucci anchors", slot: "open", slotNote: "San Juan's luxury fashion destination; strong footfall from Act 60 HNW residents without a standalone Sisley counter." },
+      "prospect-pr-plaza": { wallet: "$$$", walletNote: "Caribbean's highest-traffic mall (35k+ Google reviews, Macy's beauty hall)", brands: "La Mer, Clé de Peau, Guerlain", slot: "peer", slotNote: "3 Top-8 peers already perform here (La Mer, Clé de Peau, Guerlain); zero Sisley presence." },
+      "prospect-pr-stregis": { wallet: "$$$$", walletNote: "5-Star St. Regis beach resort ($1,200-$2,400+/nt ADR)", brands: "Sothys", slot: "open", slotNote: "Iridium Spa runs mid-prestige French Sothys; clear trade-up pitch to Sisley ultra-prestige anti-aging facials." },
+      "prospect-pr-condado": { wallet: "$$$", walletNote: "San Juan's historic 5-star landmark ($550-$1,100+/nt ADR)", brands: "Natura Bissé", slot: "peer", slotNote: "Already carries Natura Bissé in its spa; proven ultra-prestige spa skincare buyer in San Juan." },
+      // Dominican Republic (Index 119 - Untapped)
+      "prospect-do-bluemall": { wallet: "$$$$", walletNote: "Dominican Republic's #1 luxury mall (Louis Vuitton, Cartier, Ferragamo)", brands: "LV, Cartier anchors", slot: "open", slotNote: "Santo Domingo's wealthiest local shoppers; prime anchor for a flagship perfumery counter or pop-up." },
+      "prospect-do-casadecampo": { wallet: "$$$$", walletNote: "7,000-acre billionaire villa & yacht enclave ($900-$3,000+/nt)", brands: "Ayuna, Evidens de Beauté, Moringaia", slot: "open", slotNote: "New flagship spa curates niche botanical/clean luxury (Ayuna, Evidens); zero Top-8 French heritage rival." },
+      "prospect-do-edenroc": { wallet: "$$$$", walletNote: "Relais & Châteaux Cap Cana resort ($1,100-$2,500+/nt ADR)", brands: "Natura Bissé", slot: "peer", slotNote: "Official Natura Bissé spa partner; proven affluent European & US luxury spa spend." },
+      "prospect-do-amanera": { wallet: "$$$$", walletNote: "Ultra-exclusive Aman resort ($2,400-$4,500+/nt ADR)", brands: "Aman Skincare (proprietary)", slot: "house", slotNote: "Uses proprietary Aman Skincare exclusively; lower near-term probability unless pitching curated retail boutique." },
+      "prospect-do-bluemallpuj": { wallet: "$$$", walletNote: "Punta Cana luxury resort & private-aviation retail gateway", brands: "Upscale resort retail", slot: "open", slotNote: "Captures Cap Cana & Punta Cana villa owners right by PUJ private-jet terminal." },
+      // Barbados (Index 118 - Untapped)
+      "prospect-bb-caveshepherd": { wallet: "$$$", walletNote: "Barbados' #1 duty-free & department group (Bridgetown + BGI airport)", brands: "Guerlain, Chanel, Dior, Clarins", slot: "peer", slotNote: "Already carries Guerlain and major French luxury houses; single contract unlocks Bridgetown + airport doors." },
+      "prospect-bb-limegrove": { wallet: "$$$$", walletNote: "Platinum Coast luxury lifestyle centre (Louis Vuitton, Cartier, Dior)", brands: "LV, Cartier, Dior anchors", slot: "open", slotNote: "West Coast Holetown hub next to Sandy Lane & Royal Westmoreland villas; prime luxury retail cluster." },
+      "prospect-bb-sandylane": { wallet: "$$$$", walletNote: "Caribbean's iconic ultra-luxury resort ($1,800-$4,500+/nt ADR)", brands: "111SKIN, Margy's Monte Carlo", slot: "open", slotNote: "47,000 sq ft spa invests heavily in clinical luxury (111SKIN, Margy's, Aromatherapy Associates) with no Top-8 French botanical rival." },
+      "prospect-bb-coralreef": { wallet: "$$$$", walletNote: "Small Luxury Hotels Platinum Coast icon ($1,000-$2,200+/nt)", brands: "Natura Bissé, local botanicals", slot: "peer", slotNote: "Official Natura Bissé spa menu (Diamond Radiance Facial); proven ultra-prestige skincare spend." },
+      "prospect-bb-cobblers": { wallet: "$$$$", walletNote: "Relais & Châteaux boutique estate ($950-$1,900+/nt)", brands: "Ila Wellness, Tata Harper", slot: "open", slotNote: "Sea Moon Spa favors organic botanical lines (Ila, Tata Harper); natural bridge to Sisley's plant-based science." },
+      // Costa Rica (Index 114 - Untapped)
+      "prospect-cr-multiplaza": { wallet: "$$$$", walletNote: "Costa Rica's premier luxury mall (23.7k reviews, Cartier/Tiffany wing)", brands: "La Mer, Guerlain", slot: "peer", slotNote: "Golden Door carrying La Mer + Guerlain counters with zero Sisley in Costa Rica." },
+      "prospect-cr-fourseasons": { wallet: "$$$$", walletNote: "Ultra-luxury Peninsula Papagayo resort ($1,700-$3,500+/nt ADR)", brands: "Biologique Recherche", slot: "peer", slotNote: "Already operates official Biologique Recherche facial protocols; proven ultra-prestige spa guest wallet." },
+      "prospect-cr-nekajui": { wallet: "$$$$", walletNote: "Brand-new Ritz-Carlton Reserve Papagayo ($1,800-$3,800+/nt)", brands: "Guerlain, local botanicals", slot: "peer", slotNote: "Nimbu Spa partnered with Guerlain; validates ultra-prestige French spa demand on Peninsula Papagayo." },
+      "prospect-cr-altagracia": { wallet: "$$$$", walletNote: "Auberge Resorts wellness flagship ($1,600-$3,200+/nt ADR)", brands: "Estée Lauder Re-Nutriv", slot: "open", slotNote: "Casa de Agua hosts Estée Lauder's Skin Longevity Institute; proves top-tier anti-aging skincare spend." },
+      // Turks & Caicos (Untapped)
+      "prospect-tc-amanyara": { wallet: "$$$$", walletNote: "Ultra-luxury Aman sanctuary ($2,500-$5,000+/nt ADR)", brands: "Aman Skincare, 111SKIN", slot: "house", slotNote: "Proprietary Aman Skincare core + selective clinical partnerships (111SKIN); boutique retail angle possible." },
+      "prospect-tc-parrotcay": { wallet: "$$$$", walletNote: "Private island celebrity retreat ($1,600-$4,000+/nt ADR)", brands: "COMO Shambhala, Guinot, Sundãri", slot: "open", slotNote: "Uses COMO Shambhala + Guinot/Sundãri; open slot for an ultra-prestige French anti-aging botanical line." },
+      "prospect-tc-gracebay": { wallet: "$$$$", walletNote: "Grace Bay's original 5-star resort ($1,100-$2,500+/nt ADR)", brands: "Elemis", slot: "open", slotNote: "Anani Spa currently stocks Elemis; clear upgrade pitch to ultra-prestige Sisley facials & sun care." },
+      "prospect-tc-palms": { wallet: "$$$$", walletNote: "25,000 sq ft flagship destination spa ($900-$2,000+/nt ADR)", brands: "Ling, organic marine lines", slot: "open", slotNote: "Largest luxury spa in Turks & Caicos with no Top-8 skincare flagship; strong retail square footage." },
+      "prospect-tc-wymara": { wallet: "$$$$", walletNote: "Modern luxury Grace Bay resort ($950-$2,200+/nt ADR)", brands: "111SKIN, Wildflower Lab", slot: "open", slotNote: "High-spending design crowd already buying 111SKIN clinical facials; zero Top-8 French peer." },
+      // US Virgin Islands (Untapped)
+      "prospect-vi-ahriise": { wallet: "$$$", walletNote: "Historic St. Thomas duty-free flagship ($1,600 US customs exemption)", brands: "Chanel, Dior, Clarins, Estée Lauder", slot: "open", slotNote: "Massive cruise & yacht beauty traffic with triple the mainland US duty-free allowance; zero Sisley counter." },
+      "prospect-vi-ritz": { wallet: "$$$$", walletNote: "St. Thomas' premier 5-star resort ($1,100-$2,200+/nt ADR)", brands: "ESPA, SkinCeuticals", slot: "open", slotNote: "Runs ESPA + SkinCeuticals; clear luxury upgrade path for ultra-prestige anti-aging facials & sun care." },
+      "prospect-vi-yhg": { wallet: "$$$$", walletNote: "Superyacht marina luxury retail promenade (LV, Gucci, Bulgari)", brands: "Superyacht luxury retail", slot: "open", slotNote: "Captures superyacht crew, owners, and St. John villa provisioning traffic." },
+      // Curaçao (Index 108 - Untapped)
+      "prospect-cw-penha": { wallet: "$$$", walletNote: "Leading Dutch Caribbean duty-free perfumery chain (CW, AW, SXM, KY)", brands: "Guerlain, Chanel, Dior, Clarins", slot: "peer", slotNote: "Already carries Guerlain; 1 head-office contract in Willemstad unlocks multi-island perfumery counters." },
+      "prospect-cw-baoase": { wallet: "$$$$", walletNote: "Curaçao's #1 ultra-luxury boutique resort ($1,200-$3,000+/nt)", brands: "Island botanicals & aloe", slot: "open", slotNote: "High-spending Dutch & US guests with no prestige skincare partner yet; wide-open spa brand slot." },
+      // Antigua & Barbuda (Untapped)
+      "prospect-ag-jumbybay": { wallet: "$$$$", walletNote: "Oetker Collection private island ($2,400-$5,000+/nt ADR)", brands: "Tata Harper", slot: "open", slotNote: "Botanical-loving ultra-HNW clientele currently on Tata Harper; strong synergy with Sisley phyto-skincare." },
+      "prospect-ag-hermitage": { wallet: "$$$$", walletNote: "5-star hillside luxury boutique ($1,600-$2,800+/nt ADR)", brands: "ESPA, Dorissima", slot: "open", slotNote: "Garden Spa carries ESPA + holistic Dorissima; zero Top-8 ultra-prestige rival." },
+      "prospect-ag-carlisle": { wallet: "$$$$", walletNote: "Luxury rainforest & beach resort ($950-$1,800+/nt ADR)", brands: "GROUND Wellbeing", slot: "open", slotNote: "CARA Spa shifted to vegan GROUND Wellbeing (previously Natura Bissé); open luxury anti-aging slot." },
+      // Saint Lucia (Index 98 - Untapped)
+      "prospect-lc-sugarbeach": { wallet: "$$$$", walletNote: "Iconic Pitons luxury resort ($1,300-$3,200+/nt ADR)", brands: "Tata Harper, Augustinus Bader, Natura Bissé", slot: "peer", slotNote: "Golden-tier spa already running Augustinus Bader + Tata Harper; proves EUR 300+ skincare demand." },
+      "prospect-lc-jademountain": { wallet: "$$$$", walletNote: "World-famous ultra-luxury sanctuary ($1,800-$3,800+/nt ADR)", brands: "Aromatherapy Associates, Tara", slot: "open", slotNote: "Kai en Ciel Spa has no Top-8 luxury anti-aging skincare flagship; unmatched ADR & honeymoon spend." },
+      "prospect-lc-capmaison": { wallet: "$$$", walletNote: "Relais & Châteaux boutique resort ($750-$1,500+/nt ADR)", brands: "Sothys", slot: "open", slotNote: "Spa Maison currently stocks French Sothys; direct trade-up angle for Sisley Paris." },
+      "prospect-lc-bodyholiday": { wallet: "$$$$", walletNote: "Caribbean's #1 dedicated wellness resort ($900-$1,800+/nt)", brands: "Thalgo, SkinCeuticals", slot: "open", slotNote: "Massive daily treatment volume with wellness-obsessed affluent UK/US guests; no Top-8 prestige line." },
+      // Jamaica & Grenada & Bermuda
+      "prospect-jm-halfmoon": { wallet: "$$$$", walletNote: "Montego Bay's iconic 400-acre estate ($900-$2,200+/nt ADR)", brands: "Elemis, Farmhouse Fresh", slot: "open", slotNote: "68,000 sq ft Fern Tree Spa is Jamaica's largest luxury spa; open slot above Elemis for ultra-prestige skincare." },
+      "prospect-jm-roundhill": { wallet: "$$$$", walletNote: "Historic Ralph Lauren-designed villa enclave ($1,100-$2,600+/nt)", brands: "Elemis", slot: "open", slotNote: "Old-money repeat clientele currently served by Elemis; strong fit for Sisley's classic Parisian prestige." },
+      "prospect-gd-sixsenses": { wallet: "$$$$", walletNote: "New Six Senses Caribbean flagship ($1,100-$2,400+/nt ADR)", brands: "Six Senses Alchemy Bar", slot: "open", slotNote: "Clean botanical wellness ethos with visiting clinical practitioners; open slot for prestige phyto-skincare." },
+      "prospect-gd-silversands": { wallet: "$$$$", walletNote: "Modern ultra-luxury Grand Anse resort ($1,000-$2,200+/nt)", brands: "111SKIN, local botanicals", slot: "open", slotNote: "Already sells high-ticket 111SKIN facials; proves ultra-prestige spa spend in Grenada." },
+      "prospect-bm-rosewood": { wallet: "$$$$", walletNote: "Bermuda's top resort enclave ($1,100-$2,400+/nt ADR)", brands: "111SKIN, local botanicals", slot: "open", slotNote: "Sense Spa runs 111SKIN; complements Sisley's existing Bermuda spa anchor (The Loren)." },
+      // Guatemala (Index 91 - Untapped)
+      "prospect-gt-oakland": { wallet: "$$$", walletNote: "Guatemala City's #1 upscale mall (21.3k Google reviews)", brands: "La Prairie, Guerlain", slot: "peer", slotNote: "Golden Door hosting La Prairie + Guerlain counters with zero Sisley doors in Guatemala." },
+      "prospect-gt-fetiche": { wallet: "$$$", walletNote: "Guatemala's premier luxury perfumery chain (multiple Zona 10 doors)", brands: "Chanel, Dior, Guerlain, Clarins", slot: "open", slotNote: "Dominant selective-perfumery importer in Guatemala; single distributor deal unlocks multi-mall rollout." },
+      "prospect-tt-pennywise": { wallet: "$$", walletNote: "Trinidad's dominant cosmetics & fragrance chain (10+ branches)", brands: "Designer fragrances & prestige beauty", slot: "open", slotNote: "Largest beauty buyer in Trinidad & Tobago; validate selective prestige tiering before pitching." }
+    };
+
+    const PARTNER_OPERATOR_GROUPS = [
+      { id: "marriott-lux", name: "Marriott Luxury (Ritz-Carlton / St. Regis / JW)", short: "Marriott Luxury", focus: "5-Star Spas", test: (p) => /ritz-carlton|st\.\s*regis|jw marriott|dorado beach|nekajui|luxury collection/i.test(p.name) },
+      { id: "grupo-roble", name: "Grupo Roble / Multiplaza & InterContinental", short: "Grupo Roble", focus: "Malls & Hotels", test: (p) => /multiplaza|real intercontinental/i.test(p.name) },
+      { id: "rosewood", name: "Rosewood Hotels (Sense Spa)", short: "Rosewood", focus: "5-Star Spas", test: (p) => /rosewood/i.test(p.name) },
+      { id: "four-seasons", name: "Four Seasons Resorts", short: "Four Seasons", focus: "5-Star Spas", test: (p) => /four seasons/i.test(p.name) },
+      { id: "oetker", name: "Oetker Collection", short: "Oetker", focus: "Ultra-Luxury Spas", test: (p) => /oetker|jumby bay|eden rock/i.test(p.name) },
+      { id: "aman", name: "Aman Resorts", short: "Aman", focus: "Ultra-Luxury Spas", test: (p) => /amanyara|amanera/i.test(p.name) },
+      { id: "lvmh-hosp", name: "LVMH Hospitality (Belmond / Cheval Blanc)", short: "LVMH Hosp.", focus: "5-Star Spas", test: (p) => /belmond|cheval blanc|la samanna/i.test(p.name) },
+      { id: "bluemall", name: "BlueMall (Grupo Velutini)", short: "BlueMall", focus: "Luxury Malls", test: (p) => /bluemall/i.test(p.name) },
+      { id: "penha", name: "Penha Duty Free (JL Penha & Sons)", short: "Penha", focus: "Duty-Free / Retail", test: (p) => /\bpenha\b/i.test(p.name) },
+      { id: "siman", name: "Almacenes Simán (Central America)", short: "Simán", focus: "Dept. Stores", test: (p) => /sim[aá]n/i.test(p.name) },
+      { id: "renaissance", name: "Wind Creek / Renaissance Malls", short: "Renaissance", focus: "Luxury Malls", test: (p) => /renaissance mall/i.test(p.name) },
+      { id: "kimpton", name: "Kimpton Luxury (IHG)", short: "Kimpton / IHG", focus: "5-Star Spas", test: (p) => /kimpton/i.test(p.name) }
+    ];
+
+    function getPartnerGroup(p) {
+      if (!p) return null;
+      for (const g of PARTNER_OPERATOR_GROUPS) {
+        if (g.test(p)) return g;
+      }
+      return null;
+    }
+
+    function buildLinkedInBuyerUrl(p, channel) {
+      const cleanName = String(p.name || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+      const ch = String(channel || "").toLowerCase();
+      let roleQuery = '"Beauty Buyer" OR "Purchasing"';
+      if (ch.includes("spa")) roleQuery = '"Spa Director" OR "Director of Spa" OR "Wellness Director"';
+      else if (ch.includes("mall")) roleQuery = '"Leasing Director" OR "Retail Director"';
+      else if (ch.includes("duty")) roleQuery = '"Beauty Buyer" OR "Category Manager" OR "Purchasing"';
+      return `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${cleanName} ${roleQuery}`)}`;
+    }
+
+    function renderPartnerIntelPillsHtml(p, withGroupBtn, withTips) {
+      const intel = PARTNER_INTEL[p.id] || null;
+      const grp = getPartnerGroup(p);
+      if (!intel && !grp) return "";
+      const parts = [];
+      if (intel && intel.wallet) {
+        const wCls = intel.wallet === "$$$$" ? "wallet-ultra" : "";
+        const tipAttrs = withTips
+          ? ` data-tip-kind="info" data-tip-title="Luxury Wallet Tier (${esc(intel.wallet)})" title="${esc(intel.walletNote)}"`
+          : ` title="${esc(intel.walletNote)}"`;
+        parts.push(`<span class="intel-pill ${wCls}"${tipAttrs}>${esc(intel.wallet)}</span>`);
+      }
+      if (intel && intel.brands) {
+        const sCls = intel.slot === "open" ? "slot-open" : (intel.slot === "peer" ? "slot-peer" : "slot-house");
+        const sTag = intel.slot === "open" ? "Open Slot" : (intel.slot === "peer" ? "Peer-Proven" : "House Line");
+        const tipAttrs = withTips
+          ? ` data-tip-kind="info" data-tip-title="Current Lineup: ${esc(intel.brands)} (${sTag})" title="${esc(intel.slotNote)}"`
+          : ` title="${esc(intel.slotNote)}"`;
+        parts.push(`<span class="intel-pill ${sCls}"${tipAttrs}>${esc(sTag)}: ${esc(intel.brands)}</span>`);
+      }
+      if (grp) {
+        if (withGroupBtn) {
+          parts.push(`<button class="intel-group-btn" type="button" data-filter-group="${esc(grp.id)}" title="Click to filter all ${esc(grp.name)} doors across the region">Group: ${esc(grp.short)}</button>`);
+        } else {
+          parts.push(`<span class="intel-pill">Group: ${esc(grp.short)}</span>`);
+        }
+      }
+      return parts.length ? `<div class="partner-intel-row">${parts.join("")}</div>` : "";
+    }
+
     let partnerTerritoryFilter = "all";
     let partnerTypeFilter = "all";
     let partnerRatingFilter = "all"; // "all" | "5" | "4"
     let partnerHeartedOnly = false;
     let partnerWhiteSpaceOnly = false;
+    let partnerHuntPreset = "none"; // "none" | "peer-untapped" | "open-slot" | "top-spas" | "multi-door" | "duty-free"
+    let partnerGroupFilter = "all";
     let partnerSearchQuery = "";
     let partnerSortBy = "rank";
 
@@ -6812,6 +7129,21 @@ function doPost(e) {
       return m ? m.name : String(territory || "").trim();
     }
 
+    function partnerMatchesHuntPreset(p, preset, scoredMarkets) {
+      if (!preset || preset === "none") return true;
+      const mkt = matchMarketForTerritory(p.territory, scoredMarkets);
+      const isUntapped = !mkt || mkt.isWhiteSpace;
+      const { channel, gRating, gReviews } = parsePartnerMeta(p);
+      const pm = typeof getMatchedPeerSummaryForPlace === "function" ? getMatchedPeerSummaryForPlace(p) : null;
+      const intel = PARTNER_INTEL[p.id] || null;
+      if (preset === "peer-untapped") return isUntapped && !!(pm && pm.brands.length > 0);
+      if (preset === "open-slot") return isUntapped && !!(intel && intel.slot === "open");
+      if (preset === "top-spas") return isUntapped && channel === "5-Star Spa" && gRating != null && gRating >= 4.5 && (gReviews || 0) >= 250;
+      if (preset === "multi-door") return !!getPartnerGroup(p);
+      if (preset === "duty-free") return isUntapped && channel === "Duty-Free";
+      return true;
+    }
+
     function partnerMatchesAllFilters(p, scoredMarkets) {
       if (!isPartnerPlace(p)) return false;
       if (partnerFilter !== "all") {
@@ -6822,13 +7154,22 @@ function doPost(e) {
       const canonTerr = mkt ? mkt.name : String(p.territory || "").trim();
       if (partnerTerritoryFilter !== "all" && canonTerr !== partnerTerritoryFilter) return false;
       if (partnerWhiteSpaceOnly && mkt && !mkt.isWhiteSpace) return false;
+      if (partnerHuntPreset !== "none" && !partnerMatchesHuntPreset(p, partnerHuntPreset, scoredMarkets)) return false;
+      if (partnerGroupFilter !== "all") {
+        const grp = getPartnerGroup(p);
+        if (!grp || grp.id !== partnerGroupFilter) return false;
+      }
       const { channel, stars, hearts, cleanNotes } = parsePartnerMeta(p);
       if (partnerTypeFilter !== "all" && channel !== partnerTypeFilter) return false;
       if (partnerRatingFilter === "5" && stars < 5) return false;
       if (partnerRatingFilter === "4" && stars < 4) return false;
       if (partnerHeartedOnly && hearts < 1) return false;
       if (partnerSearchQuery) {
-        const hay = `${p.name} ${p.territory} ${canonTerr} ${channel} ${p.address} ${cleanNotes} ${p.typeLabel} ${p.url}`.toLowerCase();
+        const intel = PARTNER_INTEL[p.id];
+        const grp = getPartnerGroup(p);
+        const intelTxt = intel ? `${intel.brands} ${intel.slotNote} ${intel.wallet}` : "";
+        const grpTxt = grp ? grp.name : "";
+        const hay = `${p.name} ${p.territory} ${canonTerr} ${channel} ${p.address} ${cleanNotes} ${p.typeLabel} ${p.url} ${intelTxt} ${grpTxt}`.toLowerCase();
         if (!hay.includes(partnerSearchQuery)) return false;
       }
       return true;
@@ -6842,6 +7183,8 @@ function doPost(e) {
       if (partnerRatingFilter !== "all") n++;
       if (partnerHeartedOnly) n++;
       if (partnerWhiteSpaceOnly) n++;
+      if (partnerHuntPreset !== "none") n++;
+      if (partnerGroupFilter !== "all") n++;
       if (partnerSearchQuery.length > 0) n++;
       if (partnerSortBy !== "rank") n++;
       return n;
@@ -6861,6 +7204,16 @@ function doPost(e) {
         const tb = mb ? mb.name : b.territory;
         const pa = parsePartnerMeta(a);
         const pb = parsePartnerMeta(b);
+
+        if (mode === "peerProof") {
+          const pma = typeof getMatchedPeerSummaryForPlace === "function" ? getMatchedPeerSummaryForPlace(a) : null;
+          const pmb = typeof getMatchedPeerSummaryForPlace === "function" ? getMatchedPeerSummaryForPlace(b) : null;
+          const ca = pma ? pma.brands.length : 0;
+          const cb = pmb ? pmb.brands.length : 0;
+          const ua = (!ma || ma.isWhiteSpace) ? 1 : 0;
+          const ub = (!mb || mb.isWhiteSpace) ? 1 : 0;
+          return (cb - ca) || (ub - ua) || (ib - ia) || (pb.stars - pa.stars) || ((pb.gReviews || 0) - (pa.gReviews || 0)) || a.name.localeCompare(b.name);
+        }
 
         if (mode === "hearts") {
           return (pb.hearts - pa.hearts) || (pb.stars - pa.stars) || (ib - ia) || a.name.localeCompare(b.name);
@@ -6953,8 +7306,10 @@ function doPost(e) {
       const gPillHtml = renderGoogleRatingPill(gRating, gReviews);
       const partnerPeerMatch = typeof getMatchedPeerSummaryForPlace === "function" ? getMatchedPeerSummaryForPlace(p) : null;
       const partnerPeerRowHtml = partnerPeerMatch && partnerPeerMatch.brands.length
-        ? `<div class="peer-brand-row" style="margin:2px 0 6px">${renderDoorBrandPillsHtml(partnerPeerMatch.brands, partnerPeerMatch.hasSisley, false)}</div>`
+        ? `<div class="peer-brand-row" style="margin:2px 0 5px">${renderDoorBrandPillsHtml(partnerPeerMatch.brands, partnerPeerMatch.hasSisley, false)}</div>`
         : "";
+      const partnerIntelRowHtml = renderPartnerIntelPillsHtml(p, false, false);
+      const buyerUrl = buildLinkedInBuyerUrl(p, channel);
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.territory)}&center=${p.lat},${p.lng}`;
       const href = safeUrl(p.url);
       const siteLink = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(domainOf(href))} &nearr;</a>` : "";
@@ -6974,11 +7329,13 @@ function doPost(e) {
           ${gPillHtml}
         </div>
         ${partnerPeerRowHtml}
+        ${partnerIntelRowHtml}
         <div class="popup-addr">${esc(p.address)}</div>
         <div class="popup-sub">${esc(cleanNotes)}</div>
         <div class="popup-links">
           ${siteLink}
           <a href="${esc(mapsUrl)}" target="_blank" rel="noopener">Google Maps &nearr;</a>
+          <a href="${esc(buyerUrl)}" target="_blank" rel="noopener" title="Search LinkedIn for the Spa Director or Beauty Buyer at ${esc(p.name)}">Find Buyer &nearr;</a>
           ${phoneLink}
         </div>
         <div class="popup-actions">
@@ -7090,6 +7447,7 @@ function doPost(e) {
 
     const PARTNER_SORT_LABELS = {
       rank: "Top Ranked",
+      peerProof: "Peer-Proven First",
       hearts: "My Hearts",
       combined: "Stars + Hearts",
       gRating: "Google Rating",
@@ -7099,6 +7457,14 @@ function doPost(e) {
       name: "Name (A-Z)",
       channel: "Partner Type",
       stage: "Outreach Stage"
+    };
+
+    const HUNT_PRESET_LABELS = {
+      "peer-untapped": "Call First: Peer-Proven Untapped",
+      "open-slot": "Open Prestige Slot",
+      "top-spas": "High-Traffic 5★ Spas",
+      "multi-door": "Multi-Door Groups",
+      "duty-free": "Duty-Free Hubs"
     };
 
     function resetPartnerQuickBar() {
@@ -7128,6 +7494,8 @@ function doPost(e) {
       partnerRatingFilter = "all";
       partnerHeartedOnly = false;
       partnerWhiteSpaceOnly = false;
+      partnerHuntPreset = "none";
+      partnerGroupFilter = "all";
       partnerSearchQuery = "";
       partnerSortBy = "rank";
       const inp = document.getElementById("partnerSearchInput");
@@ -7145,11 +7513,81 @@ function doPost(e) {
       syncPartnerFilterChips();
       syncPartnerTypeChips();
       syncPartnerRatingChips();
+      syncHuntPresetChips();
       renderPartners();
       syncMapLayerMode();
       if (map && mapMode === "partners") {
         map.flyTo(VIEWS.all.center, VIEWS.all.zoom, { duration: 0.55 });
       }
+    }
+
+    function syncHuntPresetChips() {
+      document.querySelectorAll("[data-hunt-preset]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-hunt-preset") === partnerHuntPreset));
+      });
+    }
+
+    function updateHuntPresetCounts(allPartners, scoredMarkets) {
+      const ids = [
+        ["peer-untapped", "hpCountPeerUntapped"],
+        ["open-slot", "hpCountOpenSlot"],
+        ["top-spas", "hpCountTopSpas"],
+        ["multi-door", "hpCountMultiDoor"],
+        ["duty-free", "hpCountDutyFree"]
+      ];
+      ids.forEach(([preset, elId]) => {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = String(allPartners.filter((p) => partnerMatchesHuntPreset(p, preset, scoredMarkets)).length);
+      });
+    }
+
+    function renderPartnerGroupsRollup(allPartners, scoredMarkets) {
+      const tbody = document.getElementById("partnerGroupsBody");
+      const summaryLbl = document.getElementById("partnerGroupsSummaryLabel");
+      if (!tbody) return;
+      const rows = PARTNER_OPERATOR_GROUPS.map((g) => {
+        const doors = allPartners.filter((p) => g.test(p));
+        const terrs = new Set(doors.map((p) => canonicalTerritoryName(p.territory, scoredMarkets)));
+        const untapped = doors.filter((p) => {
+          const m = matchMarketForTerritory(p.territory, scoredMarkets);
+          return !m || m.isWhiteSpace;
+        }).length;
+        const peerProven = doors.filter((p) => {
+          const pm = typeof getMatchedPeerSummaryForPlace === "function" ? getMatchedPeerSummaryForPlace(p) : null;
+          return !!(pm && pm.brands.length > 0);
+        }).length;
+        return { group: g, doors: doors.length, territories: terrs.size, untapped, peerProven };
+      }).filter((r) => r.doors >= 2).sort((a, b) => (b.doors - a.doors) || (b.untapped - a.untapped) || (b.peerProven - a.peerProven));
+
+      const totalDoors = rows.reduce((s, r) => s + r.doors, 0);
+      if (summaryLbl) {
+        summaryLbl.textContent = `Multi-Door Operator Groups (${rows.length} groups · ${totalDoors} doors) - click any row to filter`;
+      }
+
+      tbody.innerHTML = rows.map((r) => {
+        const isSel = partnerGroupFilter === r.group.id;
+        return `<tr class="${isSel ? "pm-selected" : ""}" data-group-row="${esc(r.group.id)}" title="Click to filter Target Partners and map to all ${r.doors} ${esc(r.group.name)} doors">
+          <td>${esc(r.group.name)}</td>
+          <td>${esc(r.group.focus)}</td>
+          <td><strong>${r.doors}</strong></td>
+          <td>${r.territories}</td>
+          <td><span class="pm-num ${r.untapped > 0 ? "golden" : "sisley-on"}">${r.untapped}</span></td>
+          <td>${r.peerProven > 0 ? `<span class="pm-num hit">${r.peerProven}</span>` : `<span class="pm-dot-zero">&middot;</span>`}</td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll("[data-group-row]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const gid = tr.getAttribute("data-group-row");
+          partnerGroupFilter = partnerGroupFilter === gid ? "all" : gid;
+          if (partnerGroupFilter !== "all" && partnerHuntPreset === "multi-door") {
+            partnerHuntPreset = "none";
+            syncHuntPresetChips();
+          }
+          renderPartners();
+          syncMapLayerMode();
+        });
+      });
     }
 
     function syncPartnerControlHighlights() {
@@ -7233,6 +7671,17 @@ function doPost(e) {
           renderPartners(); syncMapLayerMode();
         }});
       }
+      if (partnerHuntPreset !== "none") {
+        pills.push({ label: `Hunt: ${HUNT_PRESET_LABELS[partnerHuntPreset] || partnerHuntPreset}`, onClear: () => {
+          partnerHuntPreset = "none"; syncHuntPresetChips(); renderPartners(); syncMapLayerMode();
+        }});
+      }
+      if (partnerGroupFilter !== "all") {
+        const gObj = PARTNER_OPERATOR_GROUPS.find((g) => g.id === partnerGroupFilter);
+        pills.push({ label: `Group: ${gObj ? gObj.short : partnerGroupFilter}`, onClear: () => {
+          partnerGroupFilter = "all"; renderPartners(); syncMapLayerMode();
+        }});
+      }
       if (partnerFilter !== "all") {
         pills.push({ label: `Stage: ${partnerFilter}`, onClear: () => {
           partnerFilter = "all"; syncPartnerFilterChips(); renderPartners(); syncMapLayerMode();
@@ -7259,6 +7708,9 @@ function doPost(e) {
       populatePartnerTerritorySelect(scored);
 
       const allPartners = places.filter(isPartnerPlace);
+      updateHuntPresetCounts(allPartners, scored);
+      renderPartnerGroupsRollup(allPartners, scored);
+      syncHuntPresetChips();
       const heartedTotal = allPartners.filter((p) => parsePartnerMeta(p).hearts > 0).length;
       const heartedBadge = document.getElementById("heartedCountNum");
       if (heartedBadge) heartedBadge.textContent = heartedTotal;
@@ -7313,6 +7765,8 @@ function doPost(e) {
         const partnerPeerHtml = partnerPeerMatch && partnerPeerMatch.brands.length
           ? `<div class="peer-brand-row">${renderDoorBrandPillsHtml(partnerPeerMatch.brands, partnerPeerMatch.hasSisley, true)}</div>`
           : "";
+        const partnerIntelHtml = renderPartnerIntelPillsHtml(p, true, true);
+        const buyerUrl = buildLinkedInBuyerUrl(p, channel);
 
         const card = document.createElement("article");
         card.className = "partner-card";
@@ -7338,11 +7792,13 @@ function doPost(e) {
             ${gPillHtml}
           </div>
           ${partnerPeerHtml}
+          ${partnerIntelHtml}
           <div class="partner-addr">${esc(p.address)}</div>
           <div class="partner-notes">${esc(cleanNotes)}</div>
           <div class="partner-links">
             ${siteBtn}
             <a class="partner-sub-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener" title="Open this partner's location in Google Maps">Google Maps &nearr;</a>
+            <a class="partner-buyer-link" href="${esc(buyerUrl)}" target="_blank" rel="noopener" title="Open a live LinkedIn People search for the Spa Director, Beauty Buyer, or Leasing Director at ${esc(p.name)}">Find Buyer &nearr;</a>
             ${phoneHtml}
           </div>
           <div class="partner-footer">
@@ -7362,6 +7818,16 @@ function doPost(e) {
             setPartnerHearts(p.id, Number(btn.getAttribute("data-heart-val")));
           });
         });
+        const grpBtn = card.querySelector("[data-filter-group]");
+        if (grpBtn) {
+          grpBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const gid = grpBtn.getAttribute("data-filter-group");
+            partnerGroupFilter = partnerGroupFilter === gid ? "all" : gid;
+            renderPartners();
+            syncMapLayerMode();
+          });
+        }
         card.querySelector('[data-act="edit"]').addEventListener("click", () => openEntryModal(p.id));
         card.querySelector('[data-act="locate"]').addEventListener("click", () => focusPartner(p.id));
         card.querySelector('[data-act="delete"]').addEventListener("click", () => askDeleteEntry(p.id));
@@ -8242,6 +8708,24 @@ function doPost(e) {
       btn.addEventListener("click", () => {
         partnerRatingFilter = btn.getAttribute("data-partner-rating") || "all";
         syncPartnerRatingChips();
+        renderPartners();
+        syncMapLayerMode();
+      });
+    });
+    document.querySelectorAll("[data-hunt-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextPreset = btn.getAttribute("data-hunt-preset") || "none";
+        partnerHuntPreset = partnerHuntPreset === nextPreset ? "none" : nextPreset;
+        if (partnerHuntPreset === "peer-untapped") {
+          partnerSortBy = "peerProof";
+          const sortSel = document.getElementById("partnerSortSelect");
+          if (sortSel) sortSel.value = "peerProof";
+        } else if (partnerHuntPreset === "none" && partnerSortBy === "peerProof") {
+          partnerSortBy = "rank";
+          const sortSel = document.getElementById("partnerSortSelect");
+          if (sortSel) sortSel.value = "rank";
+        }
+        syncHuntPresetChips();
         renderPartners();
         syncMapLayerMode();
       });
@@ -9571,7 +10055,14 @@ function doPost(e) {
       { id: "peer-ec-quicentro", territory: "Ecuador (Adjacent)", name: "Las Fragancias (Quicentro Shopping, Quito)", channel: "Perfumery / Retail", brands: ["laprairie", "guerlain"], hasSisley: true, linkedPlaceId: "ec-quito", lat: -0.17621, lng: -78.47869, address: "Av. Naciones Unidas y 6 de Diciembre, Quito, Ecuador", phone: "+593 2-246-0170", url: "https://www.lasfragancias.com/", gRating: 1.7, gReviews: 20, sourceNote: "Official La Prairie & Guerlain counter in Sisley's official Ecuadorian partner chain (red-flag 1.7 Google score worth monitoring)." },
       { id: "peer-ec-scala", territory: "Ecuador (Adjacent)", name: "Las Fragancias (Scala Shopping, Quito)", channel: "Perfumery / Retail", brands: ["laprairie", "guerlain"], hasSisley: true, linkedPlaceId: "ec-quito", lat: -0.20639, lng: -78.42581, address: "Interoceánica Km 12, Cumbayá, Quito, Ecuador", phone: "+593 2-292-8240", url: "https://www.lasfragancias.com/", gRating: 1.7, gReviews: 6, sourceNote: "Official La Prairie & Guerlain stockist in affluent Cumbayá valley (active Sisley partner chain)." },
       { id: "peer-ec-policentro", territory: "Ecuador (Adjacent)", name: "Las Fragancias (Policentro, Guayaquil)", channel: "Perfumery / Retail", brands: ["laprairie", "guerlain"], hasSisley: true, linkedPlaceId: "ec-guayaquil", lat: -2.16931, lng: -79.89843, address: "Av. Kennedy, CC Policentro, Guayaquil, Ecuador", phone: "+593 1800 372 426", url: "https://www.lasfragancias.com/", gRating: 4.0, gReviews: 37, sourceNote: "Official La Prairie & Guerlain counter in Guayaquil (active Sisley partner chain)." },
-      { id: "peer-ec-deprati", territory: "Ecuador (Adjacent)", name: "Almacenes De Prati (Quito & Guayaquil)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "prospect-ec-deprati", lat: -2.1894, lng: -79.8832, address: "Luque y Chile / Quicentro Sur, Guayaquil & Quito", phone: "+593 4-373-1800", url: "https://www.deprati.com.ec/", gRating: 4.3, gReviews: 2800, sourceNote: "Major upscale Ecuadorian department store stocking Guerlain; currently not carrying Sisley." }
+      { id: "peer-ec-deprati", territory: "Ecuador (Adjacent)", name: "Almacenes De Prati (Quito & Guayaquil)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "prospect-ec-deprati", lat: -2.1894, lng: -79.8832, address: "Luque y Chile / Quicentro Sur, Guayaquil & Quito", phone: "+593 4-373-1800", url: "https://www.deprati.com.ec/", gRating: 4.3, gReviews: 2800, sourceNote: "Major upscale Ecuadorian department store stocking Guerlain; currently not carrying Sisley." },
+
+      // Option 3 Expanded Luxury Resort & Island Peer Doors (verified spa menus & official naturabisse.com stockists)
+      { id: "peer-pr-dorado", territory: "Puerto Rico", name: "Dorado Beach, a Ritz-Carlton Reserve (Spa Botánico)", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "prospect-pr-dorado", lat: 18.4730, lng: -66.2839, address: "100 Dorado Beach Dr, Dorado, 00646 Puerto Rico", phone: "+1 787-626-1100", url: "https://www.doradobeach.com/", gRating: 4.7, gReviews: 934, sourceNote: "Ultra-luxury Ritz-Carlton Reserve Spa Botánico featuring Natura Bissé high-end facials alongside garden botanicals; 0 Sisley doors in PR." },
+      { id: "peer-cr-nekajui", territory: "Costa Rica", name: "Nekajui, a Ritz-Carlton Reserve (Nimbu Spa)", channel: "5-Star Spa", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "prospect-cr-nekajui", lat: 10.6112, lng: -85.6960, address: "Peninsula Papagayo, Guanacaste, Costa Rica", phone: "+506 4081 1221", url: "https://www.ritzcarlton.com/en/hotels/lirrz-nekajui-peninsula-papagayo-a-ritz-carlton-reserve/overview/", gRating: 4.7, gReviews: 159, sourceNote: "Flagship Ritz-Carlton Reserve treetop Nimbu Spa partnered with Guerlain for signature anti-aging facial sculpting; 0 Sisley in Costa Rica." },
+      { id: "peer-bb-coralreef", territory: "Barbados", name: "Coral Reef Club (The Spa)", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "prospect-bb-coralreef", lat: 13.1951, lng: -59.6401, address: "Holetown, St. James, Barbados", phone: "+1 246-422-2372", url: "https://coralreefbarbados.com/", gRating: 4.6, gReviews: 271, sourceNote: "Platinum Coast SLH luxury resort featuring official Natura Bissé Diamond Radiance anti-aging facials; 0 Sisley doors in Barbados." },
+      { id: "peer-jm-secrets", territory: "Jamaica", name: "Secrets St. James Montego Bay (Secrets Spa)", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "", lat: 18.45978, lng: -77.94909, address: "Lot 59A, Freeport, Montego Bay, Jamaica", phone: "+1 876-953-6600", url: "https://www.hyattinclusivecollection.com/en/resorts-hotels/secrets/jamaica/st-james-montego-bay/", gRating: 4.3, gReviews: 3243, sourceNote: "Listed on official naturabisse.com stockist locator in Montego Bay; high guest traffic (3.2k reviews) with 0 Sisley doors in Jamaica." },
+      { id: "peer-ag-barbuda", territory: "Antigua & Barbuda", name: "Barbuda Ocean Club (Spa)", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "", lat: 17.54887, lng: -61.76570, address: "Codrington, Barbuda, Antigua & Barbuda", phone: "+1 268-736-3533", url: "https://www.barbudaoceanclub.com/", gRating: 2.4, gReviews: 75, sourceNote: "Discovery Land private-club spa listed on official naturabisse.com stockist locator (note low 2.4 Google rating on 75 reviews - verify locally)." }
     ];
 
     let peerBrandFilter = "all";
