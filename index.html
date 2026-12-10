@@ -2828,6 +2828,8 @@
     }
     .quick-lookup-pill.live .ql-dot { background: var(--ok); }
     .quick-lookup-pill.live { color: var(--ok); border-color: rgba(15, 138, 101, 0.32); }
+    .quick-lookup-pill.warn .ql-dot { background: var(--c-official); }
+    .quick-lookup-pill.warn { color: var(--accent); border-color: rgba(196, 132, 29, 0.45); background: var(--accent-soft); }
     .quick-lookup-pill.err .ql-dot { background: var(--danger); }
     .quick-lookup-pill.err { color: var(--danger); border-color: rgba(220, 38, 38, 0.4); }
     .quick-lookup-status {
@@ -2838,6 +2840,29 @@
     }
     .quick-lookup-status.err { color: var(--danger); }
     .quick-lookup-status.ok { color: var(--ok); }
+    .quick-lookup-status.warn {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(196, 132, 29, 0.32);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-weight: 600;
+    }
+    .places-quota-summary {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .places-quota-summary.warn {
+      border-color: rgba(196, 132, 29, 0.45);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
     .suggest-wrap {
       position: relative;
       width: 100%;
@@ -6208,7 +6233,8 @@
         <h3 id="placesKeyModalTitle">Google Places API (New) Setup</h3>
       </div>
       <div class="modal-body">
-        <div class="steps-box">
+        <div class="places-quota-summary" id="placesQuotaSummary" style="display:none"></div>
+        <div class="steps-box" id="placesKeyStepsBox">
           <strong>2-minute setup (stays inside Google's free monthly tier for single-user use):</strong>
           <ol>
             <li>In Google Cloud Console, enable <strong>Maps JavaScript API</strong> and <strong>Places API (New)</strong>.</li>
@@ -7194,6 +7220,9 @@ function doPost(e) {
         const res = await fetch(sheetConfig.url, { method: "GET" });
         const data = await res.json();
         if (!data || !data.ok) throw new Error((data && data.error) || "Sheet read failed");
+        if (data.gplaces && typeof applyGooglePlacesBackendState === "function") {
+          applyGooglePlacesBackendState(data.gplaces);
+        }
         if (Array.isArray(data.places) && data.places.length > 0) {
           places = enrichWithSeedGoogleRatings(data.places.map((p, i) => normalizePlace(p, i)));
           savePlacesLocal();
@@ -12562,7 +12591,7 @@ function doPost(e) {
     let gPlacesLibPromise = null;
     let gPlacesLoadedKey = "";
     let gPlacesSdkKeyInDom = "";
-    let gPlacesStatus = "none"; // "none" | "unverified" | "live" | "error"
+    let gPlacesStatus = "none"; // "none" | "unverified" | "live" | "limit" | "error"
     let gPlacesLastError = "";
     let gPlacesSessionToken = null;
     let placeDebounceTimer = null;
@@ -12570,18 +12599,177 @@ function doPost(e) {
     let placeSuggestions = [];
     let placeActiveIdx = -1;
     let lastGoogleInferredChannel = "";
+    const gPlacesQueryCache = new Map();
+    const gPlacesBackendState = {
+      configured: false,
+      key: "",
+      monthKey: "",
+      used: 0,
+      limit: 900,
+      remaining: 900,
+      autocompleteUsed: 0,
+      autocompleteLimit: 8000,
+      pctUsed: 0,
+      exhausted: false,
+      resetDateIso: "",
+      resetDateLabel: ""
+    };
 
-    function getGooglePlacesKey() {
+    function computeNextMonthlyResetLabel() {
+      try {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Los_Angeles",
+          year: "numeric",
+          month: "numeric"
+        }).formatToParts(now);
+        const year = Number((parts.find((p) => p.type === "year") || {}).value) || now.getUTCFullYear();
+        const month = Number((parts.find((p) => p.type === "month") || {}).value) || (now.getUTCMonth() + 1);
+        const nextYear = month === 12 ? year + 1 : year;
+        const nextMonth = month === 12 ? 1 : month + 1;
+        const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return `${names[nextMonth - 1]} 1, ${nextYear}`;
+      } catch (_) {
+        const d = new Date();
+        const ny = d.getUTCMonth() === 11 ? d.getUTCFullYear() + 1 : d.getUTCFullYear();
+        const nm = (d.getUTCMonth() + 1) % 12;
+        const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return `${names[nm]} 1, ${ny}`;
+      }
+    }
+
+    function getLocalGooglePlacesKey() {
       try {
         const stored = localStorage.getItem(STORAGE_KEY_GPLACES);
         if (stored && stored.trim()) return stored.trim();
       } catch (_) {}
+      return "";
+    }
+
+    function getPlacesResetDateLabel() {
+      return gPlacesBackendState.resetDateLabel || computeNextMonthlyResetLabel();
+    }
+
+    function isGooglePlacesQuotaExhausted() {
+      const hasLocalOverride = Boolean(getLocalGooglePlacesKey());
+      if (gPlacesStatus === "limit") return true;
+      return Boolean(gPlacesBackendState.configured && gPlacesBackendState.exhausted && !hasLocalOverride);
+    }
+
+    function getGooglePlacesKey() {
+      const localKey = getLocalGooglePlacesKey();
+      if (localKey) return localKey;
+      if (gPlacesBackendState.configured) {
+        return gPlacesBackendState.exhausted ? "" : (gPlacesBackendState.key || "").trim();
+      }
       return (DEFAULT_GOOGLE_PLACES_KEY || "").trim();
+    }
+
+    function syncSidebarPlacesQuotaBtn() {
+      const btn = document.getElementById("sidePlacesKeyBtn");
+      if (!btn) return;
+      if (gPlacesBackendState.configured) {
+        if (gPlacesBackendState.exhausted) {
+          btn.textContent = `Google Places · Resets ${getPlacesResetDateLabel()}`;
+        } else {
+          btn.textContent = `Google Places · ${gPlacesBackendState.remaining}/${gPlacesBackendState.limit} left`;
+        }
+      } else {
+        btn.textContent = "Google Places Key";
+      }
+    }
+
+    function applyGooglePlacesBackendState(gp, preserveStatusMsg = false) {
+      if (!gp || typeof gp !== "object") return;
+      gPlacesBackendState.configured = Boolean(gp.configured);
+      gPlacesBackendState.key = String(gp.key || "").trim();
+      gPlacesBackendState.monthKey = String(gp.monthKey || "");
+      gPlacesBackendState.used = Math.max(0, Number(gp.used) || 0);
+      gPlacesBackendState.limit = Math.max(1, Number(gp.limit) || 900);
+      gPlacesBackendState.remaining = Math.max(0, Number(gp.remaining != null ? gp.remaining : (gPlacesBackendState.limit - gPlacesBackendState.used)));
+      gPlacesBackendState.autocompleteUsed = Math.max(0, Number(gp.autocompleteUsed) || 0);
+      gPlacesBackendState.autocompleteLimit = Math.max(1, Number(gp.autocompleteLimit) || 8000);
+      gPlacesBackendState.pctUsed = Math.min(100, Math.max(0, Number(gp.pctUsed) || Math.round((gPlacesBackendState.used / gPlacesBackendState.limit) * 100)));
+      gPlacesBackendState.exhausted = Boolean(gp.exhausted);
+      gPlacesBackendState.resetDateIso = String(gp.resetDateIso || "");
+      gPlacesBackendState.resetDateLabel = String(gp.resetDateLabel || computeNextMonthlyResetLabel());
+
+      if (gPlacesBackendState.configured && !getLocalGooglePlacesKey()) {
+        if (gPlacesBackendState.exhausted) {
+          gPlacesStatus = "limit";
+          gPlacesLastError = "";
+        } else if (gPlacesBackendState.key && gPlacesStatus !== "error") {
+          gPlacesStatus = "live";
+          gPlacesLastError = "";
+        }
+      }
+      syncSidebarPlacesQuotaBtn();
+      syncQuickLookupKeyPill(preserveStatusMsg && !gPlacesBackendState.exhausted);
+    }
+
+    function recordGooglePlacesUsage(detailsDelta = 0, autocompleteDelta = 0) {
+      if (!gPlacesBackendState.configured || !sheetConfig.url || getLocalGooglePlacesKey()) return;
+      const addD = Math.max(0, Math.floor(Number(detailsDelta) || 0));
+      const addA = Math.max(0, Math.floor(Number(autocompleteDelta) || 0));
+      if (!addD && !addA) return;
+
+      // Optimistic local update so rapid lookups immediately respect cap
+      gPlacesBackendState.used += addD;
+      gPlacesBackendState.autocompleteUsed += addA;
+      gPlacesBackendState.remaining = Math.max(0, gPlacesBackendState.limit - gPlacesBackendState.used);
+      const dPct = Math.round((gPlacesBackendState.used / gPlacesBackendState.limit) * 100);
+      const aPct = Math.round((gPlacesBackendState.autocompleteUsed / gPlacesBackendState.autocompleteLimit) * 100);
+      gPlacesBackendState.pctUsed = Math.min(100, Math.max(dPct, aPct));
+      if (gPlacesBackendState.used >= gPlacesBackendState.limit || gPlacesBackendState.autocompleteUsed >= gPlacesBackendState.autocompleteLimit) {
+        gPlacesBackendState.exhausted = true;
+        gPlacesBackendState.key = "";
+        if (!getLocalGooglePlacesKey()) gPlacesStatus = "limit";
+      }
+      syncSidebarPlacesQuotaBtn();
+      syncQuickLookupKeyPill(!gPlacesBackendState.exhausted);
+
+      fetch(sheetConfig.url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "recordPlacesUsage",
+          detailsDelta: addD,
+          autocompleteDelta: addA
+        })
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data && data.ok && data.gplaces) {
+            applyGooglePlacesBackendState(data.gplaces, true);
+          }
+        })
+        .catch(() => {});
+    }
+
+    function isGoogleQuotaError(err) {
+      const low = String((err && err.message) || err || "").toLowerCase();
+      return low.includes("resource_exhausted") || low.includes("over_query_limit") || low.includes("quota") || low.includes("rate limit") || low.includes("daily limit") || low.includes("limit exceeded");
+    }
+
+    function formatPlacesLimitBannerMsg() {
+      const resetLabel = getPlacesResetDateLabel();
+      let counterPart = "";
+      if (gPlacesBackendState.configured) {
+        if (gPlacesBackendState.used >= gPlacesBackendState.limit) {
+          counterPart = ` (${Math.min(gPlacesBackendState.used, gPlacesBackendState.limit)}/${gPlacesBackendState.limit})`;
+        } else if (gPlacesBackendState.autocompleteUsed >= gPlacesBackendState.autocompleteLimit) {
+          counterPart = ` (search quota ${gPlacesBackendState.autocompleteLimit}/${gPlacesBackendState.autocompleteLimit})`;
+        }
+      }
+      return `Free Google Places monthly limit reached${counterPart}. Available again on ${resetLabel}. Meanwhile, paste any Google Maps URL above or use Find Coords / Pick on Map.`;
     }
 
     function diagnoseGooglePlacesError(err) {
       const raw = String((err && err.message) || err || "Google Places request failed.");
       const low = raw.toLowerCase();
+      if (isGoogleQuotaError(err)) {
+        return formatPlacesLimitBannerMsg();
+      }
       if (low.includes("api key not valid") || low.includes("invalid api key") || low.includes("api_key_invalid")) {
         return "API key not valid: verify you copied the full AIza... key (no spaces), that Google Cloud billing is active on that project, and wait 2 minutes if the key was just created.";
       }
@@ -12606,25 +12794,37 @@ function doPost(e) {
 
     function updateQuickLookupPlaceholder() {
       const terr = territoryInput.value.trim();
+      if (isGooglePlacesQuotaExhausted()) {
+        placeQuickSearch.placeholder = `Monthly free lookup limit reached (resets ${getPlacesResetDateLabel()}) - paste a Google Maps URL...`;
+        return;
+      }
       placeQuickSearch.placeholder = terr
         ? `Search Google Places in ${terr} or paste a Google Maps URL...`
         : "Search Google Places (e.g. Sandy Lane Spa Barbados) or paste a Google Maps URL...";
     }
 
     function syncQuickLookupKeyPill(preserveStatusMsg = false) {
+      const exhausted = isGooglePlacesQuotaExhausted();
       const key = getGooglePlacesKey();
       const hasKey = Boolean(key);
-      if (!hasKey) {
+      const resetLabel = getPlacesResetDateLabel();
+
+      if (exhausted) {
+        gPlacesStatus = "limit";
+      } else if (!hasKey) {
         gPlacesStatus = "none";
         gPlacesLastError = "";
-      } else if (gPlacesStatus === "none") {
-        gPlacesStatus = "unverified";
+      } else if (gPlacesStatus === "none" || gPlacesStatus === "limit") {
+        gPlacesStatus = gPlacesBackendState.configured && !getLocalGooglePlacesKey() ? "live" : "unverified";
       }
 
       quickLookupModePill.classList.toggle("live", gPlacesStatus === "live");
+      quickLookupModePill.classList.toggle("warn", gPlacesStatus === "limit");
       quickLookupModePill.classList.toggle("err", gPlacesStatus === "error");
 
-      if (gPlacesStatus === "live") {
+      if (gPlacesStatus === "limit") {
+        quickLookupModeText.textContent = `Limit reached · Resets ${resetLabel}`;
+      } else if (gPlacesStatus === "live") {
         quickLookupModeText.textContent = "Google Places live";
       } else if (gPlacesStatus === "error") {
         quickLookupModeText.textContent = "Key invalid · Fix";
@@ -12634,11 +12834,18 @@ function doPost(e) {
         quickLookupModeText.textContent = "Connect Google Places";
       }
 
+      updateQuickLookupPlaceholder();
+
       if (!preserveStatusMsg) {
-        if (!hasKey) {
+        if (gPlacesStatus === "limit") {
+          setQuickLookupStatus(formatPlacesLimitBannerMsg(), "warn");
+        } else if (!hasKey) {
           setQuickLookupStatus("Connect your Google Places API (New) key (or paste any Google Maps URL above).");
         } else if (gPlacesStatus === "error") {
           setQuickLookupStatus(gPlacesLastError || "Google Places key rejected. Click 'Key invalid · Fix' above.", "err");
+        } else if (gPlacesBackendState.configured && gPlacesBackendState.pctUsed >= 85) {
+          const rem = gPlacesBackendState.remaining;
+          setQuickLookupStatus(`${rem} free Google Places lookup${rem === 1 ? "" : "s"} left this month (resets ${resetLabel}). Pick a suggestion to auto-fill.`, "warn");
         } else {
           setQuickLookupStatus("Pick a Google Places suggestion to auto-fill all fields and Google rating.");
         }
@@ -12824,8 +13031,9 @@ function doPost(e) {
             "googleMapsURI"
           ]
         });
-        // Session completes on fetchFields; reset token for next lookup
+        // Session completes on fetchFields; reset token & record shared monthly usage
         gPlacesSessionToken = null;
+        recordGooglePlacesUsage(1, 0);
 
         const lat = place.location ? (typeof place.location.lat === "function" ? place.location.lat() : Number(place.location.lat)) : null;
         const lng = place.location ? (typeof place.location.lng === "function" ? place.location.lng() : Number(place.location.lng)) : null;
@@ -12853,7 +13061,13 @@ function doPost(e) {
         setQuickLookupStatus(`Auto-filled ${place.displayName || "place"} (${filledParts.join(", ")}).`, "ok");
       } catch (err) {
         gPlacesSessionToken = null;
-        setQuickLookupStatus(`Google Places details error: ${err && err.message ? err.message : "Could not load details."}`, "err");
+        if (isGoogleQuotaError(err)) {
+          gPlacesStatus = "limit";
+          syncQuickLookupKeyPill(true);
+          setQuickLookupStatus(formatPlacesLimitBannerMsg(), "warn");
+        } else {
+          setQuickLookupStatus(`Google Places details error: ${err && err.message ? err.message : "Could not load details."}`, "err");
+        }
       }
     }
 
@@ -12904,7 +13118,7 @@ function doPost(e) {
         url: parsed.url
       });
 
-      if (getGooglePlacesKey() && parsed.name) {
+      if (!isGooglePlacesQuotaExhausted() && getGooglePlacesKey() && parsed.name) {
         setQuickLookupStatus(`Parsed Maps link; enriching "${parsed.name}" via Google Places...`);
         try {
           const { Place } = await ensureGooglePlacesLib();
@@ -12929,6 +13143,7 @@ function doPost(e) {
             req.locationBias = { center: { lat: parsed.lat, lng: parsed.lng }, radius: 5000 };
           }
           const { places: found } = await Place.searchByText(req);
+          recordGooglePlacesUsage(1, 0);
           if (found && found.length) {
             const p = found[0];
             const lat = p.location ? (typeof p.location.lat === "function" ? p.location.lat() : Number(p.location.lat)) : parsed.lat;
@@ -12950,26 +13165,78 @@ function doPost(e) {
             setQuickLookupStatus(`Auto-filled full details from Google Maps link: ${p.displayName || parsed.name}.`, "ok");
             return;
           }
-        } catch (_) {}
+        } catch (err) {
+          if (isGoogleQuotaError(err)) {
+            gPlacesStatus = "limit";
+            syncQuickLookupKeyPill(true);
+          }
+        }
       }
 
       if (parsed.lat != null && parsed.lng != null) {
-        setQuickLookupStatus(`Parsed name & coordinates from Google Maps link${getGooglePlacesKey() ? "" : " (connect Google Places key to auto-fill phone, website & rating)"}.`, "ok");
+        const suffix = isGooglePlacesQuotaExhausted()
+          ? ` (Google Places free monthly limit reached; resets ${getPlacesResetDateLabel()})`
+          : (getGooglePlacesKey() ? "" : " (connect Google Places key to auto-fill phone, website & rating)");
+        setQuickLookupStatus(`Parsed name & coordinates from Google Maps link${suffix}.`, "ok");
       } else {
         setQuickLookupStatus("Short Google Maps links (maps.app.goo.gl) do not expose coordinates directly. Open the link in Maps and copy the full URL, or search by name above.", "err");
       }
     }
 
+    function renderGooglePlaceSuggestionList(list, activeTerr, fromCache = false) {
+      placeSuggestions = list;
+      placeActiveIdx = list.length ? 0 : -1;
+
+      if (!list.length) {
+        placeSuggestList.innerHTML = `<div class="suggest-empty">No Google Places matches found${activeTerr ? ` in ${esc(activeTerr.name)}` : ""}. Try clearing Territory or typing a broader name.</div>`;
+        setQuickLookupStatus("No Google Places matches found.");
+      } else {
+        placeSuggestList.innerHTML = list.map((pred, i) => {
+          const mainTxt = (pred.mainText && pred.mainText.text) ? pred.mainText.text : ((pred.text && pred.text.text) || "Place");
+          const subTxt = (pred.secondaryText && pred.secondaryText.text) ? pred.secondaryText.text : "";
+          return `
+            <button class="suggest-item${i === 0 ? " active" : ""}" type="button" role="option" data-gp-idx="${i}">
+              <span class="suggest-main">
+                <span class="suggest-title">${esc(mainTxt)}</span>
+                ${subTxt ? `<span class="suggest-sub">${esc(subTxt)}</span>` : ""}
+              </span>
+              <span class="suggest-meta">Fill</span>
+            </button>
+          `;
+        }).join("") + `<div class="suggest-powered"><span>Powered by Google Places${fromCache ? " (cached)" : ""}</span><span>Click to auto-fill all fields</span></div>`;
+
+        placeSuggestList.querySelectorAll("[data-gp-idx]").forEach((btn) => {
+          btn.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            selectGooglePrediction(placeSuggestions[Number(btn.getAttribute("data-gp-idx"))]);
+          });
+        });
+        setQuickLookupStatus(`Found ${list.length} Google Places match${list.length === 1 ? "" : "es"}. Pick one to auto-fill.`);
+      }
+      placeSuggestList.classList.add("open");
+      placeQuickSearch.setAttribute("aria-expanded", "true");
+    }
+
     async function fetchGooglePlaceSuggestions(rawInput) {
       const q = String(rawInput || "").trim();
-      if (q.length < 2) {
+      const parsedUrl = parseGoogleMapsUrl(q);
+      if (parsedUrl) {
+        handleGoogleMapsUrlPaste(parsedUrl);
+        return;
+      }
+
+      if (q.length < 3) {
         closePlaceSuggest();
         return;
       }
 
-      const parsedUrl = parseGoogleMapsUrl(q);
-      if (parsedUrl) {
-        handleGoogleMapsUrlPaste(parsedUrl);
+      if (isGooglePlacesQuotaExhausted()) {
+        const limitMsg = formatPlacesLimitBannerMsg();
+        placeSuggestions = [];
+        placeSuggestList.innerHTML = `<div class="suggest-empty">${esc(limitMsg)}</div>`;
+        placeSuggestList.classList.add("open");
+        placeQuickSearch.setAttribute("aria-expanded", "true");
+        setQuickLookupStatus(limitMsg, "warn");
         return;
       }
 
@@ -12984,6 +13251,13 @@ function doPost(e) {
         return;
       }
 
+      const activeTerr = findTerritoryEntry(territoryInput.value);
+      const cacheKey = `${activeTerr ? activeTerr.name : ""}|${q.toLowerCase()}`;
+      if (gPlacesQueryCache.has(cacheKey)) {
+        renderGooglePlaceSuggestionList(gPlacesQueryCache.get(cacheKey), activeTerr, true);
+        return;
+      }
+
       const seq = ++placeRequestSeq;
       setQuickLookupStatus("Searching Google Places...");
       try {
@@ -12995,7 +13269,6 @@ function doPost(e) {
           input: q,
           sessionToken: gPlacesSessionToken
         };
-        const activeTerr = findTerritoryEntry(territoryInput.value);
         if (activeTerr) {
           if (activeTerr.lat != null && activeTerr.lng != null) {
             req.locationBias = { center: { lat: activeTerr.lat, lng: activeTerr.lng }, radius: 50000 };
@@ -13010,7 +13283,8 @@ function doPost(e) {
 
         const res = await AutocompleteSuggestion.fetchAutocompleteSuggestions(req);
         if (seq !== placeRequestSeq) return;
-        if (gPlacesStatus !== "live") {
+        recordGooglePlacesUsage(0, 1);
+        if (gPlacesStatus !== "live" && gPlacesStatus !== "limit") {
           gPlacesStatus = "live";
           gPlacesLastError = "";
           syncQuickLookupKeyPill(true);
@@ -13019,47 +13293,29 @@ function doPost(e) {
           ? res.suggestions.map((s) => s.placePrediction).filter(Boolean)
           : [];
 
-        placeSuggestions = list;
-        placeActiveIdx = list.length ? 0 : -1;
-
-        if (!list.length) {
-          placeSuggestList.innerHTML = `<div class="suggest-empty">No Google Places matches found${activeTerr ? ` in ${esc(activeTerr.name)}` : ""}. Try clearing Territory or typing a broader name.</div>`;
-          setQuickLookupStatus("No Google Places matches found.");
-        } else {
-          placeSuggestList.innerHTML = list.map((pred, i) => {
-            const mainTxt = (pred.mainText && pred.mainText.text) ? pred.mainText.text : ((pred.text && pred.text.text) || "Place");
-            const subTxt = (pred.secondaryText && pred.secondaryText.text) ? pred.secondaryText.text : "";
-            return `
-              <button class="suggest-item${i === 0 ? " active" : ""}" type="button" role="option" data-gp-idx="${i}">
-                <span class="suggest-main">
-                  <span class="suggest-title">${esc(mainTxt)}</span>
-                  ${subTxt ? `<span class="suggest-sub">${esc(subTxt)}</span>` : ""}
-                </span>
-                <span class="suggest-meta">Fill</span>
-              </button>
-            `;
-          }).join("") + `<div class="suggest-powered"><span>Powered by Google Places</span><span>Click to auto-fill all fields</span></div>`;
-
-          placeSuggestList.querySelectorAll("[data-gp-idx]").forEach((btn) => {
-            btn.addEventListener("mousedown", (e) => {
-              e.preventDefault();
-              selectGooglePrediction(placeSuggestions[Number(btn.getAttribute("data-gp-idx"))]);
-            });
-          });
-          setQuickLookupStatus(`Found ${list.length} Google Places match${list.length === 1 ? "" : "es"}. Pick one to auto-fill.`);
+        if (gPlacesQueryCache.size >= 60) {
+          const oldestKey = gPlacesQueryCache.keys().next().value;
+          if (oldestKey !== undefined) gPlacesQueryCache.delete(oldestKey);
         }
-        placeSuggestList.classList.add("open");
-        placeQuickSearch.setAttribute("aria-expanded", "true");
+        gPlacesQueryCache.set(cacheKey, list);
+        renderGooglePlaceSuggestionList(list, activeTerr, false);
       } catch (err) {
         if (seq !== placeRequestSeq) return;
         closePlaceSuggest();
         const diag = diagnoseGooglePlacesError(err);
-        if (isGoogleKeyAuthError(err)) {
+        if (isGoogleQuotaError(err)) {
+          gPlacesStatus = "limit";
+          gPlacesLastError = diag;
+          syncQuickLookupKeyPill(true);
+          setQuickLookupStatus(diag, "warn");
+        } else if (isGoogleKeyAuthError(err)) {
           gPlacesStatus = "error";
           gPlacesLastError = diag;
           syncQuickLookupKeyPill(true);
+          setQuickLookupStatus(diag, "err");
+        } else {
+          setQuickLookupStatus(diag, "err");
         }
-        setQuickLookupStatus(diag, "err");
       }
     }
 
@@ -13067,15 +13323,15 @@ function doPost(e) {
       const val = placeQuickSearch.value;
       placeQuickClearBtn.classList.toggle("visible", val.trim().length > 0);
       if (placeDebounceTimer) clearTimeout(placeDebounceTimer);
-      if (val.trim().length < 2) {
-        closePlaceSuggest();
-        return;
-      }
       if (parseGoogleMapsUrl(val)) {
         fetchGooglePlaceSuggestions(val);
         return;
       }
-      placeDebounceTimer = setTimeout(() => fetchGooglePlaceSuggestions(val), 260);
+      if (val.trim().length < 3) {
+        closePlaceSuggest();
+        return;
+      }
+      placeDebounceTimer = setTimeout(() => fetchGooglePlaceSuggestions(val), 350);
     });
 
     placeQuickSearch.addEventListener("blur", () => {
@@ -13116,10 +13372,44 @@ function doPost(e) {
 
     function openPlacesKeyModal() {
       const inp = document.getElementById("fGooglePlacesKey");
-      inp.value = getGooglePlacesKey();
-      setPlacesKeyMsg(inp.value ? "A Google Places API key is currently saved in this browser." : "Paste your referrer-restricted Google Places API (New) key.", false);
+      const summaryEl = document.getElementById("placesQuotaSummary");
+      const stepsEl = document.getElementById("placesKeyStepsBox");
+      const clearBtn = document.getElementById("clearPlacesKeyBtn");
+      const localKey = getLocalGooglePlacesKey();
+      const managed = gPlacesBackendState.configured;
+      const resetLabel = getPlacesResetDateLabel();
+
+      // Never expose the shared backend key inside the browser input field
+      inp.value = localKey;
+      inp.placeholder = managed
+        ? "Managed automatically by team backend (paste only to override locally)"
+        : "AIzaSy...";
+
+      if (summaryEl) {
+        if (managed) {
+          summaryEl.style.display = "block";
+          summaryEl.className = "places-quota-summary" + ((gPlacesBackendState.exhausted || gPlacesBackendState.pctUsed >= 85) ? " warn" : "");
+          if (gPlacesBackendState.exhausted) {
+            summaryEl.innerHTML = `<strong>Monthly free limit reached (${gPlacesBackendState.used}/${gPlacesBackendState.limit})</strong><br>Google Places live lookup will be available again on <strong>${esc(resetLabel)}</strong>. Until then, paste any Google Maps URL or use Find Coords / Pick on Map.`;
+          } else {
+            summaryEl.innerHTML = `<strong>Managed automatically for all devices</strong> &middot; <strong>${gPlacesBackendState.remaining}</strong> of ${gPlacesBackendState.limit} free monthly lookups remaining (${gPlacesBackendState.used} used; resets <strong>${esc(resetLabel)}</strong>).`;
+          }
+        } else {
+          summaryEl.style.display = "none";
+        }
+      }
+      if (stepsEl) stepsEl.style.display = managed ? "none" : "block";
+      if (clearBtn) clearBtn.style.display = localKey ? "inline-flex" : "none";
+
+      if (localKey) {
+        setPlacesKeyMsg("A personal override key is saved in this browser.", false);
+      } else if (managed) {
+        setPlacesKeyMsg("No setup needed on this device. Leave blank to keep using the shared team quota.", false);
+      } else {
+        setPlacesKeyMsg("Paste your referrer-restricted Google Places API (New) key.", false);
+      }
       placesKeyBackdrop.classList.add("open");
-      setTimeout(() => inp.focus(), 30);
+      if (!managed) setTimeout(() => inp.focus(), 30);
     }
 
     function closePlacesKeyModal() {
@@ -13136,13 +13426,14 @@ function doPost(e) {
       try { localStorage.removeItem(STORAGE_KEY_GPLACES); } catch (_) {}
       gPlacesLibPromise = null;
       gPlacesLoadedKey = "";
-      gPlacesStatus = "none";
+      gPlacesStatus = gPlacesBackendState.configured ? (gPlacesBackendState.exhausted ? "limit" : "live") : "none";
       gPlacesLastError = "";
       gPlacesSessionToken = null;
       document.getElementById("fGooglePlacesKey").value = "";
+      document.getElementById("clearPlacesKeyBtn").style.display = "none";
       syncQuickLookupKeyPill();
-      setPlacesKeyMsg("Google Places API key removed from this browser.", false);
-      showToast("Removed Google Places key", false);
+      setPlacesKeyMsg(gPlacesBackendState.configured ? "Local override removed; reverted to shared team backend." : "Google Places API key removed from this browser.", false);
+      showToast("Removed local Google Places override", false);
     });
 
     document.getElementById("savePlacesKeyBtn").addEventListener("click", async () => {

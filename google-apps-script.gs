@@ -13,6 +13,10 @@ const SHEET_NAME = "Places";
 const CONTACTS_SHEET_NAME = "Contacts";
 const EDIT_PIN = ""; // Optional: e.g. "4829" to require a PIN for Places Add / Edit / Delete
 const CONTACTS_PASSCODE = ""; // Required to unlock the private Contacts tab (set your own secret phrase here!)
+const GOOGLE_PLACES_KEY = ""; // Optional fallback; recommended: store privately via setGooglePlacesKey("AIzaSy...") in Script Properties
+const PLACES_MONTHLY_DETAILS_CAP = 900; // 90% safety buffer under Google Places API (New) Enterprise 1,000/mo free cap
+const PLACES_MONTHLY_AUTOCOMPLETE_CAP = 8000; // 80% safety buffer under Google's 10,000/mo standalone autocomplete free cap
+const PLACES_BILLING_TZ = "America/Los_Angeles"; // Google Maps Platform resets free monthly thresholds on the 1st at 00:00 Pacific Time
 
 const HEADERS = [
   "id",
@@ -54,6 +58,87 @@ function getConfiguredContactsPasscode_() {
 
 function setContactsPasscode(newPasscode) {
   PropertiesService.getScriptProperties().setProperty("CONTACTS_PASSCODE", String(newPasscode || "").trim());
+}
+
+// ===== GOOGLE PLACES API (NEW) KEY & SHARED MONTHLY FREE-TIER CAP =====
+function getConfiguredGooglePlacesKey_() {
+  const prop = PropertiesService.getScriptProperties().getProperty("GOOGLE_PLACES_KEY");
+  return String(prop || GOOGLE_PLACES_KEY || "").trim();
+}
+
+function setGooglePlacesKey(newKey) {
+  const cleaned = String(newKey || "").trim();
+  const props = PropertiesService.getScriptProperties();
+  if (!cleaned) {
+    props.deleteProperty("GOOGLE_PLACES_KEY");
+  } else {
+    props.setProperty("GOOGLE_PLACES_KEY", cleaned);
+  }
+}
+
+function getPlacesBillingWindow_() {
+  const now = new Date();
+  const year = Number(Utilities.formatDate(now, PLACES_BILLING_TZ, "yyyy"));
+  const month = Number(Utilities.formatDate(now, PLACES_BILLING_TZ, "MM")); // 1..12
+  const monthKey = year + "-" + (month < 10 ? "0" + month : String(month));
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const resetDateIso = nextYear + "-" + (nextMonth < 10 ? "0" + nextMonth : String(nextMonth)) + "-01";
+  const resetDateLabel = monthNames[nextMonth - 1] + " 1, " + nextYear;
+  return { monthKey: monthKey, resetDateIso: resetDateIso, resetDateLabel: resetDateLabel };
+}
+
+function cleanupStalePlacesUsageProps_(props, currentMonthKey) {
+  const all = props.getProperties();
+  const keepKey = "placesUsage_" + currentMonthKey;
+  Object.keys(all).forEach((k) => {
+    if (k.indexOf("placesUsage_") === 0 && k !== keepKey) {
+      props.deleteProperty(k);
+    }
+  });
+}
+
+function readPlacesUsage_(props, monthKey) {
+  const raw = props.getProperty("placesUsage_" + monthKey);
+  if (!raw) return { details: 0, autocomplete: 0 };
+  try {
+    const parsed = JSON.parse(raw);
+    return {
+      details: Math.max(0, Number(parsed.details) || 0),
+      autocomplete: Math.max(0, Number(parsed.autocomplete) || 0)
+    };
+  } catch (_) {
+    return { details: 0, autocomplete: 0 };
+  }
+}
+
+function getPlacesQuotaPayload_() {
+  const props = PropertiesService.getScriptProperties();
+  const key = getConfiguredGooglePlacesKey_();
+  const win = getPlacesBillingWindow_();
+  const usage = readPlacesUsage_(props, win.monthKey);
+  const detailsCap = PLACES_MONTHLY_DETAILS_CAP;
+  const acCap = PLACES_MONTHLY_AUTOCOMPLETE_CAP;
+  const exhausted = usage.details >= detailsCap || usage.autocomplete >= acCap;
+  const remaining = Math.max(0, detailsCap - usage.details);
+  const detailsPct = detailsCap > 0 ? Math.round((usage.details / detailsCap) * 100) : 0;
+  const acPct = acCap > 0 ? Math.round((usage.autocomplete / acCap) * 100) : 0;
+  const pctUsed = Math.min(100, Math.max(detailsPct, acPct));
+  return {
+    configured: key !== "",
+    key: (key !== "" && !exhausted) ? key : "",
+    monthKey: win.monthKey,
+    used: usage.details,
+    limit: detailsCap,
+    remaining: remaining,
+    autocompleteUsed: usage.autocomplete,
+    autocompleteLimit: acCap,
+    pctUsed: pctUsed,
+    exhausted: exhausted,
+    resetDateIso: win.resetDateIso,
+    resetDateLabel: win.resetDateLabel
+  };
 }
 
 function removeEmptySheets_(ss, keepNames) {
@@ -214,6 +299,7 @@ function doGet(e) {
       pinRequired: EDIT_PIN !== "",
       contactsSupported: true,
       contactsConfigured: getConfiguredContactsPasscode_() !== "",
+      gplaces: getPlacesQuotaPayload_(),
       places: places
     });
   } catch (err) {
@@ -228,6 +314,22 @@ function doPost(e) {
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
     const payload = JSON.parse(raw);
     const action = payload.action;
+
+    // ===== GOOGLE PLACES MONTHLY FREE-TIER QUOTA TRACKING (Open to App Users) =====
+    if (action === "recordPlacesUsage" || action === "getPlacesQuota") {
+      const props = PropertiesService.getScriptProperties();
+      const win = getPlacesBillingWindow_();
+      if (action === "recordPlacesUsage") {
+        const usage = readPlacesUsage_(props, win.monthKey);
+        const addDetails = Math.max(0, Math.min(5, Math.floor(Number(payload.detailsDelta) || 0)));
+        const addAc = Math.max(0, Math.min(20, Math.floor(Number(payload.autocompleteDelta) || 0)));
+        usage.details += addDetails;
+        usage.autocomplete += addAc;
+        props.setProperty("placesUsage_" + win.monthKey, JSON.stringify(usage));
+        cleanupStalePlacesUsageProps_(props, win.monthKey);
+      }
+      return jsonOut_({ ok: true, action: action, gplaces: getPlacesQuotaPayload_() });
+    }
 
     // ===== PRIVATE CONTACTS TAB ACTIONS (Passcode-Gated, Zero PII in GitHub) =====
     if (action === "getContacts" || action === "upsertContact" || action === "bulkUpsertContacts" || action === "deleteContact") {
