@@ -1,9 +1,10 @@
 # Status: Sisley Atlas Alizés
-_Updated: 2026-12-09_
+_Updated: 2026-12-10_
 
 ## Needs you
 | ID | Item | Role | Since | What's needed |
 |---|---|---|---|---|
+| N-001 | Connect Google Places API (New) key (optional) | atlas-ui | 2026-12-10 | Create an `AIzaSy...` API key in Google Cloud Credentials (restricted to `https://gyang-swing-trading-flow.github.io/*` + `Maps JavaScript API` & `Places API (New)`) and paste into `Advanced tools -> Google Places Key` (or share to embed for WhatsApp users). |
 
 ## Running
 | ID | Task | Role | Tier | Started | Note |
@@ -16,3 +17,11 @@ _Updated: 2026-12-09_
 ## Done (latest 20)
 | ID | Task | Role | Finished | Result |
 |---|---|---|---|---|
+| D-008 | Detailed visual tooltip for `My Pick` (live user rating, stage, notes, contacts) | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`52f0cd1`, `C-001 PASS`) |
+| D-007 | Structured visual tooltip for `Fit` (`Analyst Sisley Fit` stars + market context) | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`a1e9ad0`, `C-001 PASS`) |
+| D-006 | Backfill Google ratings (149/150) & phones (145) via Apify + safe Sheet merge | market-researcher, atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`4de9197`, `$0.58` free Apify credit, `C-001 PASS`) |
+| D-005 | Live `Save & Test` Google Places key verification, truthful 3-state pill, key-swap reload | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`bc85948`, `C-001 PASS`) |
+| D-004 | Structured visual tooltip for compact `G` Google Rating pill + card wrap fix | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`fc5ceef`, `C-001 PASS`) |
+| D-003 | Google Places API (New) Quick Lookup, Territory autosuggest, autofill fix, backfill script | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`37a6ec1`, `C-001 PASS`) |
+| D-002 | Keep page scroll and `#map` position pixel-locked on `<- Back` click | atlas-ui, atlas-evaluator | 2026-12-09 | Live on GitHub Pages (`ed048e5`, `C-001 PASS`) |
+| D-001 | Floating on-map `<- Back` + `Full Map` pill with 15-step state stack & swipe-back | atlas-ui, atlas-evaluator | 2026-12-09 | Live on GitHub Pages (`1f7b84c`, `C-001 PASS`) |

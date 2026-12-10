@@ -4,3 +4,11 @@ One row per finished task, newest at the bottom. The director appends rows; the 
 
 | Date | Role | Task | Result | Tier |
 |---|---|---|---|---|
+| 2026-12-09 | atlas-ui, atlas-evaluator | Floating on-map Back + Full Map pill with 15-step history stack, Esc & swipe-back | Pass & live (`1f7b84c`) | medium |
+| 2026-12-09 | atlas-ui, atlas-evaluator | Fix page scroll jump when clicking Back on the map (pixel-lock `#map`) | Pass & live (`ed048e5`) | medium |
+| 2026-12-10 | atlas-ui, atlas-evaluator | Add Google Places API (New) Quick Lookup, Territory autosuggest, compact G rating pill, autofill suppression, and backfill script | Pass & live (`37a6ec1`) | high |
+| 2026-12-10 | atlas-ui, atlas-evaluator | Add structured visual tooltip for compact Google Rating pill & fix card flex-wrap | Pass & live (`fc5ceef`) | medium |
+| 2026-12-10 | atlas-ui, atlas-evaluator | Add real live test call in Google Places key Save & Test, truthful 3-state pill, and key-swap reload | Pass & live (`bc85948`) | medium |
+| 2026-12-10 | market-researcher, atlas-ui, atlas-evaluator | Backfill Google ratings (149/150) & phones (145) via Apify ($0.58 free credit) + safe Sheet merge inheritance | Pass & live (`4de9197`) | medium |
+| 2026-12-10 | atlas-ui, atlas-evaluator | Add structured visual tooltip for Analyst Sisley Fit stars on partner cards & popups | Pass & live (`a1e9ad0`) | medium |
+| 2026-12-10 | atlas-ui, atlas-evaluator | Add detailed structured visual tooltip for My Pick showing live user rating, stage, notes & contacts | Pass & live (`52f0cd1`) | medium |

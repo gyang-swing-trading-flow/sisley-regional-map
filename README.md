@@ -8,24 +8,33 @@ Interactive regional expansion atlas for Sisley Paris across the Caribbean, Cent
 
 ## Views Included
 - **Market Potential (default):** 32 territories indexed to the Martinique and Guadeloupe average (`MQ/GP = 100`), with 4 strategy presets, customizable scoring weights, editable status/field notes, and quick jump to each territory's target partners.
-- **Target Partners:** 150 curated B2B prospects (5 per expansion territory across 30 territories) with official website links, 1 to 5 star Analyst Fit ratings, live 1 to 5 heart user ratings, inline outreach stages, active filter highlights, and WhatsApp / printable 1-page PDF shortlist export.
-- **Store Map:** 44 existing Sisley Paris boutiques, spas, authorized retailers, airport duty-free counters, and no-store coverage gaps, with live Add/Edit/Delete, address geocoding, map pin picker, and KML/CSV/JSON exports.
+- **Target Partners:** 150 curated B2B prospects (5 per expansion territory across 30 territories) with official website links, 149/150 backfilled Google Ratings + review counts and 145 phone numbers, 1 to 5 star Analyst Fit ratings, live 1 to 5 heart user ratings, inline outreach stages, active filter highlights, structured visual tooltips on `Fit`, `My Pick`, and `G` signals, and WhatsApp / printable 1-page PDF shortlist export.
+- **Store Map:** 44 existing Sisley Paris boutiques, spas, authorized retailers, airport duty-free counters, and no-store coverage gaps, with live Add/Edit/Delete, Google Places API (New) Quick Lookup + Google Maps URL parser, Territory autosuggest, map pin picker, and KML/CSV/JSON exports.
 
-## Local Checks & Agent System
+## Data & Sync Notes for Agents
+- **Partner metadata header in `notes`:** `[Channel|S<1-5>|H<0-5>|G<rating>:<reviews>] <cleanNotes>` (backward-compatible with existing 13-column `Places` Google Sheet; zero Apps Script redeploy required).
+- **Safe Sheet merge:** `enrichWithSeedGoogleRatings()` runs inside `applyDeltaToDefaults()` and `pullFromSheet()` so live Sheet rows inherit seed Google ratings and missing phones without overwriting live hearts, stages, or field notes.
+- **Google Places API (New) key:** Stored per browser in `localStorage` (`sisley_regional_map_gplaces_key_v1`) or optionally embedded in `DEFAULT_GOOGLE_PLACES_KEY`, loaded via Google Maps JS SDK (`importLibrary("places")`, `AutocompleteSuggestion`, `AutocompleteSessionToken`, `Place.fetchFields`).
+
+## Local Checks & Scripts
 This project uses **system-forge** (`agent-system/`):
 
 ```bash
 # Validate index.html (JS syntax, DOM IDs, zero serif fonts, zero em dashes, zero vh units)
 python3 scripts/validate_atlas.py
 
+# Run scripted project checks (logged to agent-system/checks-log.md)
+python3 agent-system/tools/forge.py check
+
+# Backfill Google Ratings & phones for the 150 Target Partners (Google Places New or Apify)
+python3 scripts/backfill_google_ratings.py --source google --dry-run
+python3 scripts/backfill_google_ratings.py --source apify --apply --fill-phone
+
 # Rebuild agent adapters after editing agent-system/
 python3 agent-system/tools/forge.py build
 
 # Run structural health audit on the agent system
 python3 agent-system/tools/forge.py audit
-
-# Run scripted project checks
-python3 agent-system/tools/forge.py check
 
 # Open live status board on http://localhost:8769/status-page/
 python3 agent-system/tools/forge.py serve
