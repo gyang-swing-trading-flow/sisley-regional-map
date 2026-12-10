@@ -1629,6 +1629,8 @@
     .map-wrap {
       position: relative;
       width: 100%;
+      isolation: isolate;
+      z-index: 1;
     }
     .map-legend {
       position: absolute;
@@ -3066,6 +3068,179 @@
       accent-color: var(--accent);
       flex-shrink: 0;
     }
+    /* ================= DESKTOP SMART COMPACT DUAL-DOCK (OPTION 2) ================= */
+    .sticky-view-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px 14px 0 0;
+      padding: 10px 14px;
+      margin-bottom: -1px;
+      position: relative;
+      z-index: 620;
+    }
+    .sticky-view-bar + #stickyFilterDock + #sec-map .map-card {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+    .sticky-view-right {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sticky-jump-map-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .sticky-jump-map-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .sticky-filter-dock {
+      display: none;
+      position: relative;
+      z-index: 610;
+    }
+    .sticky-filter-dock-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 6px 14px;
+      background: rgba(21, 24, 29, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="light"] .sticky-filter-dock-row {
+      background: rgba(255, 255, 255, 0.93);
+      box-shadow: 0 8px 20px rgba(24, 23, 21, 0.09);
+    }
+    .sticky-dock-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+      min-width: 0;
+    }
+    .sticky-dock-pills::-webkit-scrollbar { display: none; }
+    .sticky-dock-empty {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .sticky-dock-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .sticky-dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+    }
+    .sticky-dock-btn:hover,
+    .sticky-dock-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .sticky-dock-popover {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 4px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+      z-index: 615;
+    }
+    [data-theme="light"] .sticky-dock-popover {
+      box-shadow: 0 14px 32px rgba(24, 23, 21, 0.14);
+    }
+    .sticky-dock-popover.open {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sticky-dock-pop-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    @media (min-width: 961px) {
+      .sticky-view-bar {
+        position: sticky;
+        top: 0;
+        background: rgba(21, 24, 29, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      [data-theme="light"] .sticky-view-bar {
+        background: rgba(255, 255, 255, 0.94);
+      }
+      .sticky-view-bar.is-stuck {
+        border-radius: 0 0 12px 12px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+      }
+      [data-theme="light"] .sticky-view-bar.is-stuck {
+        box-shadow: 0 6px 18px rgba(24, 23, 21, 0.08);
+      }
+      .sticky-view-bar.is-stuck.has-dock-below {
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .sticky-view-bar.show-map-jump .sticky-jump-map-btn {
+        display: inline-flex;
+      }
+      .sticky-filter-dock.is-dock-visible {
+        display: block;
+        position: sticky;
+        top: var(--sticky-view-h, 52px);
+        height: 0;
+        overflow: visible;
+      }
+      section.dir-section {
+        scroll-margin-top: calc(var(--sticky-view-h, 52px) + 54px);
+      }
+    }
     .peer-status-badge {
       display: inline-flex;
       align-items: center;
@@ -3454,33 +3629,53 @@
       </div>
     </header>
 
+    <!-- Desktop Smart Compact Dual-Dock: Row 1 (VIEW Switcher, sticks top: 0) + Row 2 (Active Filters Dock, sticks directly beneath when scrolled past full filter bar) -->
+    <div class="sticky-view-bar" id="stickyViewBar">
+      <div class="control-row">
+        <span class="row-label">View</span>
+        <div class="mode-switch" role="tablist" aria-label="Map view mode">
+          <button class="mode-btn active" id="modeMarketsBtn" data-map-mode="markets" type="button" title="Show territory wealth and Sisley expansion potential bubbles indexed to Martinique and Guadeloupe = 100">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+            <span class="tab-full">Market Potential</span><span class="tab-short">Markets</span>
+          </button>
+          <button class="mode-btn" id="modePartnersBtn" data-map-mode="partners" type="button" title="Show prospective luxury perfumeries, malls, and 5-star hotel spas to pitch in untapped markets">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.5"></circle></svg>
+            <span class="tab-full">Target Partners</span><span class="tab-short">Partners</span>
+          </button>
+          <button class="mode-btn" id="modePeersBtn" data-map-mode="peers" type="button" title="Show verified stockists and 5-star spas carrying Sisley's Top 8 ultra-prestige peer brands (La Prairie, La Mer, Guerlain, Valmont, Cle de Peau, Biologique Recherche, Natura Bisse, Augustinus Bader)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span class="tab-full">Peer Radar</span><span class="tab-short">Peers</span>
+          </button>
+          <button class="mode-btn" id="modeStoresBtn" data-map-mode="stores" type="button" title="Show individual existing Sisley stores, spas, duty-free counters, and coverage gaps">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <span class="tab-full">Store Map</span><span class="tab-short">Stores</span>
+          </button>
+        </div>
+        <div class="sticky-view-right">
+          <span class="visible-readout" id="visibleReadout">Showing 32 of 32 markets</span>
+          <button class="sticky-jump-map-btn" id="stickyJumpMapBtn" type="button" title="Scroll smoothly back up to the interactive map">&uarr; Map</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sticky-filter-dock" id="stickyFilterDock" aria-label="Active filters bar">
+      <div class="sticky-filter-dock-row">
+        <span class="row-label">Filters</span>
+        <div class="sticky-dock-pills" id="stickyDockPills"></div>
+        <div class="sticky-dock-actions">
+          <button class="sticky-dock-btn" id="stickyDockResetBtn" type="button" style="display:none" title="Clear all active filters for this view">Reset All</button>
+          <button class="sticky-dock-btn" id="stickyDockExpandBtn" type="button" aria-expanded="false" aria-controls="stickyDockPopover" title="Open quick filters right here without losing your scroll position">
+            <span id="stickyDockExpandLabel">&#9662; Filters</span>
+          </button>
+        </div>
+      </div>
+      <div class="sticky-dock-popover" id="stickyDockPopover" role="region" aria-label="Quick filters overlay"></div>
+    </div>
+
     <!-- Section 1: Interactive Map -->
     <section id="sec-map" class="dir-section">
       <div class="map-card">
         <div class="controls-bar">
-          <div class="control-row">
-            <span class="row-label">View</span>
-            <div class="mode-switch" role="tablist" aria-label="Map view mode">
-              <button class="mode-btn active" id="modeMarketsBtn" data-map-mode="markets" type="button" title="Show territory wealth and Sisley expansion potential bubbles indexed to Martinique and Guadeloupe = 100">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
-                <span class="tab-full">Market Potential</span><span class="tab-short">Markets</span>
-              </button>
-              <button class="mode-btn" id="modePartnersBtn" data-map-mode="partners" type="button" title="Show prospective luxury perfumeries, malls, and 5-star hotel spas to pitch in untapped markets">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.5"></circle></svg>
-                <span class="tab-full">Target Partners</span><span class="tab-short">Partners</span>
-              </button>
-              <button class="mode-btn" id="modePeersBtn" data-map-mode="peers" type="button" title="Show verified stockists and 5-star spas carrying Sisley's Top 8 ultra-prestige peer brands (La Prairie, La Mer, Guerlain, Valmont, Cle de Peau, Biologique Recherche, Natura Bisse, Augustinus Bader)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                <span class="tab-full">Peer Radar</span><span class="tab-short">Peers</span>
-              </button>
-              <button class="mode-btn" id="modeStoresBtn" data-map-mode="stores" type="button" title="Show individual existing Sisley stores, spas, duty-free counters, and coverage gaps">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                <span class="tab-full">Store Map</span><span class="tab-short">Stores</span>
-              </button>
-            </div>
-            <span class="visible-readout" id="visibleReadout">Showing 32 of 32 markets</span>
-          </div>
-
           <div class="control-row mode-panel-hidden" id="storeSearchRow">
             <span class="row-label">Search</span>
             <div class="search-wrap">
@@ -6695,6 +6890,9 @@ function doPost(e) {
         return;
       }
       if (confirmBackdrop.classList.contains("open")) closeConfirm();
+      else if (document.getElementById("stickyDockPopover") && document.getElementById("stickyDockPopover").classList.contains("open")) {
+        if (typeof closeStickyDockPopover === "function") closeStickyDockPopover();
+      }
       else if (document.getElementById("contactEditModalBackdrop").classList.contains("open")) closeContactEditModal();
       else if (document.getElementById("contactsVaultModalBackdrop").classList.contains("open")) closeContactsVaultModal();
       else if (helpBackdrop.classList.contains("open")) closeHelpModal();
@@ -8207,6 +8405,7 @@ function doPost(e) {
         mobileBadge.textContent = `${activeCount} active`;
       }
       syncPartnerControlHighlights();
+      if (typeof renderStickyFilterDock === "function") renderStickyFilterDock();
 
       grid.innerHTML = "";
       if (!filtered.length) {
@@ -8574,6 +8773,7 @@ function doPost(e) {
       document.getElementById("legendPartnerItems").style.display = isPartners ? "block" : "none";
       document.getElementById("legendPeerItems").style.display = isPeers ? "block" : "none";
       renderOnMapLegend();
+      if (typeof renderStickyFilterDock === "function") renderStickyFilterDock();
       if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
 
       const tocCountAllEl = document.getElementById("tocCountAll");
@@ -8781,6 +8981,7 @@ function doPost(e) {
         tr.querySelector('[data-mkt-act="locate"]').addEventListener("click", () => focusMarket(item.id));
         tbody.appendChild(tr);
       });
+      if (typeof renderStickyFilterDock === "function") renderStickyFilterDock();
       if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
     }
 
@@ -8796,6 +8997,7 @@ function doPost(e) {
       positionSliderBadge("wPeers", "wValPeers", `${Math.round((marketWeights.peers / sum) * 100)}%`);
       positionSliderBadge("wAccess", "wValAccess", `${Math.round((marketWeights.access / sum) * 100)}%`);
       positionSliderBadge("wSpace", "wValSpace", `${Math.round((marketWeights.space / sum) * 100)}%`);
+      if (typeof renderStickyFilterDock === "function") renderStickyFilterDock();
       if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
     }
 
@@ -9478,6 +9680,7 @@ function doPost(e) {
       const pTerr = document.getElementById("partnerTerritoryFilter");
       if (pTerr) pTerr.value = partnerTerritoryFilter;
       syncPartnerControlHighlights();
+      if (typeof renderStickyFilterDock === "function") renderStickyFilterDock();
       syncMapLayerMode();
 
       // Keep the map pixel-locked in place if controls above it changed height (e.g. Store Map <-> Market Potential)
@@ -10996,6 +11199,7 @@ function doPost(e) {
         qReset.classList.toggle("has-changes", activeCnt > 0);
       }
       if (qLbl) qLbl.textContent = activeCnt > 0 ? `Reset (${activeCnt})` : "Reset";
+      if (typeof renderStickyFilterDock === "function") renderStickyFilterDock();
 
       grid.innerHTML = "";
       if (!filtered.length) {
@@ -12181,6 +12385,8 @@ function doPost(e) {
         syncMapReturnBar();
       } finally {
         isRestoringWorkspace = false;
+    updateStickyViewBarHeightVar();
+    renderStickyFilterDock();
       }
       saveCurrentWorkspaceNow();
       showToast("Workspace view & filters reset (your places, hearts & contacts are safe)", false);
@@ -12268,6 +12474,406 @@ function doPost(e) {
     if (pgDetEl) pgDetEl.addEventListener("toggle", scheduleSaveWorkspaceState);
     if (peerMatrixDetailsEl) peerMatrixDetailsEl.addEventListener("toggle", scheduleSaveWorkspaceState);
 
+    // ================= DESKTOP SMART COMPACT DUAL-DOCK CONTROLLER (OPTION 2) =================
+    const stickyViewBarEl = document.getElementById("stickyViewBar");
+    const stickyFilterDockEl = document.getElementById("stickyFilterDock");
+    const stickyDockPillsEl = document.getElementById("stickyDockPills");
+    const stickyDockResetBtnEl = document.getElementById("stickyDockResetBtn");
+    const stickyDockExpandBtnEl = document.getElementById("stickyDockExpandBtn");
+    const stickyDockExpandLblEl = document.getElementById("stickyDockExpandLabel");
+    const stickyDockPopoverEl = document.getElementById("stickyDockPopover");
+    const stickyJumpMapBtnEl = document.getElementById("stickyJumpMapBtn");
+
+    function updateStickyViewBarHeightVar() {
+      if (!stickyViewBarEl) return;
+      const h = Math.round(stickyViewBarEl.getBoundingClientRect().height || 52);
+      document.documentElement.style.setProperty("--sticky-view-h", `${h}px`);
+    }
+
+    function closeStickyDockPopover() {
+      if (stickyDockPopoverEl) stickyDockPopoverEl.classList.remove("open");
+      if (stickyDockExpandBtnEl) stickyDockExpandBtnEl.setAttribute("aria-expanded", "false");
+      if (stickyDockExpandLblEl) stickyDockExpandLblEl.innerHTML = "&#9662; Filters";
+    }
+
+    function getActiveControlsAnchorEl() {
+      if (mapMode === "partners") return document.querySelector("#sec-partners .market-controls");
+      if (mapMode === "peers") return document.querySelector("#sec-peers .market-controls");
+      if (mapMode === "markets") return document.querySelector("#sec-markets .market-controls");
+      return document.querySelector("#sec-map .controls-bar");
+    }
+
+    function updateStickyDualDockScroll() {
+      if (!stickyViewBarEl || !stickyFilterDockEl) return;
+      if (window.innerWidth < 961) {
+        stickyViewBarEl.classList.remove("is-stuck", "has-dock-below", "show-map-jump");
+        stickyFilterDockEl.classList.remove("is-dock-visible");
+        closeStickyDockPopover();
+        return;
+      }
+      const viewRect = stickyViewBarEl.getBoundingClientRect();
+      const isStuck = viewRect.top <= 1 && window.scrollY > 36;
+      stickyViewBarEl.classList.toggle("is-stuck", isStuck);
+
+      const mapSec = document.getElementById("sec-map");
+      const mapPassed = mapSec ? mapSec.getBoundingClientRect().bottom < (viewRect.bottom + 8) : false;
+      stickyViewBarEl.classList.toggle("show-map-jump", isStuck && mapPassed);
+
+      const anchor = getActiveControlsAnchorEl();
+      const dockShouldShow = isStuck && anchor && anchor.getBoundingClientRect().bottom < (viewRect.bottom + 4);
+      stickyFilterDockEl.classList.toggle("is-dock-visible", Boolean(dockShouldShow));
+      stickyViewBarEl.classList.toggle("has-dock-below", Boolean(dockShouldShow));
+      if (!dockShouldShow) closeStickyDockPopover();
+    }
+
+    function collectStickyActiveFilterPills() {
+      const pills = [];
+      let onResetAll = null;
+
+      if (mapMode === "partners") {
+        onResetAll = resetPartnerFilters;
+        if (partnerHuntPreset !== "none") {
+          pills.push({ label: `Hunt: ${HUNT_PRESET_LABELS[partnerHuntPreset] || partnerHuntPreset}`, onClear: () => { partnerHuntPreset = "none"; syncHuntPresetChips(); renderPartners(); syncMapLayerMode(); } });
+        }
+        if (partnerGroupFilter !== "all") {
+          const g = PARTNER_OPERATOR_GROUPS.find((x) => x.id === partnerGroupFilter);
+          pills.push({ label: `Group: ${g ? g.short : partnerGroupFilter}`, onClear: () => { partnerGroupFilter = "all"; renderPartners(); syncMapLayerMode(); } });
+        }
+        if (partnerTerritoryFilter !== "all") {
+          pills.push({ label: `Territory: ${partnerTerritoryFilter}`, onClear: () => {
+            partnerTerritoryFilter = "all";
+            const sel = document.getElementById("partnerTerritoryFilter");
+            if (sel) sel.value = "all";
+            renderPartners(); syncMapLayerMode();
+          }});
+        }
+        if (partnerSortBy !== "rank") {
+          pills.push({ label: `Sort: ${PARTNER_SORT_LABELS[partnerSortBy] || partnerSortBy}`, onClear: () => {
+            partnerSortBy = "rank";
+            const sel = document.getElementById("partnerSortSelect");
+            if (sel) sel.value = "rank";
+            renderPartners(); renderStatsStrip();
+          }});
+        }
+        if (partnerRatingFilter !== "all") {
+          pills.push({ label: partnerRatingFilter === "5" ? "5★ Top Picks" : "4★+ Strong Fit", onClear: () => { partnerRatingFilter = "all"; syncPartnerRatingChips(); renderPartners(); syncMapLayerMode(); } });
+        }
+        if (partnerHeartedOnly) {
+          pills.push({ label: "My ♥ Favorites", onClear: () => {
+            partnerHeartedOnly = false;
+            const b = document.getElementById("partnerHeartedToggle");
+            if (b) b.setAttribute("aria-pressed", "false");
+            renderPartners(); syncMapLayerMode();
+          }});
+        }
+        if (partnerTypeFilter !== "all") {
+          pills.push({ label: `Type: ${partnerTypeFilter}`, onClear: () => { partnerTypeFilter = "all"; syncPartnerTypeChips(); renderPartners(); syncMapLayerMode(); } });
+        }
+        if (partnerWhiteSpaceOnly) {
+          pills.push({ label: "Untapped Only", onClear: () => {
+            partnerWhiteSpaceOnly = false;
+            const b = document.getElementById("partnerWhiteSpaceToggle");
+            if (b) b.setAttribute("aria-pressed", "false");
+            renderPartners(); syncMapLayerMode();
+          }});
+        }
+        if (partnerFilter !== "all") {
+          pills.push({ label: `Stage: ${partnerFilter}`, onClear: () => { partnerFilter = "all"; syncPartnerFilterChips(); renderPartners(); syncMapLayerMode(); } });
+        }
+        if (partnerSearchQuery) {
+          pills.push({ label: `Search: "${partnerSearchQuery}"`, onClear: () => {
+            partnerSearchQuery = "";
+            const inp = document.getElementById("partnerSearchInput");
+            if (inp) inp.value = "";
+            const clr = document.getElementById("partnerSearchClearBtn");
+            if (clr) clr.classList.remove("visible");
+            renderPartners(); syncMapLayerMode();
+          }});
+        }
+        if (overlayStoresOnPartners) {
+          pills.push({ label: "+ Existing Stores Overlay", onClear: () => {
+            overlayStoresOnPartners = false;
+            const b = document.getElementById("overlayStoresToggle");
+            if (b) b.setAttribute("aria-pressed", "false");
+            syncMapLayerMode();
+          }});
+        }
+      } else if (mapMode === "peers") {
+        onResetAll = resetPeerFilters;
+        if (peerBrandFilter !== "all") {
+          const b = PEER_BRAND_MAP.get(peerBrandFilter);
+          pills.push({ label: `Peer: ${b ? b.name : peerBrandFilter}`, onClear: () => { peerBrandFilter = "all"; renderPeers(); syncMapLayerMode(); } });
+        }
+        if (peerTerritoryFilter !== "all") {
+          pills.push({ label: `Territory: ${peerTerritoryFilter}`, onClear: () => {
+            peerTerritoryFilter = "all";
+            const sel = document.getElementById("peerTerritoryFilter");
+            if (sel) sel.value = "all";
+            renderPeers(); syncMapLayerMode();
+          }});
+        }
+        if (peerGoldenOnly) {
+          pills.push({ label: "Golden Doors (2+ Peers)", onClear: () => {
+            peerGoldenOnly = false;
+            const b = document.getElementById("peerGoldenToggle");
+            if (b) b.setAttribute("aria-pressed", "false");
+            renderPeers(); syncMapLayerMode();
+          }});
+        }
+        if (peerNoSisleyOnly) {
+          pills.push({ label: "No Sisley Yet", onClear: () => {
+            peerNoSisleyOnly = false;
+            const b = document.getElementById("peerNoSisleyToggle");
+            if (b) b.setAttribute("aria-pressed", "false");
+            renderPeers(); syncMapLayerMode();
+          }});
+        }
+        if (peerSisleyOverlapOnly) {
+          pills.push({ label: "Sisley + Peer Overlap", onClear: () => {
+            peerSisleyOverlapOnly = false;
+            const b = document.getElementById("peerSisleyOverlapToggle");
+            if (b) b.setAttribute("aria-pressed", "false");
+            renderPeers(); syncMapLayerMode();
+          }});
+        }
+        if (peerNewOnly) {
+          pills.push({ label: "New Discoveries Only", onClear: () => {
+            peerNewOnly = false;
+            const b = document.getElementById("peerNewOnlyToggle");
+            if (b) b.setAttribute("aria-pressed", "false");
+            renderPeers(); syncMapLayerMode();
+          }});
+        }
+        if (peerSortBy !== "overlap") {
+          const pSortNames = { gRating: "Google Rating", gReviews: "Google Reviews", index: "Market Index", territory: "Territory (A-Z)" };
+          pills.push({ label: `Sort: ${pSortNames[peerSortBy] || peerSortBy}`, onClear: () => {
+            peerSortBy = "overlap";
+            const sel = document.getElementById("peerSortSelect");
+            if (sel) sel.value = "overlap";
+            renderPeers();
+          }});
+        }
+        if (peerSearchQuery) {
+          pills.push({ label: `Search: "${peerSearchQuery}"`, onClear: () => {
+            peerSearchQuery = "";
+            const inp = document.getElementById("peerSearchInput");
+            if (inp) inp.value = "";
+            const clr = document.getElementById("peerSearchClearBtn");
+            if (clr) clr.classList.remove("visible");
+            renderPeers(); syncMapLayerMode();
+          }});
+        }
+      } else if (mapMode === "markets") {
+        onResetAll = () => {
+          marketFilter = "all";
+          marketWeights = { ...MARKET_PRESETS.balanced };
+          syncMarketFilterChips();
+          syncWeightUI();
+          renderMarkets();
+          syncMapLayerMode();
+        };
+        const mktLabels = { whitespace: "Untapped Markets Only", top: "Top Markets (100+)", priority: "Shortlisted Markets", benchmarks: "MQ / GP Benchmarks" };
+        if (marketFilter !== "all") {
+          pills.push({ label: mktLabels[marketFilter] || marketFilter, onClear: () => { marketFilter = "all"; syncMarketFilterChips(); renderMarkets(); syncMapLayerMode(); } });
+        }
+        const defW = MARKET_PRESETS.balanced;
+        const isCustomW = ["local", "tourism", "peers", "access", "space"].some((k) => Number(marketWeights[k]) !== Number(defW[k]));
+        if (isCustomW) {
+          pills.push({ label: "Custom Scoring Weights", onClear: () => { marketWeights = { ...MARKET_PRESETS.balanced }; syncWeightUI(); renderMarkets(); syncMapLayerMode(); } });
+        }
+      } else if (mapMode === "stores") {
+        onResetAll = () => {
+          ["official", "retail", "dutyfree", "verify", "gap"].forEach((k) => activeFilters.add(k));
+          document.querySelectorAll(".chip[data-filter]").forEach((b) => b.setAttribute("aria-pressed", "true"));
+          searchQuery = "";
+          const inp = document.getElementById("searchInput");
+          if (inp) inp.value = "";
+          renderTables(); refreshVisibility(); renderStatsStrip();
+        };
+        if (activeFilters.size < 5) {
+          pills.push({ label: `Store Types: ${activeFilters.size}/5 shown`, onClear: () => {
+            ["official", "retail", "dutyfree", "verify", "gap"].forEach((k) => activeFilters.add(k));
+            document.querySelectorAll(".chip[data-filter]").forEach((b) => b.setAttribute("aria-pressed", "true"));
+            renderTables(); refreshVisibility(); renderStatsStrip();
+          }});
+        }
+        if (searchQuery) {
+          pills.push({ label: `Search: "${searchQuery}"`, onClear: () => {
+            searchQuery = "";
+            const inp = document.getElementById("searchInput");
+            if (inp) inp.value = "";
+            renderTables(); refreshVisibility(); renderStatsStrip();
+          }});
+        }
+      }
+      return { pills, onResetAll };
+    }
+
+    function renderStickyDockPopoverContent() {
+      if (!stickyDockPopoverEl) return;
+      const rows = [];
+      if (mapMode === "partners") {
+        const huntBtns = Object.keys(HUNT_PRESET_LABELS).map((key) => {
+          const active = partnerHuntPreset === key;
+          return `<button class="chip" type="button" data-sd-hunt="${esc(key)}" aria-pressed="${active}">${esc(HUNT_PRESET_LABELS[key])}</button>`;
+        }).join("");
+        rows.push(`<div class="sticky-dock-pop-row"><span class="row-label">Hunt</span>${huntBtns}</div>`);
+        rows.push(`<div class="sticky-dock-pop-row">
+          <span class="row-label">Quick</span>
+          <button class="chip" type="button" data-sd-prate="5" aria-pressed="${partnerRatingFilter === "5"}">&#9733; 5-Star</button>
+          <button class="chip" type="button" data-sd-prate="4" aria-pressed="${partnerRatingFilter === "4"}">&#9733; 4+ Fit</button>
+          <button class="chip" type="button" data-sd-pheart="1" aria-pressed="${partnerHeartedOnly}">&#9829; Favorites</button>
+          <button class="chip" type="button" data-sd-pws="1" aria-pressed="${partnerWhiteSpaceOnly}">Untapped Only</button>
+          <button class="sticky-dock-btn" type="button" data-sd-jump-controls="1" style="margin-left:auto">Full Filters &uarr;</button>
+        </div>`);
+      } else if (mapMode === "peers") {
+        const bChips = `<button class="chip" type="button" data-sd-pbrand="all" aria-pressed="${peerBrandFilter === "all"}">All 8 Peers</button>` +
+          PEER_BRANDS.map((b) => `<button class="chip" type="button" data-sd-pbrand="${esc(b.id)}" aria-pressed="${peerBrandFilter === b.id}"><span class="dot" style="background:${b.color}"></span> ${esc(b.name)}</button>`).join("");
+        rows.push(`<div class="sticky-dock-pop-row"><span class="row-label">Peer</span>${bChips}</div>`);
+        rows.push(`<div class="sticky-dock-pop-row">
+          <span class="row-label">Focus</span>
+          <button class="chip" type="button" data-sd-pgold="1" aria-pressed="${peerGoldenOnly}">Golden Doors</button>
+          <button class="chip" type="button" data-sd-pnos="1" aria-pressed="${peerNoSisleyOnly}">No Sisley Yet</button>
+          <button class="chip" type="button" data-sd-pov="1" aria-pressed="${peerSisleyOverlapOnly}"><span class="dot" style="background:#2563eb"></span> Sisley + Peer Overlap</button>
+          <button class="chip" type="button" data-sd-pnew="1" aria-pressed="${peerNewOnly}">New Discoveries</button>
+          <button class="sticky-dock-btn" type="button" data-sd-jump-controls="1" style="margin-left:auto">Full Filters &uarr;</button>
+        </div>`);
+      } else if (mapMode === "markets") {
+        const mBtns = [
+          ["all", "All 32"], ["whitespace", "Untapped Only"], ["top", "Top 100+"], ["priority", "Shortlisted"], ["benchmarks", "MQ/GP"]
+        ].map(([k, lbl]) => `<button class="chip" type="button" data-sd-mflt="${k}" aria-pressed="${marketFilter === k}">${lbl}</button>`).join("");
+        const pBtns = [
+          ["balanced", "Balanced"], ["spas", "5-Star Spas"], ["retail", "Local Retail"], ["proximity", "Closest to MQ/GP"]
+        ].map(([k, lbl]) => `<button class="chip" type="button" data-sd-mpreset="${k}">${lbl}</button>`).join("");
+        rows.push(`<div class="sticky-dock-pop-row"><span class="row-label">Focus</span>${mBtns}</div>`);
+        rows.push(`<div class="sticky-dock-pop-row"><span class="row-label">Strategy</span>${pBtns}<button class="sticky-dock-btn" type="button" data-sd-jump-controls="1" style="margin-left:auto">Weight Sliders &uarr;</button></div>`);
+      } else {
+        const sBtns = [
+          ["official", "Official Boutique/Spa"], ["retail", "Confirmed Retail"], ["dutyfree", "Duty-Free"], ["verify", "Call Ahead"], ["gap", "Gaps"]
+        ].map(([k, lbl]) => `<button class="chip" type="button" data-sd-scat="${k}" aria-pressed="${activeFilters.has(k)}">${lbl}</button>`).join("");
+        rows.push(`<div class="sticky-dock-pop-row"><span class="row-label">Types</span>${sBtns}<button class="sticky-dock-btn" type="button" data-sd-jump-controls="1" style="margin-left:auto">Search &uarr;</button></div>`);
+      }
+      stickyDockPopoverEl.innerHTML = rows.join("");
+    }
+
+    function renderStickyFilterDock() {
+      if (!stickyDockPillsEl) return;
+      const { pills, onResetAll } = collectStickyActiveFilterPills();
+      stickyDockPillsEl.innerHTML = "";
+      if (!pills.length) {
+        const readoutTxt = (document.getElementById("visibleReadout") || {}).textContent || "";
+        stickyDockPillsEl.innerHTML = `<span class="sticky-dock-empty">All defaults active${readoutTxt ? ` &middot; ${esc(readoutTxt)}` : ""}</span>`;
+      } else {
+        pills.forEach((item) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "active-filter-pill";
+          b.title = `Remove "${item.label}"`;
+          b.innerHTML = `<span>${esc(item.label)}</span><span class="pill-x" aria-hidden="true">&times;</span>`;
+          b.addEventListener("click", item.onClear);
+          stickyDockPillsEl.appendChild(b);
+        });
+      }
+      if (stickyDockResetBtnEl) {
+        stickyDockResetBtnEl.style.display = pills.length > 0 ? "inline-flex" : "none";
+        stickyDockResetBtnEl.onclick = () => { if (onResetAll) onResetAll(); };
+      }
+      if (stickyDockPopoverEl && stickyDockPopoverEl.classList.contains("open")) {
+        renderStickyDockPopoverContent();
+      }
+      updateStickyDualDockScroll();
+    }
+
+    if (stickyJumpMapBtnEl) {
+      stickyJumpMapBtnEl.addEventListener("click", () => {
+        const mapSec = document.getElementById("sec-map");
+        if (mapSec) mapSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    if (stickyDockExpandBtnEl && stickyDockPopoverEl) {
+      stickyDockExpandBtnEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = stickyDockPopoverEl.classList.contains("open");
+        if (isOpen) {
+          closeStickyDockPopover();
+        } else {
+          renderStickyDockPopoverContent();
+          stickyDockPopoverEl.classList.add("open");
+          stickyDockExpandBtnEl.setAttribute("aria-expanded", "true");
+          if (stickyDockExpandLblEl) stickyDockExpandLblEl.innerHTML = "&#9652; Close";
+        }
+      });
+      stickyDockPopoverEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        if (btn.hasAttribute("data-sd-jump-controls")) {
+          closeStickyDockPopover();
+          const anc = getActiveControlsAnchorEl();
+          if (anc) anc.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        if (btn.hasAttribute("data-sd-hunt")) {
+          const key = btn.getAttribute("data-sd-hunt");
+          const real = document.querySelector(`[data-hunt-preset="${CSS.escape(key)}"]`);
+          if (real) real.click();
+          return;
+        }
+        if (btn.hasAttribute("data-sd-prate")) {
+          const val = btn.getAttribute("data-sd-prate");
+          partnerRatingFilter = partnerRatingFilter === val ? "all" : val;
+          syncPartnerRatingChips(); renderPartners(); syncMapLayerMode();
+          return;
+        }
+        if (btn.hasAttribute("data-sd-pheart")) {
+          const real = document.getElementById("partnerHeartedToggle");
+          if (real) real.click();
+          return;
+        }
+        if (btn.hasAttribute("data-sd-pws")) {
+          const real = document.getElementById("partnerWhiteSpaceToggle");
+          if (real) real.click();
+          return;
+        }
+        if (btn.hasAttribute("data-sd-pbrand")) {
+          peerBrandFilter = btn.getAttribute("data-sd-pbrand") || "all";
+          renderPeers(); syncMapLayerMode();
+          return;
+        }
+        if (btn.hasAttribute("data-sd-pgold")) { document.getElementById("peerGoldenToggle").click(); return; }
+        if (btn.hasAttribute("data-sd-pnos")) { document.getElementById("peerNoSisleyToggle").click(); return; }
+        if (btn.hasAttribute("data-sd-pov")) { document.getElementById("peerSisleyOverlapToggle").click(); return; }
+        if (btn.hasAttribute("data-sd-pnew")) { document.getElementById("peerNewOnlyToggle").click(); return; }
+        if (btn.hasAttribute("data-sd-mflt")) {
+          marketFilter = btn.getAttribute("data-sd-mflt") || "all";
+          syncMarketFilterChips(); renderMarkets(); syncMapLayerMode();
+          return;
+        }
+        if (btn.hasAttribute("data-sd-mpreset")) {
+          const k = btn.getAttribute("data-sd-mpreset");
+          if (MARKET_PRESETS[k]) {
+            marketWeights = { ...MARKET_PRESETS[k] };
+            syncWeightUI(); renderMarkets(); syncMapLayerMode();
+          }
+          return;
+        }
+        if (btn.hasAttribute("data-sd-scat")) {
+          const k = btn.getAttribute("data-sd-scat");
+          const real = document.querySelector(`.chip[data-filter="${CSS.escape(k)}"]`);
+          if (real) real.click();
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!stickyDockPopoverEl.classList.contains("open")) return;
+        if (!stickyFilterDockEl.contains(e.target)) closeStickyDockPopover();
+      });
+    }
+    if (typeof ResizeObserver !== "undefined" && stickyViewBarEl) {
+      new ResizeObserver(updateStickyViewBarHeightVar).observe(stickyViewBarEl);
+    }
+    updateStickyViewBarHeightVar();
+    window.addEventListener("scroll", updateStickyDualDockScroll, { passive: true });
+    window.addEventListener("resize", () => { updateStickyViewBarHeightVar(); updateStickyDualDockScroll(); }, { passive: true });
+
     // Boot
     const init = loadInitialPlaces();
     places = init.list;
@@ -12299,6 +12905,8 @@ function doPost(e) {
       }
     }
     isRestoringWorkspace = false;
+    updateStickyViewBarHeightVar();
+    renderStickyFilterDock();
 
     const savedContactsPass = sessionStorage.getItem(CONTACTS_SESSION_KEY) || localStorage.getItem(CONTACTS_REMEMBER_KEY);
     if (savedContactsPass) {
