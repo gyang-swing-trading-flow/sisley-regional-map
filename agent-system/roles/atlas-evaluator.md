@@ -9,7 +9,7 @@ surface: Rendered desktop (1280px light/dark) and mobile (390px) views of index.
 drive: python3 scripts/validate_atlas.py && ~/.agents/skills/impeccable/scripts/impeccable detect index.html
 second_round: same
 owner: the user
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 description: Verifies index.html visual polish, mobile ergonomics, zero serif fonts, controls-stay-in-place, and scripted structural checks before publishing.
 ---
 
@@ -60,3 +60,4 @@ Keep one short example of a PASS and one of a FAIL here (taken from real outputs
 
 ## Rules (learned)
 <!-- Approved rules are appended here by the director: - (P-###, YYYY-MM-DD) rule Why: reason -->
+- (P-006, 2026-12-10) Verify every UI change across 1280px, 1560px, and 390px in both Light and Dark modes, checking sibling-view parity (Target Partners vs Peer Radar, Cards vs List, door logos vs contact avatars), zero unstyled modal inputs, intact z-index ladder, truthful 3-state Google Places status, non-destructive Sheet/Contacts merges, zero PII in Git, and same-commit doc sync (PRODUCT.md, DESIGN.md, README.md, STATUS.md, log.md). Why: Turns the 19 build lessons into an explicit multi-viewport, parity, data-safety, and doc-sync gate for atlas-evaluator.

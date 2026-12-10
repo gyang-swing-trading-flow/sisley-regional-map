@@ -8,7 +8,7 @@ ships: yes
 evaluated_by: atlas-evaluator
 wraps: impeccable
 owner: the user
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 description: Owns index.html UI/UX, interactive Leaflet map, filters, KPI cards, mobile ergonomics, and client-side exports for Sisley Atlas Alizés.
 ---
 
@@ -60,3 +60,5 @@ Return to the director:
 
 ## Rules (learned)
 <!-- Approved rules are appended here by the director: - (P-###, YYYY-MM-DD) rule -->
+- (P-004, 2026-12-10) Keep #map pixel-locked on KPI, filter, and Back clicks (show on-map #kpiUpdateAlert above the KPI strip with Scroll to list/matrix, 2-beat gold pulse, Leaflet event isolation, and scroll-down dismiss), keep #stickyFilterDock zero-shift (height: 0; overflow: visible;) with 2-beat dark/light gold flash (prefers-reduced-motion safe), and isolate .map-wrap (isolation: isolate; z-index: 1) strictly below sticky bars < modals < lightboxes < tooltips. Why: Locks in D-001..D-027 map viewport ergonomics, focal alerts, zero-shift sticky dual-dock, and z-index layering for index.html.
+- (P-005, 2026-12-10) Enforce 1-line metadata and max 2-line ellipsized titles with hover tooltips (unclamped in Dossier modals), unified .modal input/select/textarea styling, primary Done/Close after saves/unlocks, 180ms hover peek plus top-layer click Lightbox for loaded avatars and >16px door logos (isolated from List clicks), and sibling parity across Target Partners and Peer Radar (Cards|List, Dossier Stepper, structured Fit/My Pick/G tooltips, multi-select brand filters, and per-user/#view= workspace persistence with 24h search expiry and 0-match Reset). Why: Prevents visual drift, unstyled modal controls, or missing parity between Target Partners and Peer Radar.

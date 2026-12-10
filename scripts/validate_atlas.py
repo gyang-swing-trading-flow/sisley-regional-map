@@ -85,13 +85,51 @@ def main() -> int:
         if required not in html:
             errors.append(f"Missing required brand element: {required}")
 
+    # 8. UI/UX structural invariants (modal input coverage, z-index ladder, line-clamp, reduced motion)
+    if style_match:
+        css = style_match.group(1)
+
+        for selector in (".modal input", ".modal select", ".modal textarea"):
+            if selector not in css:
+                errors.append(f"Missing unified modal control CSS selector: {selector}")
+
+        map_wrap_m = re.search(r"\.map-wrap\s*\{([^}]*)\}", css)
+        if not map_wrap_m or "isolation: isolate" not in map_wrap_m.group(1):
+            errors.append(".map-wrap must declare `isolation: isolate` to contain Leaflet panes")
+
+        def extract_z(selector_re: str, label: str) -> int | None:
+            m = re.search(selector_re + r"\s*\{[^}]*z-index\s*:\s*(\d+)", css)
+            if not m:
+                errors.append(f"Missing explicit z-index for {label}")
+                return None
+            return int(m.group(1))
+
+        z_map = extract_z(r"\.map-wrap", ".map-wrap")
+        z_dock = extract_z(r"\.sticky-filter-dock", ".sticky-filter-dock")
+        z_modal = extract_z(r"\.modal-backdrop", ".modal-backdrop")
+        z_lightbox = extract_z(r"\.contact-lightbox-backdrop", ".contact-lightbox-backdrop")
+        z_tooltip = extract_z(r"\.app-tooltip", ".app-tooltip")
+        z_peek = extract_z(r"\.contact-photo-peek", ".contact-photo-peek")
+        if all(v is not None for v in (z_map, z_dock, z_modal, z_lightbox, z_tooltip, z_peek)):
+            if not (z_map < z_dock < z_modal < z_lightbox < z_tooltip <= z_peek):
+                errors.append(
+                    f"Broken z-index ladder: map={z_map}, dock={z_dock}, modal={z_modal}, "
+                    f"lightbox={z_lightbox}, tooltip={z_tooltip}, peek={z_peek}"
+                )
+
+        if "-webkit-line-clamp: 2" not in css or "-webkit-line-clamp: unset" not in css:
+            errors.append("Missing 2-line title clamp (-webkit-line-clamp: 2) or detail-modal unclamped override")
+
+        if "prefers-reduced-motion" not in css:
+            errors.append("Missing prefers-reduced-motion media query for arrival animations")
+
     if errors:
         print("FAIL: Sisley Atlas Alizes validation failed:")
         for e in errors:
             print(f"  - {e}")
         return 1
 
-    print(f"PASS: index.html ({size:,} bytes) passed all structural, typography, and brand checks.")
+    print(f"PASS: index.html ({size:,} bytes) passed all structural, typography, UI invariant, and brand checks.")
     return 0
 
 

@@ -6,7 +6,7 @@
     "agent-system/bench/atlas-evaluator/baseline-pass/case.md": "b449aae3f446",
     "agent-system/bench/atlas-evaluator/serif-or-whitespace-regression/case.md": "0bdd67928da4",
     "agent-system/checks.md": "be7ead61902e",
-    "agent-system/roles/atlas-evaluator.md": "02afc06a50d5",
-    "scripts/validate_atlas.py": "1a0fa61c78c0"
+    "agent-system/roles/atlas-evaluator.md": "1c2e6be3fcd6",
+    "scripts/validate_atlas.py": "c5d05ca37156"
   }
 }
