@@ -3001,6 +3001,71 @@
       gap: 8px;
       margin: 10px 0;
     }
+    /* ================= WORKSPACE PROFILES & VIEW PERSISTENCE ================= */
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .profile-select {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .profile-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .profile-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .profile-mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .vault-remember-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .vault-remember-row input {
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
     .peer-status-badge {
       display: inline-flex;
       align-items: center;
@@ -3265,6 +3330,16 @@
     </nav>
 
     <div class="sidebar-section">
+      <div class="legend-title">Workspace Profile</div>
+      <div class="profile-bar">
+        <select class="profile-select" id="workspaceProfileSelect" aria-label="Active workspace profile" title="Each profile remembers its own View, Theme, Map zoom, Scoring weights, and Filters across refreshes">
+          <option value="default">Default</option>
+        </select>
+        <button class="profile-mini-btn" id="profileAddBtn" type="button" aria-label="Create new user profile" title="Add a new named user profile (keeps separate saved filters, view, and weights on this device)">+</button>
+        <button class="profile-mini-btn" id="copyViewLinkBtn" type="button" aria-label="Copy shareable view link" title="Copy a 1-tap link to this exact View, Filters, Map zoom, and Weights (ideal for Mac-to-iPhone handoff or WhatsApp)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+        </button>
+      </div>
       <div class="legend-title">Actions</div>
       <div class="sidebar-actions">
         <button class="side-btn full" id="sideAddBtn" type="button" title="Add a new shop, spa, or duty-free location to the map">+ Add Entry</button>
@@ -3287,6 +3362,8 @@
           <div class="sidebar-actions">
             <button class="side-btn full" id="sideSheetBtn" type="button" title="Connect a Google Sheet so edits save automatically across devices">Google Sheet Sync</button>
             <button class="side-btn full" id="sidePlacesKeyBtn" type="button" title="Connect your Google Places API (New) key for instant place autosuggest, phone, website, and Google ratings">Google Places Key</button>
+            <button class="side-btn full" id="resetWorkspaceBtn" type="button" title="Reset only this profile's View, Filters, Map zoom, and Scoring Weights back to defaults (never deletes your places, hearts, or contacts)">Reset Workspace View</button>
+            <button class="side-btn full" id="deleteProfileBtn" type="button" style="display:none" title="Remove this custom workspace profile">Delete Current Profile</button>
             <button class="side-btn" id="exportKmlBtn" type="button" title="Download a KML file you can import directly into Google Maps">Export KML</button>
             <button class="side-btn" id="exportCsvBtn" type="button" title="Download all places as a spreadsheet CSV file">Export CSV</button>
             <button class="side-btn" id="exportJsonBtn" type="button" title="Save a backup file of all current places and edits">Export JSON</button>
@@ -4235,8 +4312,12 @@
           <div class="field-group">
             <label for="contactsPasscodeInput">Contacts Passcode</label>
             <input id="contactsPasscodeInput" name="atlas_contacts_pass" type="password" autocomplete="new-password" data-lpignore="true" placeholder="Enter your Contacts passcode..." />
-            <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Stored only for this browser tab session. Zero personal contacts live in public HTML.</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px">By default, stays unlocked only for this browser tab. Zero personal contacts live in public HTML.</div>
           </div>
+          <label class="vault-remember-row" for="contactsRememberDeviceChk">
+            <input type="checkbox" id="contactsRememberDeviceChk" />
+            <span><strong>Keep unlocked on this personal device</strong> (stays unlocked across page refreshes and browser restarts; do not check on shared computers).</span>
+          </label>
           <div class="geo-status" id="contactsVaultMsg"></div>
         </div>
 
@@ -5217,6 +5298,7 @@ function doPost(e) {
       const mBtn = document.getElementById("mobileThemeLink");
       if (mBtn) mBtn.textContent = theme === "dark" ? "Light" : "Dark";
       updateBasemap();
+      if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
     }
 
     function updateBasemap() {
@@ -5308,7 +5390,10 @@ function doPost(e) {
         setGeoStatus(`Picked coordinates: ${lat}, ${lng}`, false);
         endPickMode(true);
       });
-      map.on("zoomend moveend", syncMapReturnBar);
+      map.on("zoomend moveend", () => {
+        syncMapReturnBar();
+        if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
+      });
 
       rebuildMarkers();
     }
@@ -8109,7 +8194,9 @@ function doPost(e) {
 
       grid.innerHTML = "";
       if (!filtered.length) {
-        grid.innerHTML = `<div class="partner-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px">No target partners match your current filters. Click "Clear Filters" or "+ Add Partner".</div>`;
+        grid.innerHTML = `<div class="partner-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px"><div style="margin-bottom:10px">No target partners match your current filters.</div><button class="btn-secondary" type="button" data-empty-reset-partners="1">Reset Partner Filters</button></div>`;
+        const rb = grid.querySelector("[data-empty-reset-partners]");
+        if (rb) rb.addEventListener("click", resetPartnerFilters);
         return;
       }
 
@@ -8471,6 +8558,7 @@ function doPost(e) {
       document.getElementById("legendPartnerItems").style.display = isPartners ? "block" : "none";
       document.getElementById("legendPeerItems").style.display = isPeers ? "block" : "none";
       renderOnMapLegend();
+      if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
 
       const tocCountAllEl = document.getElementById("tocCountAll");
       if (map) {
@@ -8677,6 +8765,7 @@ function doPost(e) {
         tr.querySelector('[data-mkt-act="locate"]').addEventListener("click", () => focusMarket(item.id));
         tbody.appendChild(tr);
       });
+      if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
     }
 
     function syncWeightUI() {
@@ -8691,6 +8780,7 @@ function doPost(e) {
       positionSliderBadge("wPeers", "wValPeers", `${Math.round((marketWeights.peers / sum) * 100)}%`);
       positionSliderBadge("wAccess", "wValAccess", `${Math.round((marketWeights.access / sum) * 100)}%`);
       positionSliderBadge("wSpace", "wValSpace", `${Math.round((marketWeights.space / sum) * 100)}%`);
+      if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
     }
 
     function syncMarketFilterChips() {
@@ -10893,7 +10983,9 @@ function doPost(e) {
 
       grid.innerHTML = "";
       if (!filtered.length) {
-        grid.innerHTML = `<div class="partner-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px">No verified peer doors match your current filters. Click "Reset All" to view all ${PEER_DOORS.length} doors.</div>`;
+        grid.innerHTML = `<div class="partner-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px"><div style="margin-bottom:10px">No verified peer doors match your current filters.</div><button class="btn-secondary" type="button" data-empty-reset-peers="1">Reset Peer Filters</button></div>`;
+        const rb = grid.querySelector("[data-empty-reset-peers]");
+        if (rb) rb.addEventListener("click", resetPeerFilters);
         return;
       }
 
@@ -11052,6 +11144,7 @@ function doPost(e) {
     // ================= PRIVATE CONTACTS VAULT (PASSCODE-GATED SHEET + LOCAL AES-256) =================
     const CONTACTS_LOCAL_KEY = "sisley_contacts_vault_v1";
     const CONTACTS_SESSION_KEY = "sisley_contacts_pass_session_v1";
+    const CONTACTS_REMEMBER_KEY = "sisley_contacts_pass_remember_v1";
     let contactsUnlocked = false;
     let contactsPasscode = "";
     let contactsSyncMode = "locked"; // "locked" | "sheet" | "local"
@@ -11307,6 +11400,17 @@ function doPost(e) {
       if (bd) bd.classList.remove("open");
     }
 
+    function persistContactsUnlockChoice(cleanPass, silent) {
+      sessionStorage.setItem(CONTACTS_SESSION_KEY, cleanPass);
+      if (silent) return;
+      const remChk = document.getElementById("contactsRememberDeviceChk");
+      if (remChk && remChk.checked) {
+        localStorage.setItem(CONTACTS_REMEMBER_KEY, cleanPass);
+      } else {
+        localStorage.removeItem(CONTACTS_REMEMBER_KEY);
+      }
+    }
+
     async function unlockContactsWithPasscode(pass, silent = false) {
       const msg = document.getElementById("contactsVaultMsg");
       const cleanPass = String(pass || "").trim();
@@ -11329,7 +11433,7 @@ function doPost(e) {
         contactsPasscode = cleanPass;
         contactsUnlocked = true;
         contactsSyncMode = "sheet";
-        sessionStorage.setItem(CONTACTS_SESSION_KEY, cleanPass);
+        persistContactsUnlockChoice(cleanPass, silent);
         try { await saveContactsToLocalVault(cleanPass); } catch (_) {}
         updateContactsVaultButtons();
         renderPartners();
@@ -11356,7 +11460,7 @@ function doPost(e) {
         contactsPasscode = cleanPass;
         contactsUnlocked = true;
         contactsSyncMode = "local";
-        sessionStorage.setItem(CONTACTS_SESSION_KEY, cleanPass);
+        persistContactsUnlockChoice(cleanPass, silent);
         if (!localRes.found) {
           await saveContactsToLocalVault(cleanPass);
         }
@@ -11380,6 +11484,9 @@ function doPost(e) {
       contactsSyncMode = "locked";
       contactsByDoorId = new Map();
       sessionStorage.removeItem(CONTACTS_SESSION_KEY);
+      localStorage.removeItem(CONTACTS_REMEMBER_KEY);
+      const remChk = document.getElementById("contactsRememberDeviceChk");
+      if (remChk) remChk.checked = false;
       updateContactsVaultButtons();
       renderPartners();
       renderPeers();
@@ -11752,6 +11859,365 @@ function doPost(e) {
       }
     });
 
+    // ================= WORKSPACE PROFILES, AUTO-REMEMBER & SHAREABLE VIEW LINK =================
+    const WORKSPACE_PROFILES_KEY = "sisley_ui_profiles_v1";
+    const SEARCH_EXPIRY_MS = 24 * 60 * 60 * 1000;
+    let isRestoringWorkspace = true;
+    let workspaceSaveTimer = null;
+
+    function loadWorkspaceStore() {
+      const fallback = { version: 1, activeProfile: "default", profiles: { default: { name: "Default", state: null } } };
+      try {
+        const raw = localStorage.getItem(WORKSPACE_PROFILES_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || !parsed.profiles || typeof parsed.profiles !== "object") return fallback;
+        if (!parsed.profiles.default) parsed.profiles.default = { name: "Default", state: null };
+        if (!parsed.activeProfile || !parsed.profiles[parsed.activeProfile]) parsed.activeProfile = "default";
+        return parsed;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function writeWorkspaceStore(store) {
+      try {
+        localStorage.setItem(WORKSPACE_PROFILES_KEY, JSON.stringify(store));
+      } catch (_) {}
+    }
+
+    function captureWorkspaceState() {
+      const activeZoomBtn = document.querySelector(".view-btn.active");
+      const pgDet = document.getElementById("partnerGroupsDetails");
+      const pmDet = document.getElementById("peerMatrixDetails");
+      const c = map ? map.getCenter() : null;
+      return {
+        v: 1,
+        savedAt: Date.now(),
+        mapMode,
+        theme: currentTheme,
+        mapCenter: c ? [Number(c.lat.toFixed(4)), Number(c.lng.toFixed(4))] : null,
+        mapZoom: map ? map.getZoom() : null,
+        zoomKey: activeZoomBtn ? (activeZoomBtn.getAttribute("data-view") || "all") : "all",
+        marketFilter,
+        marketWeights: { ...marketWeights },
+        partnerFilter,
+        partnerTerritoryFilter,
+        partnerTypeFilter,
+        partnerRatingFilter,
+        partnerHeartedOnly,
+        partnerWhiteSpaceOnly,
+        partnerHuntPreset,
+        partnerGroupFilter,
+        partnerSortBy,
+        overlayStoresOnPartners,
+        partnerSearchQuery,
+        partnerGroupsOpen: pgDet ? Boolean(pgDet.open) : false,
+        peerBrandFilter,
+        peerTerritoryFilter,
+        peerGoldenOnly,
+        peerNoSisleyOnly,
+        peerSisleyOverlapOnly,
+        peerNewOnly,
+        peerSortBy,
+        peerSearchQuery,
+        peerMatrixOpen: pmDet ? Boolean(pmDet.open) : (window.innerWidth > 720),
+        storeCategories: Array.from(activeFilters),
+        storeSearchQuery: searchQuery
+      };
+    }
+
+    function saveCurrentWorkspaceNow() {
+      if (isRestoringWorkspace) return;
+      const store = loadWorkspaceStore();
+      const pid = store.activeProfile || "default";
+      if (!store.profiles[pid]) store.profiles[pid] = { name: pid === "default" ? "Default" : pid, state: null };
+      store.profiles[pid].state = captureWorkspaceState();
+      writeWorkspaceStore(store);
+    }
+
+    function scheduleSaveWorkspaceState() {
+      if (isRestoringWorkspace) return;
+      if (workspaceSaveTimer) clearTimeout(workspaceSaveTimer);
+      workspaceSaveTimer = setTimeout(() => {
+        workspaceSaveTimer = null;
+        saveCurrentWorkspaceNow();
+      }, 280);
+    }
+
+    function applyWorkspaceState(st, opts = {}) {
+      if (!st || typeof st !== "object") return;
+      const prevGuard = isRestoringWorkspace;
+      isRestoringWorkspace = true;
+      try {
+        const searchExpired = !opts.fromShareLink && st.savedAt && (Date.now() - Number(st.savedAt)) > SEARCH_EXPIRY_MS;
+
+        if (st.theme === "dark" || st.theme === "light") {
+          applyTheme(st.theme);
+        }
+        if (st.marketWeights && typeof st.marketWeights === "object") {
+          const w = st.marketWeights;
+          if ([w.local, w.tourism, w.peers, w.access, w.space].every((n) => Number.isFinite(Number(n)) && Number(n) >= 0)) {
+            marketWeights = {
+              local: Number(w.local),
+              tourism: Number(w.tourism),
+              peers: Number(w.peers),
+              access: Number(w.access),
+              space: Number(w.space)
+            };
+            syncWeightUI();
+          }
+        }
+        if (["all", "whitespace", "top", "priority", "benchmarks"].includes(st.marketFilter)) {
+          marketFilter = st.marketFilter;
+          if (typeof syncMarketFilterChips === "function") syncMarketFilterChips();
+        }
+
+        // Target Partners state
+        if (typeof st.partnerFilter === "string") partnerFilter = st.partnerFilter;
+        if (typeof st.partnerTerritoryFilter === "string") partnerTerritoryFilter = st.partnerTerritoryFilter;
+        if (typeof st.partnerTypeFilter === "string") partnerTypeFilter = st.partnerTypeFilter;
+        if (["all", "5", "4"].includes(st.partnerRatingFilter)) partnerRatingFilter = st.partnerRatingFilter;
+        partnerHeartedOnly = Boolean(st.partnerHeartedOnly);
+        partnerWhiteSpaceOnly = Boolean(st.partnerWhiteSpaceOnly);
+        if (["none", "peer-untapped", "open-slot", "top-spas", "multi-door", "duty-free"].includes(st.partnerHuntPreset)) {
+          partnerHuntPreset = st.partnerHuntPreset;
+        } else {
+          partnerHuntPreset = "none";
+        }
+        partnerGroupFilter = typeof st.partnerGroupFilter === "string" ? st.partnerGroupFilter : "all";
+        if (typeof st.partnerSortBy === "string" && PARTNER_SORT_LABELS[st.partnerSortBy]) {
+          partnerSortBy = st.partnerSortBy;
+        }
+        overlayStoresOnPartners = Boolean(st.overlayStoresOnPartners);
+        partnerSearchQuery = searchExpired ? "" : String(st.partnerSearchQuery || "");
+
+        const pInp = document.getElementById("partnerSearchInput");
+        if (pInp) pInp.value = partnerSearchQuery;
+        const pClr = document.getElementById("partnerSearchClearBtn");
+        if (pClr) pClr.classList.toggle("visible", partnerSearchQuery.length > 0);
+        const pSort = document.getElementById("partnerSortSelect");
+        if (pSort) pSort.value = partnerSortBy;
+        const pWs = document.getElementById("partnerWhiteSpaceToggle");
+        if (pWs) pWs.setAttribute("aria-pressed", String(partnerWhiteSpaceOnly));
+        const pHt = document.getElementById("partnerHeartedToggle");
+        if (pHt) pHt.setAttribute("aria-pressed", String(partnerHeartedOnly));
+        const ovBtn = document.getElementById("overlayStoresToggle");
+        if (ovBtn) ovBtn.setAttribute("aria-pressed", String(overlayStoresOnPartners));
+        const pgDet = document.getElementById("partnerGroupsDetails");
+        if (pgDet && typeof st.partnerGroupsOpen === "boolean") pgDet.open = st.partnerGroupsOpen;
+        syncPartnerFilterChips();
+        syncPartnerTypeChips();
+        syncPartnerRatingChips();
+        syncHuntPresetChips();
+
+        // Peer Radar state
+        peerBrandFilter = typeof st.peerBrandFilter === "string" ? st.peerBrandFilter : "all";
+        peerTerritoryFilter = typeof st.peerTerritoryFilter === "string" ? st.peerTerritoryFilter : "all";
+        peerGoldenOnly = Boolean(st.peerGoldenOnly);
+        peerNoSisleyOnly = Boolean(st.peerNoSisleyOnly);
+        peerSisleyOverlapOnly = Boolean(st.peerSisleyOverlapOnly);
+        peerNewOnly = Boolean(st.peerNewOnly);
+        if (["overlap", "gRating", "gReviews", "index", "territory"].includes(st.peerSortBy)) {
+          peerSortBy = st.peerSortBy;
+        }
+        peerSearchQuery = searchExpired ? "" : String(st.peerSearchQuery || "");
+
+        const prInp = document.getElementById("peerSearchInput");
+        if (prInp) prInp.value = peerSearchQuery;
+        const prClr = document.getElementById("peerSearchClearBtn");
+        if (prClr) prClr.classList.toggle("visible", peerSearchQuery.length > 0);
+        const prSort = document.getElementById("peerSortSelect");
+        if (prSort) prSort.value = peerSortBy;
+        const prG = document.getElementById("peerGoldenToggle");
+        if (prG) prG.setAttribute("aria-pressed", String(peerGoldenOnly));
+        const prNS = document.getElementById("peerNoSisleyToggle");
+        if (prNS) prNS.setAttribute("aria-pressed", String(peerNoSisleyOnly));
+        const prOV = document.getElementById("peerSisleyOverlapToggle");
+        if (prOV) prOV.setAttribute("aria-pressed", String(peerSisleyOverlapOnly));
+        const prNew = document.getElementById("peerNewOnlyToggle");
+        if (prNew) prNew.setAttribute("aria-pressed", String(peerNewOnly));
+        const pmDet = document.getElementById("peerMatrixDetails");
+        if (pmDet && typeof st.peerMatrixOpen === "boolean") pmDet.open = st.peerMatrixOpen;
+
+        // Store Map state
+        if (Array.isArray(st.storeCategories) && st.storeCategories.length) {
+          activeFilters.clear();
+          st.storeCategories.forEach((k) => {
+            if (["official", "retail", "dutyfree", "verify", "gap"].includes(k)) activeFilters.add(k);
+          });
+          if (!activeFilters.size) ["official", "retail", "dutyfree", "verify", "gap"].forEach((k) => activeFilters.add(k));
+          document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
+            btn.setAttribute("aria-pressed", String(activeFilters.has(btn.getAttribute("data-filter"))));
+          });
+        }
+        searchQuery = searchExpired ? "" : String(st.storeSearchQuery || "");
+        const sInp = document.getElementById("searchInput");
+        if (sInp) sInp.value = searchQuery;
+
+        // Active View tab
+        if (["markets", "partners", "peers", "stores"].includes(st.mapMode)) {
+          mapMode = st.mapMode;
+        }
+
+        renderTables();
+        renderMarkets();
+        renderPartners();
+        renderPeers();
+        syncMapLayerMode();
+
+        // Map viewport instant restore (zero animation jerk!)
+        if (map && Array.isArray(st.mapCenter) && st.mapCenter.length === 2 && Number.isFinite(st.mapZoom)) {
+          const [lat, lng] = st.mapCenter;
+          if (Math.abs(lat) <= 85 && Math.abs(lng) <= 180) {
+            map.setView([lat, lng], st.mapZoom, { animate: false });
+          }
+        }
+        if (typeof st.zoomKey === "string") {
+          document.querySelectorAll(".view-btn").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-view") === st.zoomKey);
+          });
+        }
+        syncMapReturnBar();
+        updateScrollSpy();
+      } finally {
+        isRestoringWorkspace = prevGuard;
+      }
+    }
+
+    function syncWorkspaceProfileUI() {
+      const store = loadWorkspaceStore();
+      const sel = document.getElementById("workspaceProfileSelect");
+      const delBtn = document.getElementById("deleteProfileBtn");
+      if (sel) {
+        sel.innerHTML = Object.keys(store.profiles).map((pid) => {
+          const nm = (store.profiles[pid] && store.profiles[pid].name) || pid;
+          return `<option value="${esc(pid)}"${pid === store.activeProfile ? " selected" : ""}>${esc(nm)}</option>`;
+        }).join("");
+      }
+      if (delBtn) {
+        delBtn.style.display = store.activeProfile !== "default" ? "inline-flex" : "none";
+      }
+    }
+
+    function resetWorkspaceViewOnly() {
+      isRestoringWorkspace = true;
+      try {
+        marketWeights = { ...MARKET_PRESETS.balanced };
+        syncWeightUI();
+        marketFilter = "all";
+        if (typeof syncMarketFilterChips === "function") syncMarketFilterChips();
+        activeFilters.clear();
+        ["official", "retail", "dutyfree", "verify", "gap"].forEach((k) => activeFilters.add(k));
+        document.querySelectorAll(".chip[data-filter]").forEach((btn) => btn.setAttribute("aria-pressed", "true"));
+        searchQuery = "";
+        const sInp = document.getElementById("searchInput");
+        if (sInp) sInp.value = "";
+        resetPartnerFilters();
+        resetPeerFilters();
+        overlayStoresOnPartners = false;
+        const ovBtn = document.getElementById("overlayStoresToggle");
+        if (ovBtn) ovBtn.setAttribute("aria-pressed", "false");
+        const pgDet = document.getElementById("partnerGroupsDetails");
+        if (pgDet) pgDet.open = false;
+        const pmDet = document.getElementById("peerMatrixDetails");
+        if (pmDet) pmDet.open = window.innerWidth > 720;
+        mapMode = "markets";
+        renderTables();
+        renderMarkets();
+        syncMapLayerMode();
+        if (map) map.setView(VIEWS.all.center, VIEWS.all.zoom, { animate: false });
+        document.querySelectorAll(".view-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-view") === "all"));
+        syncMapReturnBar();
+      } finally {
+        isRestoringWorkspace = false;
+      }
+      saveCurrentWorkspaceNow();
+      showToast("Workspace view & filters reset (your places, hearts & contacts are safe)", false);
+    }
+
+    function encodeShareViewHash(state) {
+      const compact = { ...state };
+      delete compact.savedAt;
+      const bytes = new TextEncoder().encode(JSON.stringify(compact));
+      return bytesToB64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeShareViewHash(hashStr) {
+      if (!hashStr || !hashStr.startsWith("#view=")) return null;
+      try {
+        let b64 = hashStr.slice(6).replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const jsonStr = new TextDecoder().decode(b64ToBytes(b64));
+        const obj = JSON.parse(jsonStr);
+        return (obj && typeof obj === "object") ? obj : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    document.getElementById("workspaceProfileSelect").addEventListener("change", (e) => {
+      saveCurrentWorkspaceNow();
+      const nextId = e.target.value || "default";
+      const store = loadWorkspaceStore();
+      if (!store.profiles[nextId]) return;
+      store.activeProfile = nextId;
+      writeWorkspaceStore(store);
+      syncWorkspaceProfileUI();
+      if (store.profiles[nextId].state) {
+        applyWorkspaceState(store.profiles[nextId].state);
+      } else {
+        resetWorkspaceViewOnly();
+      }
+      showToast(`Switched to profile: ${store.profiles[nextId].name}`, false);
+    });
+
+    document.getElementById("profileAddBtn").addEventListener("click", () => {
+      const name = window.prompt("New user profile name (e.g. Guy, Marie, Team):");
+      if (!name || !name.trim()) return;
+      const clean = name.trim().slice(0, 24);
+      const id = "u_" + clean.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + "_" + String(Date.now()).slice(-3);
+      saveCurrentWorkspaceNow();
+      const store = loadWorkspaceStore();
+      store.profiles[id] = { name: clean, state: captureWorkspaceState() };
+      store.activeProfile = id;
+      writeWorkspaceStore(store);
+      syncWorkspaceProfileUI();
+      showToast(`Created workspace profile "${clean}"`, false);
+    });
+
+    document.getElementById("deleteProfileBtn").addEventListener("click", () => {
+      const store = loadWorkspaceStore();
+      const pid = store.activeProfile;
+      if (!pid || pid === "default") return;
+      const nm = (store.profiles[pid] && store.profiles[pid].name) || pid;
+      delete store.profiles[pid];
+      store.activeProfile = "default";
+      writeWorkspaceStore(store);
+      syncWorkspaceProfileUI();
+      if (store.profiles.default && store.profiles.default.state) {
+        applyWorkspaceState(store.profiles.default.state);
+      }
+      showToast(`Removed profile "${nm}"`, false);
+    });
+
+    document.getElementById("copyViewLinkBtn").addEventListener("click", async () => {
+      const encoded = encodeShareViewHash(captureWorkspaceState());
+      const base = `${location.origin}${location.pathname}`;
+      const url = `${base}#view=${encoded}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Copied 1-tap View Link (open on iPhone or share via WhatsApp)", false);
+      } catch (_) {
+        window.prompt("Copy this 1-tap View Link:", url);
+      }
+    });
+
+    document.getElementById("resetWorkspaceBtn").addEventListener("click", resetWorkspaceViewOnly);
+    const pgDetEl = document.getElementById("partnerGroupsDetails");
+    if (pgDetEl) pgDetEl.addEventListener("toggle", scheduleSaveWorkspaceState);
+    if (peerMatrixDetailsEl) peerMatrixDetailsEl.addEventListener("toggle", scheduleSaveWorkspaceState);
+
     // Boot
     const init = loadInitialPlaces();
     places = init.list;
@@ -11769,9 +12235,24 @@ function doPost(e) {
     syncMapLayerMode();
     syncMapReturnBar();
     updateScrollSpy();
-    const savedSessionPass = sessionStorage.getItem(CONTACTS_SESSION_KEY);
-    if (savedSessionPass) {
-      unlockContactsWithPasscode(savedSessionPass, true);
+    syncWorkspaceProfileUI();
+
+    const sharedViewObj = decodeShareViewHash(location.hash);
+    if (sharedViewObj) {
+      applyWorkspaceState(sharedViewObj, { fromShareLink: true });
+      showToast("Loaded shared view configuration", false);
+    } else {
+      const bootStore = loadWorkspaceStore();
+      const activeProf = bootStore.profiles[bootStore.activeProfile];
+      if (activeProf && activeProf.state) {
+        applyWorkspaceState(activeProf.state);
+      }
+    }
+    isRestoringWorkspace = false;
+
+    const savedContactsPass = sessionStorage.getItem(CONTACTS_SESSION_KEY) || localStorage.getItem(CONTACTS_REMEMBER_KEY);
+    if (savedContactsPass) {
+      unlockContactsWithPasscode(savedContactsPass, true);
     }
 
     if (init.fromShareLink) {
