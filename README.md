@@ -9,6 +9,7 @@ Interactive regional expansion atlas for Sisley Paris across the Caribbean, Cent
 ## Views Included
 - **Market Potential (default):** 32 territories indexed to the Martinique and Guadeloupe average (`MQ/GP = 100`), with 4 strategy presets, customizable scoring weights, editable status/field notes, and quick jump to each territory's target partners.
 - **Target Partners:** 150 curated B2B prospects (5 per expansion territory across 30 territories) with official website links, 149/150 backfilled Google Ratings + review counts and 145 phone numbers, 1 to 5 star Analyst Fit ratings, live 1 to 5 heart user ratings, inline outreach stages, active filter highlights, structured visual tooltips on `Fit`, `My Pick`, and `G` signals, and WhatsApp / printable 1-page PDF shortlist export.
+- **Peer Radar (4th View):** 45 verified authorized doors across 20 territories for Sisley's Top 8 ultra-prestige peers (`La Prairie`, `La Mer`, `Guerlain`, `Valmont`, `Clé de Peau Beauté`, `Biologique Recherche`, `Natura Bissé`, `Augustinus Bader`), with a Golden Doors map layer, collapsible **Territory x Peer Brand Matrix**, and 1-click `+ Add to Target Partners` promotion. Full 24-brand rubric lives in `PEER_COMPETITORS.md`.
 - **Store Map:** 44 existing Sisley Paris boutiques, spas, authorized retailers, airport duty-free counters, and no-store coverage gaps, with live Add/Edit/Delete, Google Places API (New) Quick Lookup + Google Maps URL parser, Territory autosuggest, map pin picker, and KML/CSV/JSON exports.
 
 ## Data & Sync Notes for Agents

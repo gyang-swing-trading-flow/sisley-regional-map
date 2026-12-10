@@ -1740,6 +1740,7 @@
       opacity: 0.75;
       pointer-events: none;
     }
+    .tab-short { display: none; }
     .mode-panel-hidden { display: none !important; }
 
     .market-controls {
@@ -2526,6 +2527,160 @@
       align-items: center;
       justify-content: space-between;
     }
+    /* View #4: Peer Radar (Top 8 Competitor Stockists & Territory x Brand Matrix) */
+    .peer-brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin: 2px 0 4px;
+    }
+    .peer-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .peer-brand-pill .pb-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .peer-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .peer-status-badge.golden {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(15, 138, 101, 0.34);
+    }
+    .peer-status-badge.new-disc {
+      background: rgba(124, 58, 237, 0.14);
+      color: var(--c-verify);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+    }
+    .peer-status-badge.in-targets {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(138, 93, 14, 0.32);
+    }
+    .peer-status-badge.active-sisley {
+      background: rgba(37, 99, 235, 0.14);
+      color: var(--c-dutyfree);
+      border: 1px solid rgba(37, 99, 235, 0.3);
+    }
+    .peer-matrix-details {
+      margin-bottom: 14px;
+    }
+    .peer-matrix-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .peer-matrix-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .peer-matrix-table th,
+    .peer-matrix-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .peer-matrix-table th:first-child,
+    .peer-matrix-table td:first-child {
+      text-align: left;
+      padding-left: 11px;
+      font-weight: 700;
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 2;
+    }
+    .peer-matrix-table thead th {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+    }
+    .peer-matrix-table thead th:first-child { background: var(--surface-alt); }
+    .peer-matrix-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .peer-matrix-table tbody tr:hover td { background: var(--surface-alt); }
+    .peer-matrix-table tbody tr.pm-selected td { background: var(--accent-soft); }
+    .pm-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .pm-num.hit { background: var(--accent-soft); color: var(--accent); }
+    .pm-num.golden { background: var(--ok-soft); color: var(--ok); }
+    .pm-num.sisley-on { background: rgba(37, 99, 235, 0.15); color: var(--c-dutyfree); }
+    .pm-num.sisley-zero { background: var(--ok-soft); color: var(--ok); }
+    .pm-dot-zero { color: var(--border); font-weight: 600; }
+    .peer-promote-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(15, 138, 101, 0.38);
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .peer-promote-btn:hover {
+      background: var(--ok);
+      color: #ffffff;
+      border-color: var(--ok);
+    }
+    .peer-promote-btn.linked {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .peer-promote-btn.linked:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
     .shortlist-preview-box {
       width: 100%;
       min-height: 230px;
@@ -2610,7 +2765,10 @@
       .mobile-filter-toggle { display: flex; }
       .partner-filters-body.mobile-collapsed { display: none; }
       .mode-switch { width: 100%; }
-      .mode-btn { flex: 1 1 auto; justify-content: center; padding: 6px 8px; font-size: 11.5px; gap: 4px; }
+      .mode-btn { flex: 1 1 0; justify-content: center; padding: 6px 5px; font-size: 11px; gap: 3px; }
+      .mode-btn svg { width: 12px; height: 12px; }
+      .tab-full { display: none; }
+      .tab-short { display: inline; }
       .form-grid { grid-template-columns: 1fr; }
       .table-wrap { overflow-x: visible; background: transparent; border: none; box-shadow: none; }
       table { min-width: 0; display: block; }
@@ -2652,6 +2810,7 @@
       <a class="toc-link active" href="#sec-map"><span id="tocMapLabel">Market Map</span><span class="toc-count" id="tocCountAll">32</span></a>
       <a class="toc-link" href="#sec-markets"><span>Market Potential</span><span class="toc-count" id="tocCountMarkets">32</span></a>
       <a class="toc-link" href="#sec-partners"><span>Target Partners</span><span class="toc-count" id="tocCountPartners">150</span></a>
+      <a class="toc-link" href="#sec-peers"><span>Peer Radar</span><span class="toc-count" id="tocCountPeers">42</span></a>
       <a class="toc-link" href="#sec-caribbean"><span>Caribbean &amp; West Indies</span><span class="toc-count" id="tocCountCaribbean">19</span></a>
       <a class="toc-link" href="#sec-central"><span>Central America</span><span class="toc-count" id="tocCountCentral">2</span></a>
       <a class="toc-link" href="#sec-south"><span>Northern South America</span><span class="toc-count" id="tocCountSouth">10</span></a>
@@ -2713,6 +2872,11 @@
         <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> In Talks</div>
         <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Partnered</div>
       </div>
+      <div id="legendPeerItems" style="display:none">
+        <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Golden Door (2+ Peers, No Sisley)</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c-official)"></span> 1 Peer Door (No Sisley)</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Sisley + Peer Door</div>
+      </div>
       <button class="side-btn full" id="themeToggle" type="button" style="margin-top:4px" title="Switch between light and dark map colors">Switch to Dark Mode</button>
     </div>
   </aside>
@@ -2733,6 +2897,7 @@
       <a href="#sec-map" class="active">Map</a>
       <a href="#sec-markets">Markets</a>
       <a href="#sec-partners">Partners</a>
+      <a href="#sec-peers">Peers</a>
       <a href="#sec-caribbean">Caribbean</a>
       <a href="#sec-central">Central America</a>
       <a href="#sec-south">N. South America</a>
@@ -2774,15 +2939,19 @@
             <div class="mode-switch" role="tablist" aria-label="Map view mode">
               <button class="mode-btn active" id="modeMarketsBtn" data-map-mode="markets" type="button" title="Show territory wealth and Sisley expansion potential bubbles indexed to Martinique and Guadeloupe = 100">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
-                Market Potential
+                <span class="tab-full">Market Potential</span><span class="tab-short">Markets</span>
               </button>
               <button class="mode-btn" id="modePartnersBtn" data-map-mode="partners" type="button" title="Show prospective luxury perfumeries, malls, and 5-star hotel spas to pitch in untapped markets">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.5"></circle></svg>
-                Target Partners
+                <span class="tab-full">Target Partners</span><span class="tab-short">Partners</span>
+              </button>
+              <button class="mode-btn" id="modePeersBtn" data-map-mode="peers" type="button" title="Show verified stockists and 5-star spas carrying Sisley's Top 8 ultra-prestige peer brands (La Prairie, La Mer, Guerlain, Valmont, Cle de Peau, Biologique Recherche, Natura Bisse, Augustinus Bader)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <span class="tab-full">Peer Radar</span><span class="tab-short">Peers</span>
               </button>
               <button class="mode-btn" id="modeStoresBtn" data-map-mode="stores" type="button" title="Show individual existing Sisley stores, spas, duty-free counters, and coverage gaps">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                Store Map
+                <span class="tab-full">Store Map</span><span class="tab-short">Stores</span>
               </button>
             </div>
             <span class="visible-readout" id="visibleReadout">Showing 32 of 32 markets</span>
@@ -3084,6 +3253,86 @@
       </div>
 
       <div class="partners-grid" id="partnersGrid"></div>
+    </section>
+
+    <!-- Section 3b: Peer Radar (Top 8 Ultra-Prestige Competitors & Territory x Brand Matrix) -->
+    <section id="sec-peers" class="dir-section mode-panel-hidden">
+      <div class="section-head">
+        <div>
+          <h2>Peer Radar: Top 8 Luxury Competitors</h2>
+          <span class="section-note">Verified authorized doors carrying Sisley's Top 8 ultra-prestige skincare &amp; spa peers (La Prairie, La Mer, Guerlain, Valmont, Cl&eacute; de Peau, Biologique Recherche, Natura Biss&eacute;, Augustinus Bader). Promote any new discovery to Target Partners in 1 click.</span>
+        </div>
+      </div>
+
+      <div class="market-controls">
+        <button class="mobile-filter-toggle" id="peerFiltersToggleBtn" type="button" aria-expanded="false" aria-controls="peerFiltersBody" title="Show or hide Peer Radar search, territory, brand, and overlap filters">
+          <span class="adv-summary-label">
+            <svg class="adv-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+            <span>Peer Filters &amp; Sort</span>
+            <span class="mobile-filter-badge" id="peerMobileFilterBadge" style="display:none">0 active</span>
+          </span>
+          <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+
+        <div class="partner-filters-body mobile-collapsed" id="peerFiltersBody">
+          <div class="partner-filter-grid">
+            <div class="search-wrap" id="peerSearchWrap" style="max-width:none">
+              <input class="search-input" id="peerSearchInput" type="search" placeholder="Search peer door, brand, spa, island..." autocomplete="off" />
+              <button class="search-clear" id="peerSearchClearBtn" type="button" aria-label="Clear peer search" title="Clear peer search">&times;</button>
+            </div>
+            <select class="partner-select" id="peerTerritoryFilter" aria-label="Filter peer doors by territory" title="Filter Peer Radar map and cards to one territory">
+              <option value="all">All Territories</option>
+            </select>
+            <select class="partner-select" id="peerSortSelect" aria-label="Sort peer doors" title="Change sort order of verified peer doors">
+              <option value="overlap">Sort: Golden Doors (Most Peers First)</option>
+              <option value="gRating">Sort: Google Rating (High to Low)</option>
+              <option value="gReviews">Sort: Google Reviews (Foot Traffic)</option>
+              <option value="index">Sort: Territory Market Index</option>
+              <option value="territory">Sort: Territory (A to Z)</option>
+            </select>
+            <button class="partner-quick-reset" id="peerQuickResetBtn" type="button" disabled title="Peer Radar filters are at defaults">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+              <span id="peerQuickResetLabel">Reset</span>
+            </button>
+          </div>
+
+          <div class="control-row" role="group" aria-label="Filter by peer brand" id="peerBrandChipsRow">
+            <span class="row-label">Peer</span>
+          </div>
+
+          <div class="control-row" role="group" aria-label="Quick focus filters for peer doors">
+            <span class="row-label">Focus</span>
+            <button class="chip" id="peerGoldenToggle" aria-pressed="false" type="button" title="Show only Golden Doors carrying 2+ ultra-prestige peers with zero Sisley presence">Golden Doors (2+ Peers, No Sisley)</button>
+            <button class="chip" id="peerNoSisleyToggle" aria-pressed="false" type="button" title="Hide doors that already carry Sisley Paris">No Sisley Yet</button>
+            <button class="chip" id="peerNewOnlyToggle" aria-pressed="false" type="button" title="Show only newly discovered peer doors not yet added to your Target Partners list">New Discoveries Only</button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--border)">
+          <span class="partner-readout" id="peerListReadout">Showing 42 verified peer doors</span>
+          <button class="side-btn" id="peerClearFiltersBtn" type="button" style="display:none;padding:4px 10px" title="Reset all Peer Radar filters">Reset All</button>
+        </div>
+      </div>
+
+      <details class="adv-details peer-matrix-details" id="peerMatrixDetails">
+        <summary title="Expand or collapse the Territory x Brand coverage matrix showing competitor door counts vs Sisley doors per territory">
+          <span class="adv-summary-label">
+            <svg class="adv-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+            <span>Territory &times; Peer Brand Coverage Matrix (click any row to filter)</span>
+          </span>
+          <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </summary>
+        <div class="adv-body">
+          <div class="peer-matrix-wrap">
+            <table class="peer-matrix-table" id="peerMatrixTable">
+              <thead id="peerMatrixHead"></thead>
+              <tbody id="peerMatrixBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <div class="partners-grid" id="peersGrid"></div>
     </section>
 
     <!-- Section 2: Caribbean & West Indies -->
@@ -4637,6 +4886,8 @@ function doPost(e) {
       rebuildMarketMarkers();
       renderPartners();
       rebuildPartnerMarkers();
+      if (typeof renderPeers === "function") renderPeers();
+      if (typeof rebuildPeerMarkers === "function") rebuildPeerMarkers();
       syncMapLayerMode();
     }
 
@@ -5801,6 +6052,7 @@ function doPost(e) {
         const targetId = href.slice(1);
         if (targetId === "sec-markets" && mapMode !== "markets") setMapMode("markets");
         else if (targetId === "sec-partners" && mapMode !== "partners") setMapMode("partners");
+        else if (targetId === "sec-peers" && mapMode !== "peers") setMapMode("peers");
         else if (["sec-caribbean", "sec-central", "sec-south", "sec-gaps"].includes(targetId) && mapMode !== "stores") setMapMode("stores");
         const el = document.getElementById(targetId);
         if (el) {
@@ -5866,8 +6118,9 @@ function doPost(e) {
     let partnerFilter = "all"; // "all" | "To Research" | "Contacted" | "In Talks" | "Partnered"
     let overlayStoresOnPartners = false;
     let marketWeights = { ...MARKET_PRESETS.balanced };
-    const marketMarkersById = new Map();
-    const partnerMarkersById = new Map();
+      const marketMarkersById = new Map();
+      const partnerMarkersById = new Map();
+      const peerMarkersById = new Map();
 
     // ================= OPTION B: MARKET META (Status, Field Notes & Score Overrides) =================
     const marketBackdrop = document.getElementById("marketModalBackdrop");
@@ -7232,6 +7485,13 @@ function doPost(e) {
           <div class="map-legend-row"><span class="dot" style="background:var(--c-dutyfree)"></span> In Talks</div>
           <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Partnered</div>
         `;
+      } else if (mapMode === "peers") {
+        titleEl.textContent = "Peer Radar";
+        itemsEl.innerHTML = `
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Golden Door (2+ Peers, No Sisley)</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-official)"></span> 1 Peer Door (No Sisley)</div>
+          <div class="map-legend-row"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Sisley + Peer Door</div>
+        `;
       } else {
         titleEl.textContent = "Store Pins";
         itemsEl.innerHTML = `
@@ -7247,10 +7507,12 @@ function doPost(e) {
     function syncMapLayerMode() {
       const isMarkets = mapMode === "markets";
       const isPartners = mapMode === "partners";
+      const isPeers = mapMode === "peers";
       const isStores = mapMode === "stores";
 
       document.getElementById("modeMarketsBtn").classList.toggle("active", isMarkets);
       document.getElementById("modePartnersBtn").classList.toggle("active", isPartners);
+      document.getElementById("modePeersBtn").classList.toggle("active", isPeers);
       document.getElementById("modeStoresBtn").classList.toggle("active", isStores);
 
       document.getElementById("storeSearchRow").classList.toggle("mode-panel-hidden", !isStores);
@@ -7259,6 +7521,7 @@ function doPost(e) {
       // Sync the directory section directly below the map with the active View tab
       document.getElementById("sec-markets").classList.toggle("mode-panel-hidden", !isMarkets);
       document.getElementById("sec-partners").classList.toggle("mode-panel-hidden", !isPartners);
+      document.getElementById("sec-peers").classList.toggle("mode-panel-hidden", !isPeers);
       ["sec-caribbean", "sec-central", "sec-south", "sec-gaps"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("mode-panel-hidden", !isStores);
@@ -7266,14 +7529,15 @@ function doPost(e) {
 
       document.getElementById("sidebarLegendTitle").textContent = isMarkets
         ? "Market Potential Legend"
-        : (isPartners ? "Partner Stage Legend" : "Pin Legend");
+        : (isPartners ? "Partner Stage Legend" : (isPeers ? "Peer Radar Legend" : "Pin Legend"));
       const tocMapLabel = document.getElementById("tocMapLabel");
       if (tocMapLabel) {
-        tocMapLabel.textContent = isMarkets ? "Market Map" : (isPartners ? "Partner Map" : "Store Map");
+        tocMapLabel.textContent = isMarkets ? "Market Map" : (isPartners ? "Partner Map" : (isPeers ? "Peer Radar Map" : "Store Map"));
       }
       document.getElementById("legendStoreItems").style.display = isStores ? "block" : "none";
       document.getElementById("legendMarketItems").style.display = isMarkets ? "block" : "none";
       document.getElementById("legendPartnerItems").style.display = isPartners ? "block" : "none";
+      document.getElementById("legendPeerItems").style.display = isPeers ? "block" : "none";
       renderOnMapLegend();
 
       const tocCountAllEl = document.getElementById("tocCountAll");
@@ -7281,6 +7545,7 @@ function doPost(e) {
         if (isMarkets) {
           markersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           partnerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+          peerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           let shown = 0;
           marketMarkersById.forEach(({ marker, data }) => {
             if (marketMatchesFilter(data)) {
@@ -7294,6 +7559,7 @@ function doPost(e) {
           if (tocCountAllEl) tocCountAllEl.textContent = shown;
         } else if (isPartners) {
           marketMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+          peerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           markersById.forEach(({ marker, data }) => {
             if (overlayStoresOnPartners && data.category !== "gap") {
               marker.setStyle({ opacity: 0.45, fillOpacity: 0.32 });
@@ -7315,14 +7581,32 @@ function doPost(e) {
           });
           document.getElementById("visibleReadout").textContent = `Showing ${shown} of ${totalPartners} target partners`;
           if (tocCountAllEl) tocCountAllEl.textContent = shown;
+        } else if (isPeers) {
+          marketMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+          partnerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+          markersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+          let shown = 0;
+          const totalPeers = typeof PEER_DOORS !== "undefined" ? PEER_DOORS.length : 0;
+          peerMarkersById.forEach(({ marker, data }) => {
+            if (typeof peerMatchesAllFilters === "function" && peerMatchesAllFilters(data)) {
+              if (!map.hasLayer(marker)) marker.addTo(map);
+              shown++;
+            } else if (map.hasLayer(marker)) {
+              map.removeLayer(marker);
+            }
+          });
+          document.getElementById("visibleReadout").textContent = `Showing ${shown} of ${totalPeers} verified peer doors`;
+          if (tocCountAllEl) tocCountAllEl.textContent = shown;
         } else {
           marketMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           partnerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+          peerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           refreshVisibility();
         }
       } else if (tocCountAllEl) {
         if (isMarkets) tocCountAllEl.textContent = evaluateMarkets().scored.filter(marketMatchesFilter).length;
         else if (isPartners) tocCountAllEl.textContent = places.filter(isPartnerPlace).filter((p) => partnerMatchesAllFilters(p, evaluateMarkets().scored)).length;
+        else if (isPeers && typeof PEER_DOORS !== "undefined") tocCountAllEl.textContent = PEER_DOORS.filter((d) => typeof peerMatchesAllFilters === "function" ? peerMatchesAllFilters(d) : true).length;
         else tocCountAllEl.textContent = places.filter(isStorePlace).filter(matchesFilters).length;
       }
       renderStatsStrip();
@@ -7654,6 +7938,83 @@ function doPost(e) {
             }
           }
         ];
+      } else if (mapMode === "peers") {
+        const allPeers = typeof PEER_DOORS !== "undefined" ? PEER_DOORS : [];
+        const goldenCount = allPeers.filter((d) => d.brands.length >= 2 && !d.hasSisley).length;
+        const newDiscCount = allPeers.filter((d) => typeof getPeerDoorStatus === "function" && getPeerDoorStatus(d).kind === "new").length;
+        const noSisleyCount = allPeers.filter((d) => !d.hasSisley).length;
+        const terrCovered = new Set(allPeers.map((d) => d.territory)).size;
+        cards = [
+          {
+            num: goldenCount,
+            label: "Golden Doors (2+ Peers)",
+            color: "var(--c-retail)",
+            bgIcon: KPI_BG_ICONS.star,
+            btnLabel: peerGoldenOnly ? "Showing golden" : "Show golden",
+            btnIcon: BTN_ICON_FILTER,
+            isActive: peerGoldenOnly,
+            tip: "Show verified doors carrying 2 or more ultra-prestige peers with zero Sisley presence (tap again to show all)",
+            onClick: () => {
+              peerGoldenOnly = !peerGoldenOnly;
+              const b = document.getElementById("peerGoldenToggle");
+              if (b) b.setAttribute("aria-pressed", String(peerGoldenOnly));
+              renderPeers();
+              syncMapLayerMode();
+              document.getElementById("sec-peers").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          },
+          {
+            num: newDiscCount,
+            label: "New B2B Discoveries",
+            color: "var(--c-verify)",
+            bgIcon: KPI_BG_ICONS.sparkle,
+            btnLabel: peerNewOnly ? "Showing new" : "Show new",
+            btnIcon: BTN_ICON_FILTER,
+            isActive: peerNewOnly,
+            tip: "Show verified peer doors not yet in your Target Partners list so you can promote them in 1 click (tap again to show all)",
+            onClick: () => {
+              peerNewOnly = !peerNewOnly;
+              const b = document.getElementById("peerNewOnlyToggle");
+              if (b) b.setAttribute("aria-pressed", String(peerNewOnly));
+              renderPeers();
+              syncMapLayerMode();
+              document.getElementById("sec-peers").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          },
+          {
+            num: noSisleyCount,
+            label: "No-Sisley Peer Doors",
+            color: "var(--c-official)",
+            bgIcon: KPI_BG_ICONS.target,
+            btnLabel: peerNoSisleyOnly ? "Hiding Sisley" : "No Sisley only",
+            btnIcon: BTN_ICON_FILTER,
+            isActive: peerNoSisleyOnly,
+            tip: "Filter out doors where Sisley already has a counter and show only open competitor doors (tap again to show all)",
+            onClick: () => {
+              peerNoSisleyOnly = !peerNoSisleyOnly;
+              const b = document.getElementById("peerNoSisleyToggle");
+              if (b) b.setAttribute("aria-pressed", String(peerNoSisleyOnly));
+              renderPeers();
+              syncMapLayerMode();
+              document.getElementById("sec-peers").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          },
+          {
+            num: terrCovered,
+            label: "Territories Mapped (8 Peers)",
+            color: "var(--c-dutyfree)",
+            bgIcon: KPI_BG_ICONS.globe,
+            btnLabel: "Open matrix",
+            btnIcon: BTN_ICON_TREND,
+            isActive: false,
+            tip: "Expand the Territory x Peer Brand coverage matrix below",
+            onClick: () => {
+              const det = document.getElementById("peerMatrixDetails");
+              if (det) det.open = true;
+              if (det) det.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        ];
       } else {
         const byCat = { official: 0, retail: 0, dutyfree: 0, gap: 0 };
         places.filter(isStorePlace).forEach((p) => {
@@ -7739,9 +8100,10 @@ function doPost(e) {
       mapLegendToggle.textContent = "+";
     }
 
-    // Wire View switcher (Market Potential | Target Partners | Store Map)
+    // Wire View switcher (Market Potential | Target Partners | Peer Radar | Store Map)
     document.getElementById("modeMarketsBtn").addEventListener("click", () => setMapMode("markets"));
     document.getElementById("modePartnersBtn").addEventListener("click", () => setMapMode("partners"));
+    document.getElementById("modePeersBtn").addEventListener("click", () => setMapMode("peers"));
     document.getElementById("modeStoresBtn").addEventListener("click", () => setMapMode("stores"));
 
     // Wire Target Partners controls (Stage, Rating, Hearts, Territory, Channel Type, Untapped Markets, Search, Sort)
@@ -7917,7 +8279,7 @@ function doPost(e) {
         center: [Number(center.lat.toFixed(4)), Number(center.lng.toFixed(4))],
         zoom: Number(zoom.toFixed(2)),
         returnRowSelector: meta.returnRowSelector || "",
-        label: meta.label || (mapMode === "markets" ? "Market Potential" : (mapMode === "partners" ? "Target Partners" : "Store Map"))
+        label: meta.label || (mapMode === "markets" ? "Market Potential" : (mapMode === "partners" ? "Target Partners" : (mapMode === "peers" ? "Peer Radar" : "Store Map")))
       };
     }
 
@@ -9010,6 +9372,617 @@ function doPost(e) {
       }
     });
 
+    // ================= VIEW #4: PEER RADAR (TOP 8 ULTRA-PRESTIGE COMPETITORS) =================
+    const PEER_BRANDS = [
+      { id: "laprairie", name: "La Prairie", short: "LP", score: 94, color: "#0284c7", desc: "Swiss cellular ultra-luxury; #1 pure counter & duty-free twin" },
+      { id: "lamer", name: "La Mer", short: "LM", score: 93, color: "#0f8a65", desc: "Strongest Caribbean/LATAM retail & 5-star resort wealth proof" },
+      { id: "guerlain", name: "Guerlain", short: "GUE", score: 93, color: "#d97706", desc: "Closest French heritage, skincare, haute parfumerie & spa twin" },
+      { id: "valmont", name: "Valmont", short: "VAL", score: 90, color: "#7c3aed", desc: "Premier ultra-luxury 5-star hotel spa & boutique skincare twin" },
+      { id: "cledepeau", name: "Clé de Peau", short: "CDP", score: 87, color: "#b45309", desc: "Ultra-prestige skincare, luminous makeup & travel retail twin" },
+      { id: "biologique", name: "Biologique Recherche", short: "BR", score: 84, color: "#0d9488", desc: "#1 French clinical 5-star resort spa signal" },
+      { id: "naturabisse", name: "Natura Bissé", short: "NB", score: 81, color: "#e11d48", desc: "Dominant 5-star resort spa line across PR, DR, Barbados & St. Lucia" },
+      { id: "bader", name: "Augustinus Bader", short: "AB", score: 80, color: "#2563eb", desc: "Fast-rising $300+ skincare & luxury haircare spa challenger" }
+    ];
+    const PEER_BRAND_MAP = new Map(PEER_BRANDS.map((b) => [b.id, b]));
+
+    const PEER_DOORS = [
+      // Bahamas
+      { id: "peer-bs-johnbull", territory: "Bahamas", name: "John Bull (Bay Street & Resort Boutiques)", channel: "Perfumery / Retail", brands: ["lamer", "guerlain"], hasSisley: false, linkedPlaceId: "prospect-bs-johnbull", lat: 25.0772, lng: -77.3431, address: "284 Bay Street, Nassau, Bahamas", phone: "+1 242-302-2800", url: "https://www.johnbull.com/", gRating: 4.3, gReviews: 76, sourceNote: "Official John Bull brand directory lists both La Mer and Guerlain; 0 Sisley counters in Bahamas." },
+      { id: "peer-bs-goldwynn", territory: "Bahamas", name: "Goldwynn Resort & Residences (Rhizophora Spa)", channel: "5-Star Spa", brands: ["biologique"], hasSisley: false, linkedPlaceId: "", lat: 25.07091, lng: -77.38458, address: "West Bay St, Cable Beach, Nassau, Bahamas", phone: "", url: "https://goldwynnresorts.com/", gRating: 4.5, gReviews: 972, sourceNote: "Boutique luxury Cable Beach resort offering official Biologique Recherche Facial Therapies." },
+
+      // Puerto Rico
+      { id: "peer-pr-plaza", territory: "Puerto Rico", name: "Plaza Las Américas (Macy's & Luxury Beauty Counters)", channel: "Luxury Mall", brands: ["lamer", "cledepeau", "guerlain"], hasSisley: false, linkedPlaceId: "prospect-pr-plaza", lat: 18.4222, lng: -66.0734, address: "525 Ave Franklin Delano Roosevelt, San Juan, PR 00918", phone: "+1 787-767-5202", url: "https://www.plazalasamericas.com/", gRating: 4.7, gReviews: 35027, sourceNote: "3 ultra-prestige peers (La Mer, Clé de Peau Beauté, Guerlain) confirmed inside PR's highest-traffic mall; 0 Sisley doors." },
+      { id: "peer-pr-condado", territory: "Puerto Rico", name: "Condado Vanderbilt Hotel & Spa", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "prospect-pr-condado", lat: 18.4589, lng: -66.0772, address: "1055 Ashford Ave, San Juan, PR 00907", phone: "+1 787-721-5500", url: "https://www.condadovanderbilt.com/", gRating: 4.6, gReviews: 3587, sourceNote: "5-star San Juan landmark spa featuring Natura Bissé facial and body menus." },
+      { id: "peer-pr-sju-df", territory: "Puerto Rico", name: "San Juan SJU Airport Duty Free (Dufry)", channel: "Duty-Free", brands: ["lamer"], hasSisley: false, linkedPlaceId: "", lat: 18.43623, lng: -66.00396, address: "Luis Muñoz Marín International Airport (SJU), Carolina, PR", phone: "+1 787-752-3333", url: "https://sanjuan.shopdutyfree.com/", gRating: 3.4, gReviews: 87, sourceNote: "Travel-retail duty-free listing La Mer at SJU; note low Google score (3.4) typical of airport shops." },
+
+      // Dominican Republic
+      { id: "peer-do-edenroc", territory: "Dominican Republic", name: "Eden Roc Cap Cana (Eden Roc Spa by Natura Bissé)", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "prospect-do-edenroc", lat: 18.4508, lng: -68.4041, address: "Cap Cana, Punta Cana 23000, Dominican Republic", phone: "+1 809-469-7469", url: "https://www.edenroccapcana.com/", gRating: 4.7, gReviews: 1219, sourceNote: "World Spa Awards winner branded 'Eden Roc Spa by Natura Bissé' at Relais & Châteaux Cap Cana." },
+      { id: "peer-do-liveaqua", territory: "Dominican Republic", name: "Live Aqua Beach Resort Punta Cana (Feel Harmony Spa)", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "", lat: 18.80524, lng: -68.57727, address: "Uvero Alto, Punta Cana 23000, Dominican Republic", phone: "+52 800 504 5000", url: "https://www.fiestamericanatravelty.com/live-aqua/hoteles/live-aqua-punta-cana", gRating: 4.5, gReviews: 2781, sourceNote: "Official Natura Bissé spa stockist listed on naturabisse.com in Punta Cana." },
+      { id: "peer-do-excellence", territory: "Dominican Republic", name: "Excellence El Carmen Punta Cana (Miilé Spa)", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "", lat: 18.81517, lng: -68.58661, address: "Playas Uvero Alto, Punta Cana 23000, Dominican Republic", phone: "+1 809-285-0000", url: "https://www.excellenceresorts.com/punta-cana/excellence-carmen-punta-cana/", gRating: 4.9, gReviews: 21839, sourceNote: "Massive 4.9-star (21.8k reviews) adults-only resort spa listed on official Natura Bissé locator." },
+      { id: "peer-do-secrets-esmeralda", territory: "Dominican Republic", name: "Secrets Playa Esmeralda Resort & Spa", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "", lat: 19.01521, lng: -69.00344, address: "Playa Esmeralda, Miches, Dominican Republic", phone: "+1 809-552-2220", url: "https://www.hyattinclusivecollection.com/en/resorts-hotels/secrets/dominican-republic/playa-esmeralda/", gRating: 4.6, gReviews: 866, sourceNote: "New Hyatt Inclusive Collection luxury resort in Miches listed on official Natura Bissé spa locator." },
+
+      // Barbados
+      { id: "peer-bb-coralreef", territory: "Barbados", name: "Coral Reef Club (The Spa)", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "prospect-bb-coralreef", lat: 13.1951, lng: -59.6401, address: "Porters, Holetown, St. James, Barbados", phone: "+1 246-422-2372", url: "https://www.coralreefbarbados.com/", gRating: 4.8, gReviews: 461, sourceNote: "Premier family-owned 5-star Barbados luxury spa featuring Natura Bissé Diamond & Vitamin C rituals." },
+
+      // Cayman Islands
+      { id: "peer-ky-kirk", territory: "Cayman Islands", name: "Kirk Freeport (La Parfumerie II)", channel: "Duty-Free", brands: ["laprairie"], hasSisley: true, linkedPlaceId: "cayman-kirk", lat: 19.2951, lng: -81.3827, address: "Cardinall Ave & Bayshore Mall, George Town, Grand Cayman", phone: "", url: "https://www.kirkfreeport.net/", gRating: null, gReviews: 0, sourceNote: "Official authorized La Prairie and Sisley Paris luxury duty-free retailer in Grand Cayman." },
+      { id: "peer-ky-ritz", territory: "Cayman Islands", name: "The Ritz-Carlton, Grand Cayman (La Prairie Spa)", channel: "5-Star Spa", brands: ["laprairie"], hasSisley: false, linkedPlaceId: "prospect-ky-ritz", lat: 19.3364, lng: -81.3802, address: "Seven Mile Beach, Grand Cayman", phone: "+1 345-943-9000", url: "https://www.ritzcarlton.com/en/hotels/gcmrz-the-ritz-carlton-grand-cayman/", gRating: 4.6, gReviews: 2331, sourceNote: "Iconic Caribbean La Prairie resort spa on Seven Mile Beach (Sisley active at Kirk Freeport retail, not spa)." },
+      { id: "peer-ky-palmheights", territory: "Cayman Islands", name: "Palm Heights (Garden Club Spa)", channel: "5-Star Spa", brands: ["biologique"], hasSisley: false, linkedPlaceId: "", lat: 19.32776, lng: -81.38209, address: "747 West Bay Rd, Seven Mile Beach, Grand Cayman", phone: "+1 345-949-1234", url: "https://palmheights.com/", gRating: 4.8, gReviews: 316, sourceNote: "Fashion-forward 5-star boutique resort hosting Biologique Recherche facial protocols." },
+
+      // Saint-Barthélemy
+      { id: "peer-bl-barthelemy", territory: "Saint-Barthélemy", name: "Le Barthélemy Hotel & Spa (Le B. Spa)", channel: "5-Star Spa", brands: ["bader", "lamer"], hasSisley: false, linkedPlaceId: "prospect-bl-barthelemy", lat: 17.9114, lng: -62.8016, address: "Baie de Grand Cul de Sac, 97133 Saint-Barthélemy", phone: "+590 590 77 48 48", url: "https://www.lebarthelemyhotel.com/", gRating: 4.7, gReviews: 277, sourceNote: "Dual ultra-prestige partner spa (Le B. Spa by Augustinus Bader + Caribbean's flagship Spa de La Mer history)." },
+      { id: "peer-bl-chevalblanc", territory: "Saint-Barthélemy", name: "Cheval Blanc St-Barth (Spa by Guerlain)", channel: "5-Star Spa", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "prospect-bl-chevalblanc", lat: 17.9218, lng: -62.8568, address: "Baie des Flamands, 97133 Saint-Barthélemy", phone: "+590 590 27 61 81", url: "https://www.chevalblanc.com/en/maison/st-barth-isle-de-france/", gRating: 4.6, gReviews: 382, sourceNote: "LVMH flagship Guerlain tropical garden spa in St. Barts." },
+      { id: "peer-bl-sereno", territory: "Saint-Barthélemy", name: "Le Sereno Hotel (Spa Le Sereno)", channel: "5-Star Spa", brands: ["valmont"], hasSisley: false, linkedPlaceId: "prospect-bl-sereno", lat: 17.9102, lng: -62.8027, address: "Grand Cul de Sac, 97133 Saint-Barthélemy", phone: "+590 590 29 83 00", url: "https://www.serenohotels.com/property/le-sereno/", gRating: 4.7, gReviews: 291, sourceNote: "Official Valmont waterfront pavilion spa in St. Barts." },
+      { id: "peer-bl-fouquets", territory: "Saint-Barthélemy", name: "Hôtel Fouquet's Saint-Barth (ex-Carl Gustaf / Spa Diane Barrière)", channel: "5-Star Spa", brands: ["biologique"], hasSisley: false, linkedPlaceId: "", lat: 17.89447, lng: -62.84728, address: "Rue des Normands, Gustavia, 97133 Saint-Barthélemy", phone: "+590 590 29 79 00", url: "https://www.hotelsbarriere.com/collection-fouquet-s/saint-barth", gRating: 4.5, gReviews: 115, sourceNote: "Barrière Gustavia palace featuring Biologique Recherche Skin Instant Lab and bespoke clinical facials." },
+
+      // Anguilla & St. Kitts/Nevis (Adjacent Luxury Islands)
+      { id: "peer-ai-capjuluca", territory: "Anguilla", name: "Cap Juluca, A Belmond Hotel (Spa by Guerlain)", channel: "5-Star Spa", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "", lat: 18.1649, lng: -63.14177, address: "Maundays Bay, Anguilla", phone: "+1 264-497-6666", url: "https://www.belmond.com/hotels/north-america/caribbean/anguilla/belmond-cap-juluca", gRating: 4.9, gReviews: 650, sourceNote: "Official Guerlain flagship Caribbean spa just 20 min by boat from Saint-Martin." },
+      { id: "peer-kn-fourseasons", territory: "Saint Kitts & Nevis", name: "Four Seasons Resort Nevis (The Spa)", channel: "5-Star Spa", brands: ["biologique"], hasSisley: false, linkedPlaceId: "", lat: 17.15774, lng: -62.62883, address: "Pinney's Beach, Charlestown, Nevis", phone: "+1 869-469-1111", url: "https://www.fourseasons.com/nevis/", gRating: 4.6, gReviews: 644, sourceNote: "5-star Nevis resort spa offering official Biologique Recherche Remodeling Face treatments." },
+
+      // Saint Lucia
+      { id: "peer-lc-sugarbeach", territory: "Saint Lucia", name: "Sugar Beach, A Viceroy Resort (Rainforest Spa)", channel: "5-Star Spa", brands: ["bader"], hasSisley: false, linkedPlaceId: "prospect-lc-sugarbeach", lat: 13.8350, lng: -61.0616, address: "Val des Pitons, Soufrière, Saint Lucia", phone: "+1 758-456-8000", url: "https://www.viceroyhotelsandresorts.com/sugar-beach", gRating: 4.7, gReviews: 1094, sourceNote: "Iconic Pitons treehouse spa featuring official Augustinus Bader TFC8 facial and body rituals; 0 Sisley doors in St. Lucia." },
+      { id: "peer-lc-landings", territory: "Saint Lucia", name: "The Landings Resort and Spa", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "", lat: 14.08924, lng: -60.95474, address: "Rodney Bay, Gros Islet, Saint Lucia", phone: "+1 758-458-7300", url: "https://www.landingsstlucia.com/", gRating: 4.5, gReviews: 720, sourceNote: "Luxury marina resort spa partnering with Natura Bissé & Ricardo Fisas Foundation; short hop from Martinique." },
+
+      // Aruba, Curaçao, Sint Maarten
+      { id: "peer-aw-maggys", territory: "Aruba", name: "Maggy's Beauty Emporium (Oranjestad)", channel: "Perfumery / Retail", brands: ["laprairie", "guerlain"], hasSisley: true, linkedPlaceId: "aruba-maggys-main", lat: 12.5186, lng: -70.0358, address: "Caya G.F. Betico Croes #59A, Oranjestad, Aruba", phone: "", url: "https://www.maggysaruba.com/", gRating: null, gReviews: 0, sourceNote: "Aruba's flagship luxury beauty house carrying La Prairie, Guerlain, and Sisley Paris together." },
+      { id: "peer-cw-penha", territory: "Curaçao", name: "Penha Duty Free (Handelskade)", channel: "Duty-Free", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "prospect-cw-penha", lat: 12.1052, lng: -68.9333, address: "Heerenstraat 1, Punda, Willemstad, Curaçao", phone: "+599 9 461 2266", url: "https://www.penhadutyfree.com/", gRating: 4.3, gReviews: 230, sourceNote: "Leading ABC Islands duty-free beauty retailer carrying Guerlain (fragrance focus); 0 Sisley doors in Curaçao." },
+      { id: "peer-mf-penha", territory: "Saint-Martin / Sint Maarten", name: "Penha Duty Free (Philipsburg)", channel: "Duty-Free", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "prospect-mf-penha", lat: 18.0238, lng: -63.0458, address: "Front Street 59, Philipsburg, Sint Maarten", phone: "+1 721-542-3172", url: "https://www.penhadutyfree.com/", gRating: 4.6, gReviews: 39, sourceNote: "Dutch-side Front Street flagship carrying Guerlain; Sisley currently only on French side (Lipstick)." },
+
+      // French Antilles & Guyane (Benchmarks + Easy Extension)
+      { id: "peer-mq-nocibe", territory: "Martinique", name: "Nocibé Roger Albert (Fort-de-France)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: true, linkedPlaceId: "mq-nocibe", lat: 14.6140, lng: -61.0315, address: "7 rue Victor Hugo, Fort-de-France, Martinique", phone: "", url: "https://www.nocibe.fr/", gRating: null, gReviews: 0, sourceNote: "Home benchmark perfumery stocking Guerlain alongside Sisley Paris." },
+      { id: "peer-mq-fdf-df", territory: "Martinique", name: "Martinique Aimé Césaire Airport Duty Free (FDF)", channel: "Duty-Free", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "", lat: 14.59533, lng: -61.00017, address: "Aéroport International Aimé Césaire, Le Lamentin, Martinique", phone: "+596 596 42 19 95", url: "https://www.martinique.aeroport.fr/", gRating: 3.6, gReviews: 2668, sourceNote: "Dufry airport duty-free listing Guerlain fragrance & makeup in Martinique." },
+      { id: "peer-gp-phoenicia", territory: "Guadeloupe", name: "Phoenicia Parfumeries (Pointe-à-Pitre + 3 branches)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: true, linkedPlaceId: "guadeloupe-pap", lat: 16.2389, lng: -61.5356, address: "121 bis rue Frébault, Pointe-à-Pitre, Guadeloupe", phone: "+590 590 82 25 75", url: "https://www.phoenicia-parfumeries.com/", gRating: null, gReviews: 0, sourceNote: "Home benchmark luxury perfumery chain carrying Guerlain and Sisley Paris." },
+      { id: "peer-gf-nocibe", territory: "French Guiana (Guyane)", name: "Nocibé Roger Albert (CC Family Plaza, Matoury)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "prospect-gf-familyplaza", lat: 4.8962, lng: -52.3237, address: "Centre Commercial Family Plaza, Matoury, French Guiana", phone: "+594 594 25 90 10", url: "https://www.nocibe.fr/", gRating: 4.2, gReviews: 1200, sourceNote: "Carries Guerlain under EU/French customs rules; zero physical Sisley counter in French Guiana today." },
+
+      // Costa Rica & Panama
+      { id: "peer-cr-fourseasons", territory: "Costa Rica", name: "Four Seasons Resort Costa Rica at Peninsula Papagayo", channel: "5-Star Spa", brands: ["biologique"], hasSisley: false, linkedPlaceId: "prospect-cr-fourseasons", lat: 10.6194, lng: -85.6897, address: "Peninsula Papagayo, Guanacaste, Costa Rica", phone: "+506 2696 0000", url: "https://www.fourseasons.com/costarica/", gRating: 4.8, gReviews: 1898, sourceNote: "Ultra-luxury Guanacaste resort spa featuring official Biologique Recherche facial protocols." },
+      { id: "peer-cr-multiplaza", territory: "Costa Rica", name: "Multiplaza Escazú (Luxury Beauty Wing)", channel: "Luxury Mall", brands: ["lamer", "guerlain"], hasSisley: false, linkedPlaceId: "prospect-cr-multiplaza", lat: 9.9442, lng: -84.1506, address: "Autopista Próspero Fernández, Escazú, San José, Costa Rica", phone: "+506 2201 6060", url: "https://www.multiplaza.com/", gRating: 4.6, gReviews: 23731, sourceNote: "Costa Rica's premier luxury mall (23.7k reviews) hosting La Mer and Guerlain counters; 0 confirmed Sisley doors." },
+      { id: "peer-pa-felix-costa", territory: "Panama", name: "Félix B. Maduro (Town Center Costa del Este)", channel: "Perfumery / Retail", brands: ["laprairie", "guerlain"], hasSisley: true, linkedPlaceId: "", lat: 9.01556, lng: -79.46496, address: "Town Center Costa del Este, Panama City, Panama", phone: "+507 207-9999", url: "https://www.felix.com.pa/", gRating: 4.6, gReviews: 1307, sourceNote: "Official La Prairie boutique locator counter inside Panama's premier Sisley retail partner group." },
+      { id: "peer-pa-felix-multiplaza", territory: "Panama", name: "Félix B. Maduro (Multiplaza Pacific)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: true, linkedPlaceId: "pa-felix", lat: 8.9847, lng: -79.5096, address: "Multiplaza Pacific Mall, Punta Pacífica, Panama City", phone: "", url: "https://www.felix.com.pa/", gRating: null, gReviews: 0, sourceNote: "Flagship department store beauty hall carrying Guerlain alongside Sisley Paris." },
+
+      // Guatemala
+      { id: "peer-gt-oakland", territory: "Guatemala", name: "Oakland Place / Mall (Luxury Beauty Counters)", channel: "Luxury Mall", brands: ["laprairie", "guerlain"], hasSisley: false, linkedPlaceId: "prospect-gt-oakland", lat: 14.5988, lng: -90.5078, address: "Diagonal 6 13-01, Zona 10, Guatemala City", phone: "+502 2336 7900", url: "https://oaklandplace.com.gt/", gRating: 4.6, gReviews: 21309, sourceNote: "Listed on official La Prairie boutique locator plus Guerlain counters; 0 Sisley doors in Guatemala." },
+      { id: "peer-gt-cemaco", territory: "Guatemala", name: "Plaza Cemaco (Zona 10 Luxury Counter)", channel: "Perfumery / Retail", brands: ["laprairie"], hasSisley: false, linkedPlaceId: "", lat: 14.59258, lng: -90.51265, address: "7a Avenida 2-34, Zona 4 / Zona 10, Guatemala City", phone: "+502 2499 9999", url: "https://www.cemaco.com/", gRating: 4.5, gReviews: 8493, sourceNote: "Listed on official La Prairie stockist locator in Guatemala City; high affluent resident traffic." },
+
+      // Colombia
+      { id: "peer-co-lariviera-andino", territory: "Colombia", name: "La Riviera (Centro Comercial Andino, Bogotá)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "prospect-co-andino", lat: 4.6669, lng: -74.0528, address: "Carrera 11 #82-71, CC Andino, Bogotá, Colombia", phone: "+57 601 621 3111", url: "https://www.lariviera.co/", gRating: 4.5, gReviews: 73354, sourceNote: "Official Guerlain flagship counter at Colombia's #1 luxury mall (Sisley active at Faces Andino nearby)." },
+      { id: "peer-co-lariviera-retiro", territory: "Colombia", name: "La Riviera (Centro Comercial El Retiro, Bogotá)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "", lat: 4.6665, lng: -74.0542, address: "Calle 82 #11-75, CC El Retiro, Bogotá, Colombia", phone: "+57 304 6431016", url: "https://www.lariviera.co/", gRating: 4.0, gReviews: 55, sourceNote: "Official Guerlain boutique locator stockist in Zona T luxury corridor." },
+      { id: "peer-co-lariviera-tesoro", territory: "Colombia", name: "La Riviera (Parque Comercial El Tesoro, Medellín)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "prospect-co-eltesoro", lat: 6.1972, lng: -75.5594, address: "Carrera 25A #1A Sur-45, El Poblado, Medellín", phone: "+57 604 321 1010", url: "https://www.lariviera.co/", gRating: 4.8, gReviews: 36959, sourceNote: "Official Guerlain stockist inside Medellín's top luxury open-air mall (37k reviews)." },
+      { id: "peer-co-lariviera-oviedo", territory: "Colombia", name: "La Riviera (Centro Comercial Oviedo, Medellín)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "", lat: 6.19907, lng: -75.57445, address: "Carrera 43A #6 Sur-15, El Poblado, Medellín", phone: "+57 601 7444524", url: "https://www.lariviera.co/", gRating: 2.5, gReviews: 2, sourceNote: "Official Guerlain stockist in El Poblado (only 2 Google reviews; tiny sample)." },
+      { id: "peer-co-fundamentals", territory: "Colombia", name: "Fundamentals Facial Spa (Bogotá)", channel: "5-Star Spa", brands: ["biologique"], hasSisley: false, linkedPlaceId: "", lat: 4.6777, lng: -74.04969, address: "Calle 93B #13-92, Chicó, Bogotá, Colombia", phone: "+57 315 7670059", url: "https://fundamentalswellness.com/", gRating: 4.6, gReviews: 11, sourceNote: "Official Biologique Recherche Ambassade / authorized facial institute in affluent Chicó district." },
+      { id: "peer-co-bronzetanning", territory: "Colombia", name: "Bronze Tanning & Facial Spa (Bogotá)", channel: "5-Star Spa", brands: ["biologique"], hasSisley: false, linkedPlaceId: "", lat: 4.69965, lng: -74.03896, address: "Carrera 12 #119-76, Usaquén, Bogotá, Colombia", phone: "+57 305 3828486", url: "", gRating: 4.4, gReviews: 36, sourceNote: "Authorized Biologique Recherche clinical spa partner listed on biologique-recherche.com." },
+      { id: "peer-co-chderm", territory: "Colombia", name: "CH Dermatología / Torre Médica El Tesoro (Medellín)", channel: "5-Star Spa", brands: ["biologique"], hasSisley: false, linkedPlaceId: "", lat: 6.19762, lng: -75.55883, address: "Parque Comercial El Tesoro, Torre Médica, Medellín", phone: "+57 300 6192614", url: "https://pielycorazon.com/", gRating: 5.0, gReviews: 64, sourceNote: "Authorized Biologique Recherche dermatology clinic inside El Tesoro luxury complex." },
+
+      // Ecuador
+      { id: "peer-ec-quicentro", territory: "Ecuador (Adjacent)", name: "Las Fragancias (Quicentro Shopping, Quito)", channel: "Perfumery / Retail", brands: ["laprairie", "guerlain"], hasSisley: true, linkedPlaceId: "", lat: -0.17621, lng: -78.47869, address: "Av. Naciones Unidas y 6 de Diciembre, Quito, Ecuador", phone: "+593 2-246-0170", url: "https://www.lasfragancias.com/", gRating: 1.7, gReviews: 20, sourceNote: "Official La Prairie & Guerlain counter in Sisley's official Ecuadorian partner chain (red-flag 1.7 Google score worth monitoring)." },
+      { id: "peer-ec-scala", territory: "Ecuador (Adjacent)", name: "Las Fragancias (Scala Shopping, Quito)", channel: "Perfumery / Retail", brands: ["laprairie", "guerlain"], hasSisley: true, linkedPlaceId: "", lat: -0.20639, lng: -78.42581, address: "Interoceánica Km 12, Cumbayá, Quito, Ecuador", phone: "+593 2-292-8240", url: "https://www.lasfragancias.com/", gRating: 1.7, gReviews: 6, sourceNote: "Official La Prairie & Guerlain stockist in affluent Cumbayá valley (active Sisley partner chain)." },
+      { id: "peer-ec-policentro", territory: "Ecuador (Adjacent)", name: "Las Fragancias (Policentro, Guayaquil)", channel: "Perfumery / Retail", brands: ["laprairie", "guerlain"], hasSisley: true, linkedPlaceId: "", lat: -2.16931, lng: -79.89843, address: "Av. Kennedy, CC Policentro, Guayaquil, Ecuador", phone: "+593 1800 372 426", url: "https://www.lasfragancias.com/", gRating: 4.0, gReviews: 37, sourceNote: "Official La Prairie & Guerlain counter in Guayaquil (active Sisley partner chain)." },
+      { id: "peer-ec-deprati", territory: "Ecuador (Adjacent)", name: "Almacenes De Prati (Quito & Guayaquil)", channel: "Perfumery / Retail", brands: ["guerlain"], hasSisley: false, linkedPlaceId: "prospect-ec-deprati", lat: -2.1894, lng: -79.8832, address: "Luque y Chile / Quicentro Sur, Guayaquil & Quito", phone: "+593 4-373-1800", url: "https://www.deprati.com.ec/", gRating: 4.3, gReviews: 2800, sourceNote: "Major upscale Ecuadorian department store stocking Guerlain; currently not carrying Sisley." }
+    ];
+
+    let peerBrandFilter = "all";
+    let peerTerritoryFilter = "all";
+    let peerGoldenOnly = false;
+    let peerNoSisleyOnly = false;
+    let peerNewOnly = false;
+    let peerSearchQuery = "";
+    let peerSortBy = "overlap";
+
+    function findMatchingPlaceForPeer(door) {
+      if (door.linkedPlaceId) {
+        const direct = places.find((p) => p.id === door.linkedPlaceId);
+        if (direct) return direct;
+      }
+      const normName = foldText(door.name);
+      return places.find((p) => !isMarketMeta(p) && (
+        p.id === `prospect-${door.id}` ||
+        (foldText(p.name) === normName && foldText(p.territory) === foldText(door.territory)) ||
+        (distanceKm(door.lat, door.lng, Number(p.lat), Number(p.lng)) < 0.25 && foldText(p.name).slice(0, 12) === normName.slice(0, 12))
+      )) || null;
+    }
+
+    function getPeerDoorStatus(door) {
+      const matched = findMatchingPlaceForPeer(door);
+      if (door.hasSisley || (matched && isStorePlace(matched) && matched.category !== "gap")) {
+        return { kind: "sisley", label: "Active Sisley", cls: "active-sisley", place: matched };
+      }
+      if (matched && isPartnerPlace(matched)) {
+        return { kind: "target", label: door.brands.length >= 2 ? "Golden Door · In Targets" : "In Target Partners", cls: door.brands.length >= 2 ? "golden" : "in-targets", place: matched };
+      }
+      if (door.brands.length >= 2) {
+        return { kind: "new", label: "Golden Discovery", cls: "golden", place: null };
+      }
+      return { kind: "new", label: "New Discovery", cls: "new-disc", place: null };
+    }
+
+    function getPeerDoorLiveRating(door) {
+      const matched = findMatchingPlaceForPeer(door);
+      if (matched && isPartnerPlace(matched)) {
+        const m = parsePartnerMeta(matched);
+        if (m.gRating != null) return { gRating: m.gRating, gReviews: m.gReviews };
+      }
+      return { gRating: door.gRating, gReviews: door.gReviews || 0 };
+    }
+
+    function peerMatchesAllFilters(door) {
+      if (peerBrandFilter !== "all" && !door.brands.includes(peerBrandFilter)) return false;
+      if (peerTerritoryFilter !== "all" && door.territory !== peerTerritoryFilter) return false;
+      if (peerGoldenOnly && !(door.brands.length >= 2 && !door.hasSisley)) return false;
+      if (peerNoSisleyOnly && door.hasSisley) return false;
+      if (peerNewOnly && getPeerDoorStatus(door).kind !== "new") return false;
+      if (peerSearchQuery) {
+        const brandNames = door.brands.map((id) => (PEER_BRAND_MAP.get(id) || {}).name || id).join(" ");
+        const hay = foldText(`${door.name} ${door.territory} ${door.channel} ${door.address} ${door.sourceNote} ${brandNames}`);
+        if (!hay.includes(foldText(peerSearchQuery))) return false;
+      }
+      return true;
+    }
+
+    function countActivePeerFilters() {
+      let n = 0;
+      if (peerBrandFilter !== "all") n++;
+      if (peerTerritoryFilter !== "all") n++;
+      if (peerGoldenOnly) n++;
+      if (peerNoSisleyOnly) n++;
+      if (peerNewOnly) n++;
+      if (peerSearchQuery) n++;
+      if (peerSortBy !== "overlap") n++;
+      return n;
+    }
+
+    function sortPeerDoors(list, scoredMarkets) {
+      const mktByTerr = new Map();
+      scoredMarkets.forEach((m) => mktByTerr.set(m.name, m.index));
+      return [...list].sort((a, b) => {
+        const ra = getPeerDoorLiveRating(a);
+        const rb = getPeerDoorLiveRating(b);
+        const ia = mktByTerr.get(a.territory) || 0;
+        const ib = mktByTerr.get(b.territory) || 0;
+        if (peerSortBy === "gRating") {
+          return ((rb.gRating || -1) - (ra.gRating || -1)) || (rb.gReviews - ra.gReviews) || (b.brands.length - a.brands.length);
+        }
+        if (peerSortBy === "gReviews") {
+          return (rb.gReviews - ra.gReviews) || ((rb.gRating || 0) - (ra.gRating || 0));
+        }
+        if (peerSortBy === "index") {
+          return (ib - ia) || (b.brands.length - a.brands.length) || a.name.localeCompare(b.name);
+        }
+        if (peerSortBy === "territory") {
+          return a.territory.localeCompare(b.territory) || (b.brands.length - a.brands.length) || a.name.localeCompare(b.name);
+        }
+        // Default "overlap": Golden (no Sisley + most peers) -> no Sisley -> market index -> reviews
+        const ga = (a.hasSisley ? 0 : 10) + a.brands.length * 3;
+        const gb = (b.hasSisley ? 0 : 10) + b.brands.length * 3;
+        return (gb - ga) || (ib - ia) || (rb.gReviews - ra.gReviews) || a.name.localeCompare(b.name);
+      });
+    }
+
+    function renderPeerBrandChips() {
+      const row = document.getElementById("peerBrandChipsRow");
+      if (!row) return;
+      const counts = new Map();
+      PEER_BRANDS.forEach((b) => counts.set(b.id, 0));
+      PEER_DOORS.forEach((d) => d.brands.forEach((bid) => counts.set(bid, (counts.get(bid) || 0) + 1)));
+
+      row.innerHTML = `<span class="row-label">Peer</span>` +
+        `<button class="chip chip-peer-brand" data-peer-brand="all" aria-pressed="${peerBrandFilter === "all"}" type="button" title="Show verified doors across all 8 ultra-prestige peer brands">All 8 Peers <span class="chip-count">${PEER_DOORS.length}</span></button>` +
+        PEER_BRANDS.map((b) => {
+          const cnt = counts.get(b.id) || 0;
+          const active = peerBrandFilter === b.id;
+          return `<button class="chip chip-peer-brand" data-peer-brand="${b.id}" aria-pressed="${active}" type="button" data-tip-kind="action" data-tip-title="${esc(b.name)} (${b.score}/100)" title="${esc(b.desc)} (filter Peer Radar to ${esc(b.name)} doors)"><span class="dot" style="background:${b.color}"></span> ${esc(b.name)} <span class="chip-count">${cnt}</span></button>`;
+        }).join("");
+
+      row.querySelectorAll(".chip-peer-brand").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          peerBrandFilter = btn.getAttribute("data-peer-brand") || "all";
+          renderPeers();
+          syncMapLayerMode();
+        });
+      });
+    }
+
+    function populatePeerTerritorySelect(scoredMarkets) {
+      const sel = document.getElementById("peerTerritoryFilter");
+      if (!sel) return;
+      const counts = new Map();
+      PEER_DOORS.forEach((d) => counts.set(d.territory, (counts.get(d.territory) || 0) + 1));
+      const idxMap = new Map(scoredMarkets.map((m) => [m.name, m.index]));
+      const terrs = Array.from(counts.entries())
+        .map(([name, count]) => ({ name, count, index: idxMap.get(name) || 0 }))
+        .sort((a, b) => (b.count - a.count) || (b.index - a.index) || a.name.localeCompare(b.name));
+      const prev = peerTerritoryFilter;
+      sel.innerHTML = `<option value="all">All Territories (${terrs.length})</option>` +
+        terrs.map((t) => `<option value="${esc(t.name)}">${esc(t.name)} (${t.count}${t.index ? ` · Idx ${t.index}` : ""})</option>`).join("");
+      if (prev !== "all" && counts.has(prev)) sel.value = prev;
+      else { sel.value = "all"; peerTerritoryFilter = "all"; }
+    }
+
+    function renderPeerMatrix(scoredMarkets) {
+      const thead = document.getElementById("peerMatrixHead");
+      const tbody = document.getElementById("peerMatrixBody");
+      if (!thead || !tbody) return;
+
+      thead.innerHTML = `<tr>
+        <th>Territory</th>
+        <th title="Market Potential Index (MQ/GP = 100)">Index</th>
+        <th title="Existing full Sisley Paris doors in this territory (0 = Untapped Market)">Sisley</th>
+        ${PEER_BRANDS.map((b) => `<th data-tip-kind="info" data-tip-title="${esc(b.name)} (${b.score}/100)" title="${esc(b.desc)}">${esc(b.short)}</th>`).join("")}
+        <th title="Total verified peer doors in this territory">Doors</th>
+      </tr>`;
+
+      const terrMap = new Map();
+      PEER_DOORS.forEach((d) => {
+        if (!terrMap.has(d.territory)) {
+          const m = scoredMarkets.find((x) => x.name === d.territory) || null;
+          const brandCounts = {};
+          PEER_BRANDS.forEach((b) => { brandCounts[b.id] = 0; });
+          terrMap.set(d.territory, {
+            territory: d.territory,
+            index: m ? m.index : null,
+            sisleyDoors: m && m.doors ? m.doors.fullDoors : 0,
+            totalDoors: 0,
+            uniqueBrands: new Set(),
+            brandCounts
+          });
+        }
+        const row = terrMap.get(d.territory);
+        row.totalDoors++;
+        d.brands.forEach((bid) => {
+          row.brandCounts[bid] = (row.brandCounts[bid] || 0) + 1;
+          row.uniqueBrands.add(bid);
+        });
+      });
+
+      const rows = Array.from(terrMap.values()).sort((a, b) => {
+        const aGap = a.sisleyDoors === 0 ? 1 : 0;
+        const bGap = b.sisleyDoors === 0 ? 1 : 0;
+        return (bGap - aGap) || (b.uniqueBrands.size - a.uniqueBrands.size) || ((b.index || 0) - (a.index || 0)) || (b.totalDoors - a.totalDoors);
+      });
+
+      tbody.innerHTML = rows.map((r) => {
+        const isSel = peerTerritoryFilter === r.territory;
+        const sisCls = r.sisleyDoors === 0 ? "sisley-zero" : "sisley-on";
+        const brandCells = PEER_BRANDS.map((b) => {
+          const c = r.brandCounts[b.id] || 0;
+          if (!c) return `<td><span class="pm-dot-zero">&middot;</span></td>`;
+          const cls = r.sisleyDoors === 0 ? "golden" : "hit";
+          return `<td><span class="pm-num ${cls}" title="${esc(r.territory)}: ${c} ${esc(b.name)} door${c === 1 ? "" : "s"}">${c}</span></td>`;
+        }).join("");
+        return `<tr class="${isSel ? "pm-selected" : ""}" data-pm-terr="${esc(r.territory)}" title="Click to filter Peer Radar to ${esc(r.territory)}">
+          <td>${esc(r.territory)}</td>
+          <td>${r.index != null ? r.index : "-"}</td>
+          <td><span class="pm-num ${sisCls}">${r.sisleyDoors}</span></td>
+          ${brandCells}
+          <td><strong>${r.totalDoors}</strong></td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll("[data-pm-terr]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const t = tr.getAttribute("data-pm-terr");
+          peerTerritoryFilter = peerTerritoryFilter === t ? "all" : t;
+          const sel = document.getElementById("peerTerritoryFilter");
+          if (sel) sel.value = peerTerritoryFilter;
+          renderPeers();
+          syncMapLayerMode();
+        });
+      });
+    }
+
+    function promotePeerToTarget(doorId) {
+      const door = PEER_DOORS.find((d) => d.id === doorId);
+      if (!door) return;
+      const existing = findMatchingPlaceForPeer(door);
+      if (existing) {
+        if (isPartnerPlace(existing)) {
+          setMapMode("partners");
+          focusPartner(existing.id);
+        } else {
+          setMapMode("stores");
+          focusPlace(existing.id);
+        }
+        return;
+      }
+
+      const brandNames = door.brands.map((id) => (PEER_BRAND_MAP.get(id) || {}).name || id).join(", ");
+      const stars = door.brands.length >= 2 ? 5 : 4;
+      const cleanNote = `Peer Radar discovery (carries ${brandNames}). ${door.sourceNote}`;
+      const formattedNotes = formatPartnerNotesWithMeta(door.channel, stars, 0, cleanNote, door.gRating, door.gReviews || 0);
+      const newItem = normalizePlace({
+        id: `prospect-${door.id}`,
+        region: "prospect",
+        territory: door.territory,
+        name: door.name,
+        category: "prospect",
+        typeLabel: "To Research",
+        lat: door.lat,
+        lng: door.lng,
+        address: door.address,
+        phone: door.phone || "",
+        notes: formattedNotes,
+        url: door.url || "",
+        lastVerified: todayIso()
+      });
+
+      places.unshift(newItem);
+      savePlacesLocal();
+      rerenderAll();
+      pushToSheet({ action: "upsert", item: newItem });
+      showToast(`Added "${door.name}" to Target Partners (synced)`, false);
+    }
+
+    function focusPeerDoor(doorId) {
+      pushNavSnapshot({
+        returnRowSelector: `[data-peer-card-id="${CSS.escape(doorId)}"]`,
+        label: "Peer Radar list"
+      });
+      if (mapMode !== "peers") setMapMode("peers");
+      const entry = peerMarkersById.get(doorId);
+      if (!entry || !map) return;
+      if (!peerMatchesAllFilters(entry.data)) {
+        resetPeerFilters();
+      }
+      document.getElementById("sec-map").scrollIntoView({ behavior: "smooth", block: "start" });
+      map.flyTo([entry.data.lat, entry.data.lng], 10, { duration: 0.7 });
+      setTimeout(() => entry.marker.openPopup(), 450);
+      syncMapReturnBar();
+    }
+
+    function makePeerPopupNode(door) {
+      const wrap = document.createElement("div");
+      wrap.className = "popup-box";
+      const st = getPeerDoorStatus(door);
+      const { gRating, gReviews } = getPeerDoorLiveRating(door);
+      const gPill = renderGoogleRatingPill(gRating, gReviews);
+      const brandsHtml = door.brands.map((bid) => {
+        const b = PEER_BRAND_MAP.get(bid);
+        return b ? `<span class="peer-brand-pill"><span class="pb-dot" style="background:${b.color}"></span>${esc(b.name)}</span>` : "";
+      }).join("");
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(door.name + " " + door.territory)}&center=${door.lat},${door.lng}`;
+      const href = safeUrl(door.url);
+      const siteLink = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(domainOf(href))} &nearr;</a>` : "";
+      const btnText = st.kind === "new" ? "+ Add to Target Partners" : (st.kind === "target" ? "Open in Targets" : "Open Store");
+
+      wrap.innerHTML = `
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <span class="peer-status-badge ${st.cls}">${esc(st.label)}</span>
+          <span class="partner-channel-tag">${esc(door.channel)}</span>
+        </div>
+        <div class="popup-title">${esc(door.name)}</div>
+        <div class="popup-sub">${esc(door.territory)} &middot; ${door.brands.length} Peer Brand${door.brands.length === 1 ? "" : "s"}</div>
+        <div class="peer-brand-row" style="margin:6px 0">${brandsHtml}${gPill}</div>
+        <div class="popup-addr">${esc(door.address)}</div>
+        <div class="popup-sub">${esc(door.sourceNote)}</div>
+        <div class="popup-links">
+          ${siteLink}
+          <a href="${esc(mapsUrl)}" target="_blank" rel="noopener">Google Maps &nearr;</a>
+        </div>
+        <div class="popup-actions" style="margin-top:7px">
+          <button class="peer-promote-btn${st.kind !== "new" ? " linked" : ""}" data-peer-pop-act="${esc(door.id)}" type="button">${btnText}</button>
+        </div>
+      `;
+      wrap.querySelector("[data-peer-pop-act]").addEventListener("click", () => {
+        if (map) map.closePopup();
+        promotePeerToTarget(door.id);
+      });
+      return wrap;
+    }
+
+    function rebuildPeerMarkers() {
+      if (!map) return;
+      peerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+      peerMarkersById.clear();
+
+      PEER_DOORS.forEach((d) => {
+        const isGolden = d.brands.length >= 2 && !d.hasSisley;
+        const fill = d.hasSisley ? "#2563eb" : (isGolden ? "#0f8a65" : "#d97706");
+        const radius = isGolden ? 9.5 : (d.hasSisley ? 6.5 : 7.5);
+        const marker = L.circleMarker([d.lat, d.lng], {
+          radius,
+          color: "#ffffff",
+          weight: isGolden ? 2.4 : 1.8,
+          fillColor: fill,
+          fillOpacity: 0.94
+        });
+        marker.bindPopup(() => makePeerPopupNode(d), { maxWidth: 320 });
+        const bList = d.brands.map((id) => (PEER_BRAND_MAP.get(id) || {}).name || id).join(" + ");
+        marker.bindTooltip(`${d.name} (${d.territory}) · ${bList}`, { direction: "top", offset: [0, -8] });
+        peerMarkersById.set(d.id, { marker, data: d });
+      });
+    }
+
+    function resetPeerFilters() {
+      peerBrandFilter = "all";
+      peerTerritoryFilter = "all";
+      peerGoldenOnly = false;
+      peerNoSisleyOnly = false;
+      peerNewOnly = false;
+      peerSearchQuery = "";
+      peerSortBy = "overlap";
+      const inp = document.getElementById("peerSearchInput");
+      if (inp) inp.value = "";
+      const clr = document.getElementById("peerSearchClearBtn");
+      if (clr) clr.classList.remove("visible");
+      const sel = document.getElementById("peerTerritoryFilter");
+      if (sel) sel.value = "all";
+      const sSel = document.getElementById("peerSortSelect");
+      if (sSel) sSel.value = "overlap";
+      ["peerGoldenToggle", "peerNoSisleyToggle", "peerNewOnlyToggle"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute("aria-pressed", "false");
+      });
+      renderPeers();
+      syncMapLayerMode();
+    }
+
+    function renderPeers() {
+      const grid = document.getElementById("peersGrid");
+      if (!grid) return;
+      const { scored } = evaluateMarkets();
+      const idxMap = new Map(scored.map((m) => [m.name, m.index]));
+
+      const tocBadge = document.getElementById("tocCountPeers");
+      if (tocBadge) tocBadge.textContent = PEER_DOORS.length;
+
+      renderPeerBrandChips();
+      populatePeerTerritorySelect(scored);
+      renderPeerMatrix(scored);
+
+      const filtered = sortPeerDoors(PEER_DOORS.filter(peerMatchesAllFilters), scored);
+      const terrsShown = new Set(filtered.map((d) => d.territory)).size;
+      const readout = document.getElementById("peerListReadout");
+      if (readout) {
+        readout.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${PEER_DOORS.length}</strong> verified peer doors across <strong>${terrsShown}</strong> territor${terrsShown === 1 ? "y" : "ies"}`;
+      }
+
+      const activeCnt = countActivePeerFilters();
+      const clearBtn = document.getElementById("peerClearFiltersBtn");
+      if (clearBtn) clearBtn.style.display = activeCnt > 0 ? "inline-flex" : "none";
+      const mobBadge = document.getElementById("peerMobileFilterBadge");
+      if (mobBadge) {
+        mobBadge.style.display = activeCnt > 0 ? "inline-flex" : "none";
+        mobBadge.textContent = `${activeCnt} active`;
+      }
+      const qReset = document.getElementById("peerQuickResetBtn");
+      const qLbl = document.getElementById("peerQuickResetLabel");
+      if (qReset) {
+        qReset.disabled = activeCnt === 0;
+        qReset.classList.toggle("has-changes", activeCnt > 0);
+      }
+      if (qLbl) qLbl.textContent = activeCnt > 0 ? `Reset (${activeCnt})` : "Reset";
+
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="partner-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px">No verified peer doors match your current filters. Click "Reset All" to view all ${PEER_DOORS.length} doors.</div>`;
+        return;
+      }
+
+      filtered.forEach((d, idx) => {
+        const st = getPeerDoorStatus(d);
+        const { gRating, gReviews } = getPeerDoorLiveRating(d);
+        const gPillHtml = renderGoogleRatingPill(gRating, gReviews);
+        const mktIdx = idxMap.get(d.territory);
+        const idxPill = mktIdx != null ? `<span class="ratio-pill ${mktIdx >= 100 ? "above" : ""}" title="Territory Market Potential Index (MQ/GP = 100)">Index ${mktIdx}</span>` : "";
+        const brandsHtml = d.brands.map((bid) => {
+          const b = PEER_BRAND_MAP.get(bid);
+          if (!b) return "";
+          return `<span class="peer-brand-pill" data-tip-kind="info" data-tip-title="${esc(b.name)} (${b.score}/100)" title="${esc(b.desc)}"><span class="pb-dot" style="background:${b.color}"></span>${esc(b.name)}</span>`;
+        }).join("");
+        const href = safeUrl(d.url);
+        const siteBtn = href
+          ? `<a class="partner-url-btn" href="${esc(href)}" target="_blank" rel="noopener" title="Open official website">${ICON_GLOBE}<span>${esc(domainOf(href))} &nearr;</span></a>`
+          : "";
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.name + " " + d.territory)}&center=${d.lat},${d.lng}`;
+        const telHref = d.phone ? `tel:${d.phone.replace(/[^+\d]/g, "")}` : "";
+        const phoneHtml = d.phone ? `<a class="partner-sub-link" href="${esc(telHref)}">${esc(d.phone)}</a>` : "";
+
+        const actionBtnLabel = st.kind === "new"
+          ? "+ Add to Target Partners"
+          : (st.kind === "target" ? "View in Targets &rarr;" : "View Store &rarr;");
+        const actionBtnTip = st.kind === "new"
+          ? "Promote this verified peer door into your Target Partners list with its Google rating, phone, and website (syncs live to Google Sheet)"
+          : (st.kind === "target" ? "Jump directly to this partner in your Target Partners view" : "Jump to this active Sisley store in Store Map");
+
+        const card = document.createElement("article");
+        card.className = "partner-card";
+        card.setAttribute("data-peer-card-id", d.id);
+        card.innerHTML = `
+          <div class="partner-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+                <span class="partner-rank-num">#${idx + 1}</span>
+                <span class="partner-terr">${esc(d.territory)}</span>
+                ${idxPill}
+                <span class="partner-channel-tag">${esc(d.channel)}</span>
+              </div>
+              <h3 class="partner-name">${esc(d.name)}</h3>
+            </div>
+            <span class="peer-status-badge ${st.cls}">${esc(st.label)}</span>
+          </div>
+          <div class="peer-brand-row">${brandsHtml}${gPillHtml}</div>
+          <div class="partner-addr">${esc(d.address)}</div>
+          <div class="partner-notes">${esc(d.sourceNote)}</div>
+          <div class="partner-links">
+            ${siteBtn}
+            <a class="partner-sub-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener" title="Open in Google Maps">Google Maps &nearr;</a>
+            ${phoneHtml}
+          </div>
+          <div class="partner-footer">
+            <button class="peer-promote-btn${st.kind !== "new" ? " linked" : ""}" data-peer-promote="${esc(d.id)}" type="button" title="${esc(actionBtnTip)}">${actionBtnLabel}</button>
+            <div class="row-actions">
+              <button class="icon-btn" data-peer-locate="${esc(d.id)}" type="button" aria-label="Locate peer door on map" title="Locate: zoom map to ${esc(d.name)}">${ICON_LOCATE}</button>
+            </div>
+          </div>
+        `;
+        card.querySelector("[data-peer-promote]").addEventListener("click", () => promotePeerToTarget(d.id));
+        card.querySelector("[data-peer-locate]").addEventListener("click", () => focusPeerDoor(d.id));
+        grid.appendChild(card);
+      });
+    }
+
+    // Wire Peer Radar controls
+    const peerFiltersToggleBtn = document.getElementById("peerFiltersToggleBtn");
+    const peerFiltersBody = document.getElementById("peerFiltersBody");
+    if (peerFiltersToggleBtn && peerFiltersBody) {
+      peerFiltersToggleBtn.addEventListener("click", () => {
+        const expanded = peerFiltersToggleBtn.getAttribute("aria-expanded") === "true";
+        peerFiltersToggleBtn.setAttribute("aria-expanded", String(!expanded));
+        peerFiltersBody.classList.toggle("mobile-collapsed", expanded);
+      });
+    }
+    const peerSearchInput = document.getElementById("peerSearchInput");
+    const peerSearchClearBtn = document.getElementById("peerSearchClearBtn");
+    if (peerSearchInput) {
+      peerSearchInput.addEventListener("input", () => {
+        peerSearchQuery = peerSearchInput.value.trim();
+        if (peerSearchClearBtn) peerSearchClearBtn.classList.toggle("visible", peerSearchQuery.length > 0);
+        renderPeers();
+        syncMapLayerMode();
+      });
+    }
+    if (peerSearchClearBtn) {
+      peerSearchClearBtn.addEventListener("click", () => {
+        peerSearchInput.value = "";
+        peerSearchQuery = "";
+        peerSearchClearBtn.classList.remove("visible");
+        renderPeers();
+        syncMapLayerMode();
+        peerSearchInput.focus();
+      });
+    }
+    document.getElementById("peerTerritoryFilter").addEventListener("change", (e) => {
+      peerTerritoryFilter = e.target.value || "all";
+      renderPeers();
+      syncMapLayerMode();
+    });
+    document.getElementById("peerSortSelect").addEventListener("change", (e) => {
+      peerSortBy = e.target.value || "overlap";
+      renderPeers();
+    });
+    document.getElementById("peerGoldenToggle").addEventListener("click", (e) => {
+      peerGoldenOnly = !peerGoldenOnly;
+      e.currentTarget.setAttribute("aria-pressed", String(peerGoldenOnly));
+      renderPeers();
+      syncMapLayerMode();
+    });
+    document.getElementById("peerNoSisleyToggle").addEventListener("click", (e) => {
+      peerNoSisleyOnly = !peerNoSisleyOnly;
+      e.currentTarget.setAttribute("aria-pressed", String(peerNoSisleyOnly));
+      renderPeers();
+      syncMapLayerMode();
+    });
+    document.getElementById("peerNewOnlyToggle").addEventListener("click", (e) => {
+      peerNewOnly = !peerNewOnly;
+      e.currentTarget.setAttribute("aria-pressed", String(peerNewOnly));
+      renderPeers();
+      syncMapLayerMode();
+    });
+    document.getElementById("peerClearFiltersBtn").addEventListener("click", resetPeerFilters);
+    document.getElementById("peerQuickResetBtn").addEventListener("click", resetPeerFilters);
+    // Open Territory x Brand Matrix by default on desktop (> 720px), collapsed on mobile
+    const peerMatrixDetailsEl = document.getElementById("peerMatrixDetails");
+    if (peerMatrixDetailsEl && window.innerWidth > 720) peerMatrixDetailsEl.open = true;
+
     // Boot
     const init = loadInitialPlaces();
     places = init.list;
@@ -9019,9 +9992,11 @@ function doPost(e) {
     syncWeightUI();
     renderMarkets();
     renderPartners();
+    renderPeers();
     initMap();
     rebuildMarketMarkers();
     rebuildPartnerMarkers();
+    rebuildPeerMarkers();
     syncMapLayerMode();
     syncMapReturnBar();
     updateScrollSpy();
