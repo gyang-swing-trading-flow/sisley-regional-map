@@ -11252,23 +11252,29 @@ function doPost(e) {
       return data;
     }
 
-    function openContactsVaultModal() {
+    function openContactsVaultModal(preserveUnlockedMsg = false) {
       const bd = document.getElementById("contactsVaultModalBackdrop");
       if (!bd) return;
       const lockedPane = document.getElementById("contactsVaultLockedPane");
       const unlockedPane = document.getElementById("contactsVaultUnlockedPane");
       const unlockBtn = document.getElementById("contactsVaultUnlockBtn");
+      const cancelBtn = document.getElementById("contactsVaultCancelBtn");
       const lockBtn = document.getElementById("contactsLockBtn");
       const banner = document.getElementById("contactsVaultStatusBanner");
       const msg = document.getElementById("contactsVaultMsg");
       const uMsg = document.getElementById("contactsVaultUnlockedMsg");
       if (msg) { msg.textContent = ""; msg.className = "geo-status"; }
-      if (uMsg) { uMsg.textContent = ""; uMsg.className = "geo-status"; }
+      if (uMsg && !preserveUnlockedMsg) { uMsg.textContent = ""; uMsg.className = "geo-status"; }
       if (contactsUnlocked) {
         if (lockedPane) lockedPane.style.display = "none";
         if (unlockedPane) unlockedPane.style.display = "block";
         if (unlockBtn) unlockBtn.style.display = "none";
         if (lockBtn) lockBtn.style.display = "inline-flex";
+        if (cancelBtn) {
+          cancelBtn.textContent = "Done";
+          cancelBtn.className = "btn-primary";
+          cancelBtn.title = "Close and view your unlocked contacts";
+        }
         const cnt = Array.from(contactsByDoorId.values()).filter(hasAnyContactFields).length;
         if (banner) {
           banner.className = "vault-status-banner is-ok";
@@ -11281,6 +11287,11 @@ function doPost(e) {
         if (unlockedPane) unlockedPane.style.display = "none";
         if (unlockBtn) unlockBtn.style.display = "inline-flex";
         if (lockBtn) lockBtn.style.display = "none";
+        if (cancelBtn) {
+          cancelBtn.textContent = "Cancel";
+          cancelBtn.className = "btn-secondary";
+          cancelBtn.title = "Close without unlocking";
+        }
         if (banner) {
           banner.className = "vault-status-banner";
           banner.innerHTML = "Owner, GM, and Spa Director emails and mobile numbers stay strictly out of public GitHub. Enter your passcode to unlock your private Google Sheet <strong>Contacts</strong> tab (or local AES-256 encrypted vault).";
@@ -11498,7 +11509,7 @@ function doPost(e) {
       updateContactsVaultButtons();
       renderPartners();
       renderPeers();
-      openContactsVaultModal();
+      openContactsVaultModal(true);
       showToast(`Imported ${matched} door contacts`, false);
     }
 
