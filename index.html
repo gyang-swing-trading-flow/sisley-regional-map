@@ -2105,6 +2105,12 @@
       background: #e9e6de;
       border-color: rgba(255, 255, 255, 0.22);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+      cursor: zoom-in;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .door-logo-badge.has-logo:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
     [data-theme="light"] .door-logo-badge.has-logo {
       background: #f5f3ee;
@@ -3033,6 +3039,23 @@
       display: block;
       background: var(--bg);
     }
+    .contact-photo-peek.is-logo-mode {
+      width: 172px;
+    }
+    .contact-photo-peek.is-logo-mode img {
+      width: 154px;
+      height: 154px;
+      object-fit: contain;
+      object-position: center;
+      background: #f0ede6;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      image-rendering: -webkit-optimize-contrast;
+    }
+    [data-theme="light"] .contact-photo-peek.is-logo-mode img {
+      background: #f6f4ef;
+      border-color: var(--border);
+    }
     .contact-photo-peek-cap {
       margin-top: 6px;
       padding: 0 2px;
@@ -3078,6 +3101,22 @@
       border-radius: 12px;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
       display: block;
+    }
+    .contact-lightbox-stage.is-logo-mode img {
+      width: 176px;
+      height: 176px;
+      max-width: 176px;
+      max-height: 176px;
+      padding: 22px;
+      background: #f0ede6;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      object-fit: contain;
+      image-rendering: -webkit-optimize-contrast;
+    }
+    [data-theme="light"] .contact-lightbox-stage.is-logo-mode img {
+      background: #f6f4ef;
+      border-color: var(--border);
     }
     [data-theme="light"] .contact-lightbox-stage img {
       box-shadow: 0 12px 28px rgba(24, 23, 21, 0.16);
@@ -9488,16 +9527,21 @@ function doPost(e) {
       return (pick[0][0] + pick[1][0]).toUpperCase();
     }
 
-    function renderDoorLogoHtml(name, url, size = "md", eager = false) {
+    function renderDoorLogoHtml(name, url, size = "md", eager = false, territory = "") {
       const host = resolveDoorLogoDomain(name, url);
       const mono = doorMonogramLetters(name);
       const cls = `door-logo-badge${size === "sm" ? " is-sm" : ""}`;
       const imgUrl = host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128` : "";
+      const bigLogoUrl = host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=256` : "";
+      const siteUrl = safeUrl(url) || (host ? `https://${host}` : "");
       const loadAttr = eager ? 'decoding="async"' : 'loading="lazy" decoding="async"';
-      const imgHtml = imgUrl
-        ? `<img src="${esc(imgUrl)}" alt="" ${loadAttr} referrerpolicy="no-referrer" onload="if(this.naturalWidth>16&&this.naturalHeight>16){var p=this.parentElement;if(p)p.classList.add('has-logo');}else{this.remove();}" onerror="this.remove();" />`
+      const logoAttrs = host
+        ? ` data-logo-url="${esc(bigLogoUrl)}" data-logo-name="${esc(name || "")}" data-logo-domain="${esc(host)}" data-logo-site="${esc(siteUrl)}" data-logo-terr="${esc(territory || "")}"`
         : "";
-      return `<span class="${cls}" aria-hidden="true">${imgHtml}<span class="door-logo-monogram">${esc(mono)}</span></span>`;
+      const imgHtml = imgUrl
+        ? `<img src="${esc(imgUrl)}" alt="" ${loadAttr} referrerpolicy="no-referrer" onload="if(this.naturalWidth>16&&this.naturalHeight>16){var p=this.parentElement;if(p){p.classList.add('has-logo');p.setAttribute('role','button');p.setAttribute('tabindex','0');p.setAttribute('title','Hover to preview or click to enlarge logo');}}else{this.remove();}" onerror="this.remove();" />`
+        : "";
+      return `<span class="${cls}"${logoAttrs}>${imgHtml}<span class="door-logo-monogram">${esc(mono)}</span></span>`;
     }
 
     function buildPartnerCardElement(p, idx, scored, opts = {}) {
@@ -9528,7 +9572,7 @@ function doPost(e) {
       const partnerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(p.id, p.name, p.territory, false) : "";
       const buyerUrl = buildLinkedInBuyerUrl(p, channel);
 
-      const doorLogoHtml = renderDoorLogoHtml(p.name, p.url, "md", idx < 15);
+      const doorLogoHtml = renderDoorLogoHtml(p.name, p.url, "md", idx < 15, p.territory);
 
       const card = document.createElement("article");
       card.className = inModal ? "partner-card in-detail-modal" : "partner-card";
@@ -9810,7 +9854,7 @@ function doPost(e) {
           <td class="plist-rank">#${idx + 1}</td>
           <td class="plist-main">
             <div class="plist-name-line">
-              ${renderDoorLogoHtml(p.name, p.url, "sm", idx < 20)}
+              ${renderDoorLogoHtml(p.name, p.url, "sm", idx < 20, p.territory)}
               <div class="plist-name-meta">
                 <span class="plist-name" title="${esc(p.name)}">${esc(p.name)}</span>
                 ${peerTagHtml}
@@ -9861,7 +9905,7 @@ function doPost(e) {
           focusPartner(p.id);
         });
         tr.addEventListener("click", (e) => {
-          if (e.target.closest("select, button, a")) return;
+          if (e.target.closest("select, button, a, .door-logo-badge.has-logo")) return;
           if (e.target.closest("[data-tip-kind]") && window.matchMedia && window.matchMedia("(hover: none)").matches) return;
           openPartnerDetailModal(p.id);
         });
@@ -12706,7 +12750,7 @@ function doPost(e) {
       const peerContactHtml = typeof renderDoorContactBlockHtml === "function" ? renderDoorContactBlockHtml(peerContactKey, d.name, d.territory, false) : "";
       const peerContactActHtml = typeof renderDoorContactActionBtnHtml === "function" ? renderDoorContactActionBtnHtml(peerContactKey, d.name, d.territory) : "";
 
-      const peerLogoHtml = renderDoorLogoHtml(d.name, d.url, "md", idx < 15);
+      const peerLogoHtml = renderDoorLogoHtml(d.name, d.url, "md", idx < 15, d.territory);
 
       const card = document.createElement("article");
       card.className = inModal ? "partner-card in-detail-modal" : "partner-card";
@@ -12813,7 +12857,7 @@ function doPost(e) {
           <td class="plist-rank">#${idx + 1}</td>
           <td class="plist-main">
             <div class="plist-name-line">
-              ${renderDoorLogoHtml(d.name, d.url, "sm", idx < 20)}
+              ${renderDoorLogoHtml(d.name, d.url, "sm", idx < 20, d.territory)}
               <div class="plist-name-meta">
                 <span class="plist-name" title="${esc(d.name)}">${esc(d.name)}</span>
                 ${contactDotHtml}
@@ -12845,7 +12889,7 @@ function doPost(e) {
           focusPeerDoor(d.id);
         });
         tr.addEventListener("click", (e) => {
-          if (e.target.closest("select, button, a")) return;
+          if (e.target.closest("select, button, a, .door-logo-badge.has-logo")) return;
           if (e.target.closest("[data-tip-kind]") && window.matchMedia && window.matchMedia("(hover: none)").matches) return;
           openPeerDetailModal(d.id);
         });
@@ -13704,17 +13748,35 @@ function doPost(e) {
       photoPeekEl.setAttribute("aria-hidden", "true");
     }
 
+    const ZOOM_MEDIA_SEL = ".contact-avatar.has-photo[data-photo-url], .door-logo-badge.has-logo[data-logo-url]";
+
     function showContactPhotoPeekFor(anchorEl) {
-      if (!photoPeekEl || !anchorEl || !anchorEl.classList.contains("has-photo")) return;
+      if (!photoPeekEl || !anchorEl) return;
       if (photoLbBackdropEl && photoLbBackdropEl.classList.contains("open")) return;
-      const url = safePhotoSrc(anchorEl.getAttribute("data-photo-url"));
+      const isLogo = anchorEl.classList.contains("door-logo-badge");
+      const url = isLogo
+        ? safePhotoSrc(anchorEl.getAttribute("data-logo-url"))
+        : safePhotoSrc(anchorEl.getAttribute("data-photo-url"));
       if (!url) return;
-      const name = anchorEl.getAttribute("data-photo-name") || "";
-      const role = anchorEl.getAttribute("data-photo-role") || "";
-      const door = anchorEl.getAttribute("data-photo-door") || "";
-      if (photoPeekImgEl) photoPeekImgEl.src = url;
-      if (photoPeekNameEl) photoPeekNameEl.textContent = name || door || "Contact Portrait";
-      if (photoPeekSubEl) photoPeekSubEl.textContent = role || door;
+      if (isLogo && !anchorEl.classList.contains("has-logo")) return;
+      if (!isLogo && !anchorEl.classList.contains("has-photo")) return;
+
+      photoPeekEl.classList.toggle("is-logo-mode", isLogo);
+      if (isLogo) {
+        const name = anchorEl.getAttribute("data-logo-name") || "Door Logo";
+        const dom = anchorEl.getAttribute("data-logo-domain") || "";
+        const terr = anchorEl.getAttribute("data-logo-terr") || "";
+        if (photoPeekImgEl) photoPeekImgEl.src = url;
+        if (photoPeekNameEl) photoPeekNameEl.textContent = name;
+        if (photoPeekSubEl) photoPeekSubEl.textContent = [terr, dom].filter(Boolean).join(" · ");
+      } else {
+        const name = anchorEl.getAttribute("data-photo-name") || "";
+        const role = anchorEl.getAttribute("data-photo-role") || "";
+        const door = anchorEl.getAttribute("data-photo-door") || "";
+        if (photoPeekImgEl) photoPeekImgEl.src = url;
+        if (photoPeekNameEl) photoPeekNameEl.textContent = name || door || "Contact Portrait";
+        if (photoPeekSubEl) photoPeekSubEl.textContent = role || door;
+      }
 
       photoPeekEl.classList.add("open");
       const r = anchorEl.getBoundingClientRect();
@@ -13740,10 +13802,50 @@ function doPost(e) {
     }
 
     function openContactPhotoLightboxFromEl(el) {
-      if (!photoLbBackdropEl || !el || !el.classList.contains("has-photo")) return;
-      const url = safePhotoSrc(el.getAttribute("data-photo-url"));
+      if (!photoLbBackdropEl || !el) return;
+      const isLogo = el.classList.contains("door-logo-badge");
+      if (isLogo && !el.classList.contains("has-logo")) return;
+      if (!isLogo && !el.classList.contains("has-photo")) return;
+      const url = isLogo
+        ? safePhotoSrc(el.getAttribute("data-logo-url"))
+        : safePhotoSrc(el.getAttribute("data-photo-url"));
       if (!url) return;
       hideContactPhotoPeek();
+
+      const titleEl = document.getElementById("contactLightboxTitle");
+      const stageEl = photoLbBackdropEl.querySelector(".contact-lightbox-stage");
+      const imgEl = document.getElementById("contactLightboxImg");
+      const nameEl = document.getElementById("contactLightboxName");
+      const subEl = document.getElementById("contactLightboxSub");
+      const origLink = document.getElementById("contactLightboxOpenOrig");
+      const editBtn = document.getElementById("contactLightboxEditBtn");
+
+      if (stageEl) stageEl.classList.toggle("is-logo-mode", isLogo);
+
+      if (isLogo) {
+        const name = el.getAttribute("data-logo-name") || "Door Logo";
+        const dom = el.getAttribute("data-logo-domain") || "";
+        const terr = el.getAttribute("data-logo-terr") || "";
+        const siteUrl = safeUrl(el.getAttribute("data-logo-site") || "");
+        photoLbContext = null;
+        if (titleEl) titleEl.textContent = "Door Logo";
+        if (imgEl) {
+          imgEl.src = url;
+          imgEl.alt = `${name} logo`;
+        }
+        if (nameEl) nameEl.textContent = name;
+        if (subEl) subEl.textContent = [terr, dom].filter(Boolean).join(" · ");
+        if (origLink) {
+          origLink.style.display = siteUrl ? "inline-flex" : "none";
+          origLink.innerHTML = "Visit Website &nearr;";
+          origLink.title = siteUrl ? `Open ${name}'s official website in a new tab` : "";
+          if (siteUrl) origLink.href = siteUrl;
+        }
+        if (editBtn) editBtn.style.display = "none";
+        photoLbBackdropEl.classList.add("open");
+        return;
+      }
+
       const name = el.getAttribute("data-photo-name") || "";
       const role = el.getAttribute("data-photo-role") || "";
       const door = el.getAttribute("data-photo-door") || "";
@@ -13752,12 +13854,7 @@ function doPost(e) {
       const inEdit = el.getAttribute("data-photo-in-edit") === "1";
 
       photoLbContext = { doorId, door, terr };
-      const imgEl = document.getElementById("contactLightboxImg");
-      const nameEl = document.getElementById("contactLightboxName");
-      const subEl = document.getElementById("contactLightboxSub");
-      const origLink = document.getElementById("contactLightboxOpenOrig");
-      const editBtn = document.getElementById("contactLightboxEditBtn");
-
+      if (titleEl) titleEl.textContent = "Contact Portrait";
       if (imgEl) {
         imgEl.src = url;
         imgEl.alt = name ? `Portrait of ${name}` : "Contact portrait";
@@ -13771,6 +13868,8 @@ function doPost(e) {
       const isHttp = /^https?:\/\//i.test(url);
       if (origLink) {
         origLink.style.display = isHttp ? "inline-flex" : "none";
+        origLink.innerHTML = "Open Original &nearr;";
+        origLink.title = "Open the full original photo URL in a new tab";
         if (isHttp) origLink.href = url;
       }
       if (editBtn) {
@@ -13799,27 +13898,29 @@ function doPost(e) {
 
     document.addEventListener("mouseover", (e) => {
       if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
-      const av = e.target && e.target.closest ? e.target.closest(".contact-avatar.has-photo[data-photo-url]") : null;
-      if (!av || av === photoPeekAnchor) return;
+      const target = e.target && e.target.closest ? e.target.closest(ZOOM_MEDIA_SEL) : null;
+      if (!target || target === photoPeekAnchor) return;
       hideContactPhotoPeek();
-      photoPeekAnchor = av;
+      photoPeekAnchor = target;
       photoPeekTimer = setTimeout(() => {
-        if (photoPeekAnchor === av) showContactPhotoPeekFor(av);
+        if (photoPeekAnchor === target) showContactPhotoPeekFor(target);
       }, 180);
     });
     document.addEventListener("mouseout", (e) => {
       if (!photoPeekAnchor) return;
-      const leaving = e.target && e.target.closest ? e.target.closest(".contact-avatar.has-photo[data-photo-url]") : null;
+      const leaving = e.target && e.target.closest ? e.target.closest(ZOOM_MEDIA_SEL) : null;
       if (leaving !== photoPeekAnchor) return;
-      const into = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".contact-avatar.has-photo[data-photo-url]") : null;
+      const into = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(ZOOM_MEDIA_SEL) : null;
       if (into === photoPeekAnchor) return;
       hideContactPhotoPeek();
     });
     window.addEventListener("scroll", hideContactPhotoPeek, { passive: true });
     document.addEventListener("keydown", (e) => {
-      if ((e.key === "Enter" || e.key === " ") && document.activeElement && document.activeElement.id === "cPhotoPreviewWrap" && document.activeElement.classList.contains("has-photo")) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const active = document.activeElement;
+      if (active && active.matches && active.matches(ZOOM_MEDIA_SEL)) {
         e.preventDefault();
-        openContactPhotoLightboxFromEl(document.activeElement);
+        openContactPhotoLightboxFromEl(active);
       }
     });
 
@@ -13830,11 +13931,11 @@ function doPost(e) {
         openContactsVaultModal();
         return;
       }
-      const photoAvatar = e.target && e.target.closest ? e.target.closest(".contact-avatar.has-photo[data-photo-url]") : null;
-      if (photoAvatar) {
+      const zoomEl = e.target && e.target.closest ? e.target.closest(ZOOM_MEDIA_SEL) : null;
+      if (zoomEl) {
         e.preventDefault();
         e.stopPropagation();
-        openContactPhotoLightboxFromEl(photoAvatar);
+        openContactPhotoLightboxFromEl(zoomEl);
         return;
       }
       const editBtn = e.target && e.target.closest ? e.target.closest("[data-edit-contact-door]") : null;
