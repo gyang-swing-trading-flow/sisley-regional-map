@@ -500,6 +500,59 @@
       opacity: 0.18;
       transform: rotate(-10deg) scale(1.04);
     }
+    .stat-card.is-spotlight {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, var(--surface) 66%);
+      border-color: rgba(124, 58, 237, 0.36);
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.10), var(--shadow);
+      cursor: pointer;
+    }
+    [data-theme="dark"] .stat-card.is-spotlight {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.13) 0%, var(--surface) 66%);
+      border-color: rgba(167, 139, 250, 0.42);
+      box-shadow: 0 6px 22px rgba(139, 92, 246, 0.18), var(--shadow);
+    }
+    .stat-card.is-spotlight:not(.is-active) .stat-action-btn {
+      border-color: rgba(124, 58, 237, 0.42);
+      background: rgba(124, 58, 237, 0.11);
+      color: var(--c-verify);
+      font-weight: 700;
+    }
+    [data-theme="dark"] .stat-card.is-spotlight:not(.is-active) .stat-action-btn {
+      border-color: rgba(167, 139, 250, 0.48);
+      background: rgba(167, 139, 250, 0.16);
+    }
+    .stat-card.is-spotlight .stat-card-bg-icon {
+      opacity: 0.16;
+    }
+    .stat-spotlight-tag {
+      position: absolute;
+      top: 10px;
+      right: 11px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(124, 58, 237, 0.13);
+      color: var(--c-verify);
+      border: 1px solid rgba(124, 58, 237, 0.28);
+      pointer-events: none;
+    }
+    [data-theme="dark"] .stat-spotlight-tag {
+      background: rgba(167, 139, 250, 0.18);
+      border-color: rgba(167, 139, 250, 0.34);
+    }
+    .stat-spotlight-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: currentColor;
+    }
     .stat-card-bg-icon {
       position: absolute;
       right: -12px;
@@ -7971,6 +8024,8 @@ function doPost(e) {
             btnLabel: peerNewOnly ? "Showing new" : "Show new",
             btnIcon: BTN_ICON_FILTER,
             isActive: peerNewOnly,
+            isSpotlight: newDiscCount > 0,
+            spotlightTag: "Ready to add",
             tip: "Show verified peer doors not yet in your Target Partners list so you can promote them in 1 click (tap again to show all)",
             onClick: () => {
               peerNewOnly = !peerNewOnly;
@@ -8072,8 +8127,12 @@ function doPost(e) {
       strip.innerHTML = "";
       cards.forEach((c) => {
         const el = document.createElement("div");
-        el.className = "stat-card" + (c.isActive ? " is-active" : "");
+        el.className = "stat-card" + (c.isSpotlight ? " is-spotlight" : "") + (c.isActive ? " is-active" : "");
+        const tagHtml = c.isSpotlight && c.spotlightTag
+          ? `<span class="stat-spotlight-tag"><span class="stat-spotlight-dot" aria-hidden="true"></span>${esc(c.spotlightTag)}</span>`
+          : "";
         el.innerHTML = `
+          ${tagHtml}
           <div class="stat-card-bg-icon" style="color:${c.color}" aria-hidden="true">${c.bgIcon}</div>
           <div class="stat-card-top">
             <div class="stat-num" style="color:${c.color}">${esc(c.num)}</div>
@@ -8085,6 +8144,12 @@ function doPost(e) {
           </button>
         `;
         el.querySelector("button").addEventListener("click", c.onClick);
+        if (c.isSpotlight) {
+          el.addEventListener("click", (e) => {
+            if (e.target.closest("button")) return;
+            c.onClick();
+          });
+        }
         strip.appendChild(el);
       });
     }

@@ -17,7 +17,8 @@ _Updated: 2026-12-10_
 ## Done (latest 20)
 | ID | Task | Role | Finished | Result |
 |---|---|---|---|---|
-| D-009 | 4th View `Peer Radar` (Top 8 peers, 45 verified doors, 16 new B2B discoveries, Territory x Brand Matrix, 1-click promote) + `PEER_COMPETITORS.md` | market-researcher, atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`$0.08` free Apify credit, `C-001 PASS`, 0px mobile overflow) |
+| D-010 | Subtle spotlight prominence on Peer Radar `New B2B Discoveries` KPI card (`.is-spotlight` + `Ready to add` pill + full-card tap) | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`C-001 PASS`, P-003 docs synced) |
+| D-009 | 4th View `Peer Radar` (Top 8 peers, 45 verified doors, 16 new B2B discoveries, Territory x Brand Matrix, 1-click promote) + `PEER_COMPETITORS.md` | market-researcher, atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`cf7384b`, `$0.08` free Apify credit, `C-001 PASS`) |
 | D-008 | Detailed visual tooltip for `My Pick` (live user rating, stage, notes, contacts) | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`52f0cd1`, `C-001 PASS`) |
 | D-007 | Structured visual tooltip for `Fit` (`Analyst Sisley Fit` stars + market context) | atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`a1e9ad0`, `C-001 PASS`) |
 | D-006 | Backfill Google ratings (149/150) & phones (145) via Apify + safe Sheet merge | market-researcher, atlas-ui, atlas-evaluator | 2026-12-10 | Live on GitHub Pages (`4de9197`, `$0.58` free Apify credit, `C-001 PASS`) |
