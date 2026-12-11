@@ -2010,6 +2010,16 @@
     .map-hud-logo.is-monogram {
       height: 14px;
     }
+    .map-hud-count {
+      display: block;
+      max-width: 400px;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      text-align: right;
+    }
+    .map-hud-count strong { font-weight: 800; color: var(--accent); }
+    [data-theme="dark"] .map-hud-count strong { color: #ebd08c; }
     .map-hud-flag-code {
       font-size: 11px;
       font-weight: 800;
@@ -5692,6 +5702,10 @@
       }
       .map-hud-wordmark.is-sisley {
         font-size: 10.5px;
+      }
+      .map-hud-count {
+        max-width: 230px;
+        font-size: 11px;
       }
       .map-hud-flag-name {
         font-size: 11px;
@@ -12962,6 +12976,13 @@ function doPost(e) {
       return `<span class="map-hud-wordmark wm-${esc(b.id)}">${esc(b.name.toUpperCase())}</span>`;
     }
     let lastHudSignature = "";
+    if (typeof MutationObserver !== "undefined") {
+      const hudReadoutObserver = new MutationObserver(() => renderMapContextHud());
+      ["partnerListReadout", "peerListReadout"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) hudReadoutObserver.observe(el, { childList: true, characterData: true, subtree: true });
+      });
+    }
     function renderMapContextHud() {
       const hud = document.getElementById("mapContextHud");
       if (!hud) return;
@@ -12969,10 +12990,14 @@ function doPost(e) {
       const terrs = hudActiveTerritories();
       const isPhone = window.matchMedia("(max-width: 720px)").matches;
       const isCombined = typeof peerBrandMatchMode !== "undefined" && peerBrandMatchMode === "combined";
-      const sig = JSON.stringify([brands.map((b) => b.id), terrs, isPhone, isCombined]);
+      // D-039: mirror the view's "Showing X of Y ... across N territories" readout onto the map (same source, always in sync)
+      const readoutId = mapMode === "partners" ? "partnerListReadout" : (mapMode === "peers" ? "peerListReadout" : "");
+      const readoutEl = readoutId ? document.getElementById(readoutId) : null;
+      const readoutHtml = readoutEl ? readoutEl.innerHTML.trim() : "";
+      const sig = JSON.stringify([brands.map((b) => b.id), terrs, isPhone, isCombined, readoutHtml]);
       if (sig === lastHudSignature) return;
       lastHudSignature = sig;
-      if (!brands.length && !terrs.length) {
+      if (!brands.length && !terrs.length && !readoutHtml) {
         hud.style.display = "none";
         hud.innerHTML = "";
         return;
@@ -13009,6 +13034,9 @@ function doPost(e) {
         const more = rest.length ? `<span class="map-hud-more" title="${esc(rest.join(", "))}">+${rest.length}</span>` : "";
         const terrTip = terrs.length === 1 ? `Territory in focus: ${terrs[0]}` : `Territories in this zoom: ${terrs.join(", ")}`;
         html += `<div class="map-hud-plaque map-hud-flags" title="${esc(terrTip)}">${items}${more}</div>`;
+      }
+      if (readoutHtml) {
+        html += `<div class="map-hud-plaque map-hud-count" role="status" title="${esc(readoutEl.textContent.trim())}">${readoutHtml}</div>`;
       }
       hud.innerHTML = html;
       hud.style.display = "flex";
