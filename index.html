@@ -3942,6 +3942,54 @@
     .chip.is-zero-overlap:hover {
       opacity: 0.78;
     }
+    .peer-brand-mode-switch {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      padding: 2px;
+      gap: 2px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .peer-brand-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .peer-brand-mode-btn[data-peer-brand-mode="overlap"],
+    .peer-brand-mode-btn[data-sd-pmode="overlap"] { min-width: 66px; }
+    .peer-brand-mode-btn[data-peer-brand-mode="combined"],
+    .peer-brand-mode-btn[data-sd-pmode="combined"] { min-width: 76px; }
+    .peer-brand-mode-btn:hover { color: var(--text); }
+    .peer-brand-mode-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: rgba(216, 162, 68, 0.44);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+    [data-theme="light"] .peer-brand-mode-btn[aria-pressed="true"] {
+      border-color: rgba(138, 93, 14, 0.36);
+      box-shadow: 0 1px 3px rgba(24, 23, 21, 0.08);
+    }
+    .peer-insight-actions {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
     .peer-overlap-insight {
       display: none;
       align-items: center;
@@ -7446,6 +7494,11 @@ function doPost(e) {
       markersById.forEach(({ marker, data }) => {
         const isGap = data.category === "gap";
         marker.setStyle({
+          radius: data.category === "official" ? 9 : (isGap ? 6 : 7.5),
+          color: isGap ? COLORS.gap : "#ffffff",
+          weight: 2,
+          dashArray: isGap ? "3 3" : null,
+          fillColor: COLORS[data.category] || COLORS.retail,
           opacity: 1,
           fillOpacity: isGap ? 0.18 : 0.92
         });
@@ -11092,12 +11145,22 @@ function doPost(e) {
           <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Partnered</div>
         `;
       } else if (mapMode === "peers") {
-        titleEl.textContent = "Peer Radar";
-        itemsEl.innerHTML = `
-          <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Golden Door (2+ Peers, No Sisley)</div>
-          <div class="map-legend-row"><span class="dot" style="background:var(--c-official)"></span> 1 Peer Door (No Sisley)</div>
-          <div class="map-legend-row"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Sisley + Peer Door</div>
-        `;
+        if (typeof isPeerCombinedSisleyOverlayActive === "function" && isPeerCombinedSisleyOverlayActive()) {
+          titleEl.textContent = "Sisley + Peer Compare";
+          itemsEl.innerHTML = `
+            <div class="map-legend-row"><span class="dot" style="background:#2563eb"></span> Sisley Paris Only</div>
+            <div class="map-legend-row"><span class="dot" style="background:#7c3aed"></span> Both (Sisley + Peer Overlap)</div>
+            <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Peer Only (2+ Peers, No Sisley)</div>
+            <div class="map-legend-row"><span class="dot" style="background:var(--c-official)"></span> Peer Only (1 Peer, No Sisley)</div>
+          `;
+        } else {
+          titleEl.textContent = "Peer Radar";
+          itemsEl.innerHTML = `
+            <div class="map-legend-row"><span class="dot" style="background:var(--c-retail)"></span> Golden Door (2+ Peers, No Sisley)</div>
+            <div class="map-legend-row"><span class="dot" style="background:var(--c-official)"></span> 1 Peer Door (No Sisley)</div>
+            <div class="map-legend-row"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Sisley + Peer Door</div>
+          `;
+        }
       } else {
         titleEl.textContent = "Store Pins";
         itemsEl.innerHTML = `
@@ -11135,9 +11198,10 @@ function doPost(e) {
         if (el) el.classList.toggle("mode-panel-hidden", !isStores);
       });
 
+      const isPeerCompareLegend = isPeers && typeof isPeerCombinedSisleyOverlayActive === "function" && isPeerCombinedSisleyOverlayActive();
       document.getElementById("sidebarLegendTitle").textContent = isMarkets
         ? "Market Potential Legend"
-        : (isPartners ? "Partner Stage Legend" : (isPeers ? "Peer Radar Legend" : "Pin Legend"));
+        : (isPartners ? "Partner Stage Legend" : (isPeerCompareLegend ? "Sisley + Peer Compare" : (isPeers ? "Peer Radar Legend" : "Pin Legend")));
       const tocMapLabel = document.getElementById("tocMapLabel");
       if (tocMapLabel) {
         tocMapLabel.textContent = isMarkets ? "Market Map" : (isPartners ? "Partner Map" : (isPeers ? "Peer Radar Map" : "Store Map"));
@@ -11145,7 +11209,22 @@ function doPost(e) {
       document.getElementById("legendStoreItems").style.display = isStores ? "block" : "none";
       document.getElementById("legendMarketItems").style.display = isMarkets ? "block" : "none";
       document.getElementById("legendPartnerItems").style.display = isPartners ? "block" : "none";
-      document.getElementById("legendPeerItems").style.display = isPeers ? "block" : "none";
+      const legendPeerEl = document.getElementById("legendPeerItems");
+      legendPeerEl.style.display = isPeers ? "block" : "none";
+      if (isPeers) {
+        legendPeerEl.innerHTML = isPeerCompareLegend
+          ? `
+            <div class="legend-item"><span class="dot" style="background:#2563eb"></span> Sisley Paris Only</div>
+            <div class="legend-item"><span class="dot" style="background:#7c3aed"></span> Both (Sisley + Peer Overlap)</div>
+            <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Peer Only (2+ Peers, No Sisley)</div>
+            <div class="legend-item"><span class="dot" style="background:var(--c-official)"></span> Peer Only (1 Peer, No Sisley)</div>
+          `
+          : `
+            <div class="legend-item"><span class="dot" style="background:var(--c-retail)"></span> Golden Door (2+ Peers, No Sisley)</div>
+            <div class="legend-item"><span class="dot" style="background:var(--c-official)"></span> 1 Peer Door (No Sisley)</div>
+            <div class="legend-item"><span class="dot" style="background:var(--c-dutyfree)"></span> Active Sisley + Peer Door</div>
+          `;
+      }
       renderOnMapLegend();
       if (typeof scheduleSaveWorkspaceState === "function") scheduleSaveWorkspaceState();
 
@@ -11171,7 +11250,15 @@ function doPost(e) {
           peerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           markersById.forEach(({ marker, data }) => {
             if (overlayStoresOnPartners && data.category !== "gap") {
-              marker.setStyle({ opacity: 0.45, fillOpacity: 0.32 });
+              marker.setStyle({
+                radius: data.category === "official" ? 9 : 7.5,
+                color: "#ffffff",
+                weight: 2,
+                dashArray: null,
+                fillColor: COLORS[data.category] || COLORS.retail,
+                opacity: 0.45,
+                fillOpacity: 0.32
+              });
               if (!map.hasLayer(marker)) marker.addTo(map);
             } else if (map.hasLayer(marker)) {
               map.removeLayer(marker);
@@ -11193,19 +11280,58 @@ function doPost(e) {
         } else if (isPeers) {
           marketMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           partnerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
-          markersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+
+          const combineSisleyOverlay = typeof isPeerCombinedSisleyOverlayActive === "function" && isPeerCombinedSisleyOverlayActive();
+          const selectedPeerKeys = Array.from(peerSelectedBrands).filter((k) => k !== "sisley");
+          let sisleyOnlyShown = 0;
+
+          if (combineSisleyOverlay && typeof getSisleyOnlyOverlayStorePlaces === "function") {
+            const overlayIds = new Set(getSisleyOnlyOverlayStorePlaces().map((p) => p.id));
+            markersById.forEach(({ marker, data }) => {
+              if (overlayIds.has(data.id)) {
+                marker.setStyle({
+                  radius: data.category === "official" ? 8.5 : 7,
+                  color: "#ffffff",
+                  weight: 2,
+                  dashArray: null,
+                  fillColor: "#2563eb",
+                  opacity: 1,
+                  fillOpacity: 0.94
+                });
+                if (!map.hasLayer(marker)) marker.addTo(map);
+                sisleyOnlyShown++;
+              } else if (map.hasLayer(marker)) {
+                map.removeLayer(marker);
+              }
+            });
+          } else {
+            markersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
+          }
+
           let shown = 0;
           const totalPeers = typeof PEER_DOORS !== "undefined" ? PEER_DOORS.length : 0;
           peerMarkersById.forEach(({ marker, data }) => {
             if (typeof peerMatchesAllFilters === "function" && peerMatchesAllFilters(data)) {
+              const isGolden = data.brands.length >= 2 && !data.hasSisley;
+              const isBothInCompare = combineSisleyOverlay && data.hasSisley && (selectedPeerKeys.length === 0 || selectedPeerKeys.some((k) => doorHasBrandKey(data, k)));
+              const fill = isBothInCompare ? "#7c3aed" : (data.hasSisley ? "#2563eb" : (isGolden ? "#0f8a65" : "#d97706"));
+              const radius = isBothInCompare ? 9.5 : (isGolden ? 9.5 : (data.hasSisley ? 6.5 : 7.5));
+              const weight = isBothInCompare ? 2.6 : (isGolden ? 2.4 : 1.8);
+              marker.setStyle({ radius, color: "#ffffff", weight, fillColor: fill, fillOpacity: 0.94 });
               if (!map.hasLayer(marker)) marker.addTo(map);
               shown++;
             } else if (map.hasLayer(marker)) {
               map.removeLayer(marker);
             }
           });
-          document.getElementById("visibleReadout").textContent = `Showing ${shown} of ${totalPeers} verified peer doors`;
-          if (tocCountAllEl) tocCountAllEl.textContent = shown;
+
+          const totalShownPins = shown + sisleyOnlyShown;
+          if (sisleyOnlyShown > 0) {
+            document.getElementById("visibleReadout").textContent = `Showing ${totalShownPins} map pin${totalShownPins === 1 ? "" : "s"} (${sisleyOnlyShown} Sisley-only + ${shown} peer door${shown === 1 ? "" : "s"})`;
+          } else {
+            document.getElementById("visibleReadout").textContent = `Showing ${shown} of ${totalPeers} verified peer doors`;
+          }
+          if (tocCountAllEl) tocCountAllEl.textContent = totalShownPins;
         } else {
           marketMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
           partnerMarkersById.forEach(({ marker }) => { if (map.hasLayer(marker)) map.removeLayer(marker); });
@@ -11215,7 +11341,13 @@ function doPost(e) {
       } else if (tocCountAllEl) {
         if (isMarkets) tocCountAllEl.textContent = evaluateMarkets().scored.filter(marketMatchesFilter).length;
         else if (isPartners) tocCountAllEl.textContent = places.filter(isPartnerPlace).filter((p) => partnerMatchesAllFilters(p, evaluateMarkets().scored)).length;
-        else if (isPeers && typeof PEER_DOORS !== "undefined") tocCountAllEl.textContent = PEER_DOORS.filter((d) => typeof peerMatchesAllFilters === "function" ? peerMatchesAllFilters(d) : true).length;
+        else if (isPeers && typeof PEER_DOORS !== "undefined") {
+          const peerCnt = PEER_DOORS.filter((d) => typeof peerMatchesAllFilters === "function" ? peerMatchesAllFilters(d) : true).length;
+          const sisOvCnt = (typeof isPeerCombinedSisleyOverlayActive === "function" && isPeerCombinedSisleyOverlayActive() && typeof getSisleyOnlyOverlayStorePlaces === "function")
+            ? getSisleyOnlyOverlayStorePlaces().length
+            : 0;
+          tocCountAllEl.textContent = peerCnt + sisOvCnt;
+        }
         else tocCountAllEl.textContent = places.filter(isStorePlace).filter(matchesFilters).length;
       }
       renderStatsStrip();
@@ -13580,7 +13712,8 @@ function doPost(e) {
       { id: "peer-ag-barbuda", territory: "Antigua & Barbuda", name: "Barbuda Ocean Club (Spa)", channel: "5-Star Spa", brands: ["naturabisse"], hasSisley: false, linkedPlaceId: "", lat: 17.54887, lng: -61.76570, address: "Codrington, Barbuda, Antigua & Barbuda", phone: "+1 268-736-3533", url: "https://www.barbudaoceanclub.com/", gRating: 2.4, gReviews: 75, sourceNote: "Discovery Land private-club spa listed on official naturabisse.com stockist locator (note low 2.4 Google rating on 75 reviews - verify locally)." }
     ];
 
-    const peerSelectedBrands = new Set(); // multi-select AND: "sisley" and/or PEER_BRANDS ids
+    const peerSelectedBrands = new Set(); // multi-select: "sisley" and/or PEER_BRANDS ids
+    let peerBrandMatchMode = "overlap"; // "overlap" (AND: all selected in same door) | "combined" (OR: any selected + full Sisley store overlay on map)
     let peerTerritoryFilter = "all";
     let peerGoldenOnly = false;
     let peerNoSisleyOnly = false;
@@ -13599,6 +13732,56 @@ function doPost(e) {
     function doorHasBrandKey(door, key) {
       if (key === "sisley") return getPeerDoorStatus(door).kind === "sisley";
       return Array.isArray(door.brands) && door.brands.includes(key);
+    }
+
+    function isPeerCombinedSisleyOverlayActive() {
+      return peerBrandMatchMode === "combined" && peerSelectedBrands.has("sisley") && !peerGoldenOnly && !peerNoSisleyOnly && !peerNewOnly;
+    }
+
+    function getPhysicalSisleyStorePlaces() {
+      return places.filter((p) => isStorePlace(p) && p.category !== "gap" && p.category !== "verify");
+    }
+
+    function isStorePlaceAlreadyInPeerDoors(place) {
+      if (!place || typeof PEER_DOORS === "undefined") return false;
+      const normName = foldText(place.name);
+      const normTerr = foldText(place.territory);
+      return PEER_DOORS.some((d) => {
+        if (getPeerDoorStatus(d).kind !== "sisley") return false;
+        if (d.linkedPlaceId && d.linkedPlaceId === place.id) return true;
+        if (foldText(d.name) === normName && foldText(d.territory) === normTerr) return true;
+        if (distanceKm(d.lat, d.lng, Number(place.lat), Number(place.lng)) < 0.25 && foldText(d.name).slice(0, 12) === normName.slice(0, 12)) return true;
+        return false;
+      });
+    }
+
+    function getSisleyOnlyOverlayStorePlaces(ignoreTerritoryAndSearch = false) {
+      const { scored } = evaluateMarkets();
+      return getPhysicalSisleyStorePlaces().filter((p) => {
+        if (isStorePlaceAlreadyInPeerDoors(p)) return false;
+        if (!ignoreTerritoryAndSearch) {
+          if (peerTerritoryFilter !== "all") {
+            const m = matchMarketForTerritory(p.territory, scored);
+            const matchedName = m ? m.name : p.territory;
+            if (foldText(matchedName) !== foldText(peerTerritoryFilter) && foldText(p.territory) !== foldText(peerTerritoryFilter)) {
+              return false;
+            }
+          }
+          if (peerSearchQuery) {
+            const hay = foldText(`${p.name} ${p.territory} ${p.typeLabel} ${p.address} ${p.notes} Sisley Paris`);
+            if (!hay.includes(foldText(peerSearchQuery))) return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function setPeerBrandMatchMode(mode) {
+      const next = mode === "combined" ? "combined" : "overlap";
+      if (peerBrandMatchMode === next) return;
+      peerBrandMatchMode = next;
+      renderPeers();
+      syncMapLayerMode();
     }
 
     function clearNoSisleyFocusTogglesForSisley() {
@@ -13623,7 +13806,8 @@ function doPost(e) {
         if (key === "sisley") {
           const cleared = clearNoSisleyFocusTogglesForSisley();
           if (cleared.length) {
-            showToast(`Cleared ${cleared.join(" & ")} to show Sisley overlap`, false);
+            const modeLbl = peerBrandMatchMode === "combined" ? "Sisley + peers on map" : "Sisley overlap";
+            showToast(`Cleared ${cleared.join(" & ")} to show ${modeLbl}`, false);
           }
         }
       }
@@ -13711,8 +13895,18 @@ function doPost(e) {
 
     function peerMatchesAllFilters(door) {
       const isSisleyDoor = getPeerDoorStatus(door).kind === "sisley";
-      for (const bk of peerSelectedBrands) {
-        if (!doorHasBrandKey(door, bk)) return false;
+      if (peerSelectedBrands.size > 0) {
+        if (peerBrandMatchMode === "combined") {
+          let anyMatch = false;
+          for (const bk of peerSelectedBrands) {
+            if (doorHasBrandKey(door, bk)) { anyMatch = true; break; }
+          }
+          if (!anyMatch) return false;
+        } else {
+          for (const bk of peerSelectedBrands) {
+            if (!doorHasBrandKey(door, bk)) return false;
+          }
+        }
       }
       if (peerTerritoryFilter !== "all" && door.territory !== peerTerritoryFilter) return false;
       if (peerGoldenOnly && !(door.brands.length >= 2 && !isSisleyDoor)) return false;
@@ -13730,6 +13924,7 @@ function doPost(e) {
 
     function countActivePeerFilters() {
       let n = peerSelectedBrands.size;
+      if (peerBrandMatchMode === "combined") n++;
       if (peerTerritoryFilter !== "all") n++;
       if (peerGoldenOnly) n++;
       if (peerNoSisleyOnly) n++;
@@ -13767,6 +13962,13 @@ function doPost(e) {
     }
 
     function countBrandOverlapIfSelected(candidateKey) {
+      if (peerBrandMatchMode === "combined") {
+        if (candidateKey === "sisley") {
+          const peerSisCnt = PEER_DOORS.filter((d) => doorHasBrandKey(d, "sisley")).length;
+          return peerSisCnt + getSisleyOnlyOverlayStorePlaces(true).length;
+        }
+        return PEER_DOORS.filter((d) => doorHasBrandKey(d, candidateKey)).length;
+      }
       const otherKeys = Array.from(peerSelectedBrands).filter((k) => k !== candidateKey);
       let n = 0;
       PEER_DOORS.forEach((d) => {
@@ -13779,28 +13981,49 @@ function doPost(e) {
       return n;
     }
 
+    function renderPeerBrandModeSwitchHtml(attrName) {
+      const isCombined = peerBrandMatchMode === "combined";
+      return `<div class="peer-brand-mode-switch" role="group" aria-label="Brand filter match mode">` +
+        `<button class="peer-brand-mode-btn" type="button" ${attrName}="overlap" aria-pressed="${!isCombined}" data-tip-kind="action" data-tip-title="Overlap Mode (Match All)" title="Show only doors carrying ALL selected brands together (e.g. Sisley Paris and Guerlain in the same store)">Overlap</button>` +
+        `<button class="peer-brand-mode-btn" type="button" ${attrName}="combined" aria-pressed="${isCombined}" data-tip-kind="action" data-tip-title="Combined Mode (Compare on Map)" title="Show doors carrying ANY selected brand side by side on the map (when Sisley Paris is selected, overlays all physical Sisley stores in blue)">Combined</button>` +
+      `</div>`;
+    }
+
     function renderPeerBrandChips() {
       const row = document.getElementById("peerBrandChipsRow");
       if (!row) return;
+      const prevScrollLeft = row.scrollLeft;
+      const isCombined = peerBrandMatchMode === "combined";
       const sisActive = peerSelectedBrands.has("sisley");
       const sisCnt = countBrandOverlapIfSelected("sisley");
-      const sisZeroCls = (!sisActive && sisCnt === 0) ? " is-zero-overlap" : "";
-      const sisTip = peerSelectedBrands.size > 0 && !sisActive
-        ? `Click to intersect Sisley Paris with your current brand selection (${sisCnt} overlapping door${sisCnt === 1 ? "" : "s"})`
-        : "Toggle Sisley Paris to check co-stocked overlap with any peer brand (combine with Guerlain, La Prairie, La Mer, etc.)";
+      const sisZeroCls = (!isCombined && !sisActive && sisCnt === 0) ? " is-zero-overlap" : "";
+      const sisTip = isCombined
+        ? `Toggle all ${sisCnt} confirmed physical Sisley Paris doors onto the map alongside selected peers (blue = Sisley only, violet = both)`
+        : (peerSelectedBrands.size > 0 && !sisActive
+          ? `Click to intersect Sisley Paris with your current brand selection (${sisCnt} overlapping door${sisCnt === 1 ? "" : "s"})`
+          : "Toggle Sisley Paris to check co-stocked overlap with any peer brand (or switch to Combined to overlay all Sisley stores on the map)");
 
       row.innerHTML = `<span class="row-label">Brand</span>` +
-        `<button class="chip chip-peer-brand" data-peer-brand="all" aria-pressed="${peerSelectedBrands.size === 0}" type="button" title="Show verified doors across all brands (clear brand overlap selection)">All Brands <span class="chip-count">${PEER_DOORS.length}</span></button>` +
-        `<button class="chip chip-peer-brand chip-sisley-brand${sisZeroCls}" data-peer-brand="sisley" aria-pressed="${sisActive}" type="button" data-tip-kind="action" data-tip-title="Sisley Paris (Co-Stocked Overlap)" title="${esc(sisTip)}"><span class="dot" style="background:#2563eb"></span> Sisley Paris <span class="chip-count">${sisCnt}</span></button>` +
+        renderPeerBrandModeSwitchHtml("data-peer-brand-mode") +
+        `<button class="chip chip-peer-brand" data-peer-brand="all" aria-pressed="${peerSelectedBrands.size === 0}" type="button" title="Show verified doors across all brands (clear brand selection)">All Brands <span class="chip-count">${PEER_DOORS.length}</span></button>` +
+        `<button class="chip chip-peer-brand chip-sisley-brand${sisZeroCls}" data-peer-brand="sisley" aria-pressed="${sisActive}" type="button" data-tip-kind="action" data-tip-title="${isCombined ? "Sisley Paris (Full Map Overlay)" : "Sisley Paris (Co-Stocked Overlap)"}" title="${esc(sisTip)}"><span class="dot" style="background:#2563eb"></span> Sisley Paris <span class="chip-count">${sisCnt}</span></button>` +
         PEER_BRANDS.map((b) => {
           const cnt = countBrandOverlapIfSelected(b.id);
           const active = peerSelectedBrands.has(b.id);
-          const zeroCls = (!active && cnt === 0) ? " is-zero-overlap" : "";
-          const tip = peerSelectedBrands.size > 0 && !active
-            ? `${b.desc} (${cnt} door${cnt === 1 ? "" : "s"} overlap with your active brand filter)`
-            : `${b.desc} (click to toggle ${b.name}; combine with Sisley Paris or another peer to check overlap)`;
+          const zeroCls = (!isCombined && !active && cnt === 0) ? " is-zero-overlap" : "";
+          const tip = isCombined
+            ? `${b.desc} (click to add or remove ${b.name}'s ${cnt} doors on the Combined map)`
+            : (peerSelectedBrands.size > 0 && !active
+              ? `${b.desc} (${cnt} door${cnt === 1 ? "" : "s"} overlap with your active brand filter)`
+              : `${b.desc} (click to toggle ${b.name}; combine with Sisley Paris or another peer to check overlap)`);
           return `<button class="chip chip-peer-brand${zeroCls}" data-peer-brand="${b.id}" aria-pressed="${active}" type="button" data-tip-kind="action" data-tip-title="${esc(b.name)} (${b.score}/100)" title="${esc(tip)}"><span class="dot" style="background:${b.color}"></span> ${esc(b.name)} <span class="chip-count">${cnt}</span></button>`;
         }).join("");
+
+      row.querySelectorAll("[data-peer-brand-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setPeerBrandMatchMode(btn.getAttribute("data-peer-brand-mode") || "overlap");
+        });
+      });
 
       row.querySelectorAll(".chip-peer-brand").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -13808,25 +14031,64 @@ function doPost(e) {
         });
       });
 
+      if (prevScrollLeft > 0) row.scrollLeft = prevScrollLeft;
       renderPeerOverlapInsight();
     }
 
     function renderPeerOverlapInsight() {
       const box = document.getElementById("peerOverlapInsight");
       if (!box) return;
+      const isCombined = peerBrandMatchMode === "combined";
       const hasSisley = peerSelectedBrands.has("sisley");
       const peerIds = Array.from(peerSelectedBrands).filter((k) => k !== "sisley");
+
+      // Scope peer doors consistently with active territory and search filters
+      const scopedPeerDoors = PEER_DOORS.filter((d) => {
+        if (peerTerritoryFilter !== "all" && d.territory !== peerTerritoryFilter) return false;
+        if (peerSearchQuery) {
+          const isSisleyDoor = getPeerDoorStatus(d).kind === "sisley";
+          const brandNames = (isSisleyDoor ? ["Sisley Paris"] : [])
+            .concat(d.brands.map((id) => (PEER_BRAND_MAP.get(id) || {}).name || id))
+            .join(" ");
+          const hay = foldText(`${d.name} ${d.territory} ${d.channel} ${d.address} ${d.sourceNote} ${brandNames}`);
+          if (!hay.includes(foldText(peerSearchQuery))) return false;
+        }
+        return true;
+      });
+      const scopeTag = peerTerritoryFilter !== "all" ? ` in ${esc(peerTerritoryFilter)}` : "";
+
       if (hasSisley && peerIds.length >= 1) {
         const peerLabel = peerIds.map(getPeerBrandDisplayName).join(" + ");
-        const peerDoors = PEER_DOORS.filter((d) => peerIds.every((k) => doorHasBrandKey(d, k)));
+        const combinedPeerDoors = scopedPeerDoors.filter((d) => peerIds.some((k) => doorHasBrandKey(d, k)));
+        const peerDoors = isCombined
+          ? combinedPeerDoors
+          : scopedPeerDoors.filter((d) => peerIds.every((k) => doorHasBrandKey(d, k)));
         const overlapDoors = peerDoors.filter((d) => doorHasBrandKey(d, "sisley"));
         const untappedCnt = peerDoors.length - overlapDoors.length;
         const pct = peerDoors.length ? Math.round((overlapDoors.length / peerDoors.length) * 100) : 0;
-        const flipBtnHtml = untappedCnt > 0
-          ? `<button class="peer-overlap-flip-btn" id="peerFlipToUntappedBtn" type="button" title="Switch to the ${untappedCnt} ${esc(peerLabel)} doors that do not carry Sisley Paris yet">Show ${untappedCnt} Untapped ${esc(peerLabel)} &rarr;</button>`
-          : "";
-        box.innerHTML = `<span><strong>${esc(peerLabel)} &cap; Sisley Paris:</strong> ${overlapDoors.length} of ${peerDoors.length} doors (${pct}% overlap &middot; ${untappedCnt} untapped)</span>${flipBtnHtml}`;
+        const sisOnlyStoreCnt = getSisleyOnlyOverlayStorePlaces().length;
+        const otherSisleyPeerCnt = scopedPeerDoors.filter((d) => doorHasBrandKey(d, "sisley") && !peerIds.some((k) => doorHasBrandKey(d, k))).length;
+        const sisWithoutSelectedPeerCnt = sisOnlyStoreCnt + otherSisleyPeerCnt;
+        const totalComparePins = sisWithoutSelectedPeerCnt + combinedPeerDoors.length;
+
+        if (isCombined) {
+          const overlapBtnHtml = `<button class="peer-overlap-flip-btn" id="peerSwitchOverlapBtn" type="button" title="Switch to Overlap mode to show only doors carrying both Sisley Paris and ${esc(peerLabel)}">Overlap only (${overlapDoors.length})</button>`;
+          const untappedBtnHtml = untappedCnt > 0
+            ? `<button class="peer-overlap-flip-btn" id="peerFlipToUntappedBtn" type="button" title="Show only the ${untappedCnt} ${esc(peerLabel)} doors without Sisley Paris">Untapped only (${untappedCnt}) &rarr;</button>`
+            : "";
+          box.innerHTML = `<span><strong>Sisley Paris + ${esc(peerLabel)} (Combined Map${scopeTag}):</strong> ${sisWithoutSelectedPeerCnt} Sisley only &middot; ${overlapDoors.length} Both &middot; ${untappedCnt} ${esc(peerLabel)} only</span><span class="peer-insight-actions">${overlapBtnHtml}${untappedBtnHtml}</span>`;
+        } else {
+          const combinedBtnHtml = `<button class="peer-overlap-flip-btn" id="peerSwitchCombinedBtn" type="button" title="Switch to Combined mode to compare all ${totalComparePins} Sisley Paris + ${esc(peerLabel)} doors side by side on the map">Compare on Map (${totalComparePins}) &rarr;</button>`;
+          const flipBtnHtml = untappedCnt > 0
+            ? `<button class="peer-overlap-flip-btn" id="peerFlipToUntappedBtn" type="button" title="Switch to the ${untappedCnt} ${esc(peerLabel)} doors that do not carry Sisley Paris yet">Show ${untappedCnt} Untapped &rarr;</button>`
+            : "";
+          box.innerHTML = `<span><strong>${esc(peerLabel)} &cap; Sisley Paris${scopeTag}:</strong> ${overlapDoors.length} of ${peerDoors.length} doors (${pct}% overlap &middot; ${untappedCnt} untapped)</span><span class="peer-insight-actions">${combinedBtnHtml}${flipBtnHtml}</span>`;
+        }
         box.classList.add("show");
+        const swCombined = document.getElementById("peerSwitchCombinedBtn");
+        if (swCombined) swCombined.addEventListener("click", () => setPeerBrandMatchMode("combined"));
+        const swOverlap = document.getElementById("peerSwitchOverlapBtn");
+        if (swOverlap) swOverlap.addEventListener("click", () => setPeerBrandMatchMode("overlap"));
         const flipBtn = document.getElementById("peerFlipToUntappedBtn");
         if (flipBtn) {
           flipBtn.addEventListener("click", () => {
@@ -13840,12 +14102,32 @@ function doPost(e) {
         }
         return;
       }
+
+      if (isCombined && hasSisley && peerIds.length === 0) {
+        const sisOnlyStoreCnt = getSisleyOnlyOverlayStorePlaces().length;
+        const peerSisCnt = scopedPeerDoors.filter((d) => doorHasBrandKey(d, "sisley")).length;
+        box.innerHTML = `<span><strong>Sisley Paris (Combined Map${scopeTag}):</strong> ${sisOnlyStoreCnt + peerSisCnt} physical doors on map (${sisOnlyStoreCnt} Sisley-only + ${peerSisCnt} co-stocked with peers). Tap any peer brand above to compare footprints.</span>`;
+        box.classList.add("show");
+        return;
+      }
+
       if (!hasSisley && peerIds.length >= 2) {
         const peerLabel = peerIds.map(getPeerBrandDisplayName).join(" + ");
-        const bothDoors = PEER_DOORS.filter((d) => peerIds.every((k) => doorHasBrandKey(d, k)));
-        const sisInBoth = bothDoors.filter((d) => doorHasBrandKey(d, "sisley")).length;
-        box.innerHTML = `<span><strong>${esc(peerLabel)} (both inside):</strong> ${bothDoors.length} verified door${bothDoors.length === 1 ? "" : "s"} (${sisInBoth} with Sisley &middot; ${bothDoors.length - sisInBoth} untapped)</span>`;
-        box.classList.add("show");
+        const bothDoors = scopedPeerDoors.filter((d) => peerIds.every((k) => doorHasBrandKey(d, k)));
+        const eitherDoors = scopedPeerDoors.filter((d) => peerIds.some((k) => doorHasBrandKey(d, k)));
+        if (isCombined) {
+          const sisInEither = eitherDoors.filter((d) => doorHasBrandKey(d, "sisley")).length;
+          box.innerHTML = `<span><strong>${esc(peerLabel)} (Combined${scopeTag}):</strong> ${eitherDoors.length} verified door${eitherDoors.length === 1 ? "" : "s"} (${bothDoors.length} carry all &middot; ${sisInEither} with Sisley &middot; ${eitherDoors.length - sisInEither} untapped)</span><span class="peer-insight-actions"><button class="peer-overlap-flip-btn" id="peerSwitchOverlapBtn" type="button" title="Switch to Overlap mode to show only doors carrying all selected brands">Overlap only (${bothDoors.length})</button></span>`;
+          box.classList.add("show");
+          const swOverlap = document.getElementById("peerSwitchOverlapBtn");
+          if (swOverlap) swOverlap.addEventListener("click", () => setPeerBrandMatchMode("overlap"));
+        } else {
+          const sisInBoth = bothDoors.filter((d) => doorHasBrandKey(d, "sisley")).length;
+          box.innerHTML = `<span><strong>${esc(peerLabel)} (both inside${scopeTag}):</strong> ${bothDoors.length} verified door${bothDoors.length === 1 ? "" : "s"} (${sisInBoth} with Sisley &middot; ${bothDoors.length - sisInBoth} untapped)</span><span class="peer-insight-actions"><button class="peer-overlap-flip-btn" id="peerSwitchCombinedBtn" type="button" title="Switch to Combined mode to show all ${eitherDoors.length} doors carrying any selected brand">Compare Combined (${eitherDoors.length}) &rarr;</button></span>`;
+          box.classList.add("show");
+          const swCombined = document.getElementById("peerSwitchCombinedBtn");
+          if (swCombined) swCombined.addEventListener("click", () => setPeerBrandMatchMode("combined"));
+        }
         return;
       }
       box.innerHTML = "";
@@ -13913,11 +14195,18 @@ function doPost(e) {
       const matchingTerrs = new Set();
       PEER_DOORS.forEach((d) => {
         if (hasBrandSelection) {
-          let allOk = true;
-          for (const bk of peerSelectedBrands) {
-            if (!doorHasBrandKey(d, bk)) { allOk = false; break; }
+          let matched = false;
+          if (peerBrandMatchMode === "combined") {
+            for (const bk of peerSelectedBrands) {
+              if (doorHasBrandKey(d, bk)) { matched = true; break; }
+            }
+          } else {
+            matched = true;
+            for (const bk of peerSelectedBrands) {
+              if (!doorHasBrandKey(d, bk)) { matched = false; break; }
+            }
           }
-          if (allOk) matchingTerrs.add(d.territory);
+          if (matched) matchingTerrs.add(d.territory);
         }
         if (!terrMap.has(d.territory)) {
           const m = scoredMarkets.find((x) => x.name === d.territory) || null;
@@ -13948,7 +14237,8 @@ function doPost(e) {
 
       tbody.innerHTML = rows.map((r) => {
         const isSel = peerTerritoryFilter === r.territory;
-        const isMatch = hasBrandSelection && matchingTerrs.has(r.territory);
+        const isSisleyCombinedMatch = peerBrandMatchMode === "combined" && peerSelectedBrands.has("sisley") && r.sisleyDoors > 0;
+        const isMatch = hasBrandSelection && (matchingTerrs.has(r.territory) || isSisleyCombinedMatch);
         const isDim = hasBrandSelection && !isMatch && !isSel;
         const rowCls = [isSel ? "pm-selected" : "", isMatch ? "pm-overlap-match" : "", isDim ? "pm-overlap-dim" : ""].filter(Boolean).join(" ");
         const sisCls = r.sisleyDoors === 0 ? "sisley-zero" : "sisley-on";
@@ -14109,6 +14399,7 @@ function doPost(e) {
 
     function resetPeerFilters() {
       peerSelectedBrands.clear();
+      peerBrandMatchMode = "overlap";
       peerTerritoryFilter = "all";
       peerGoldenOnly = false;
       peerNoSisleyOnly = false;
@@ -14365,7 +14656,7 @@ function doPost(e) {
       if (readout) {
         const selNames = Array.from(peerSelectedBrands).map(getPeerBrandDisplayName);
         const selNote = selNames.length >= 2
-          ? ` carrying <strong>${esc(selNames.join(" + "))}</strong> (both inside)`
+          ? ` carrying <strong>${esc(selNames.join(" + "))}</strong> (${peerBrandMatchMode === "combined" ? "any selected" : "both inside"})`
           : (selNames.length === 1 ? ` carrying <strong>${esc(selNames[0])}</strong>` : "");
         readout.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${PEER_DOORS.length}</strong> verified peer doors${selNote} across <strong>${terrsShown}</strong> territor${terrsShown === 1 ? "y" : "ies"}`;
       }
@@ -15521,6 +15812,7 @@ function doPost(e) {
         partnerSearchQuery,
         partnerGroupsOpen: pgDet ? Boolean(pgDet.open) : false,
         peerSelectedBrands: Array.from(peerSelectedBrands),
+        peerBrandMatchMode,
         peerTerritoryFilter,
         peerGoldenOnly,
         peerNoSisleyOnly,
@@ -15632,6 +15924,7 @@ function doPost(e) {
           }
           if (st.peerSisleyOverlapOnly) peerSelectedBrands.add("sisley");
         }
+        peerBrandMatchMode = st.peerBrandMatchMode === "combined" ? "combined" : "overlap";
         peerTerritoryFilter = typeof st.peerTerritoryFilter === "string" ? st.peerTerritoryFilter : "all";
         peerGoldenOnly = Boolean(st.peerGoldenOnly);
         peerNoSisleyOnly = Boolean(st.peerNoSisleyOnly);
@@ -16019,6 +16312,12 @@ function doPost(e) {
         }
       } else if (mapMode === "peers") {
         onResetAll = resetPeerFilters;
+        if (peerBrandMatchMode === "combined") {
+          pills.push({
+            label: "Mode: Combined",
+            onClear: () => setPeerBrandMatchMode("overlap")
+          });
+        }
         Array.from(peerSelectedBrands).forEach((bk) => {
           pills.push({
             label: `Brand: ${getPeerBrandDisplayName(bk)}`,
@@ -16140,7 +16439,8 @@ function doPost(e) {
           <button class="sticky-dock-btn" type="button" data-sd-jump-controls="1" style="margin-left:auto">Full Filters &uarr;</button>
         </div>`);
       } else if (mapMode === "peers") {
-        const bChips = `<button class="chip" type="button" data-sd-pbrand="all" aria-pressed="${peerSelectedBrands.size === 0}">All Brands</button>` +
+        const bChips = renderPeerBrandModeSwitchHtml("data-sd-pmode") +
+          `<button class="chip" type="button" data-sd-pbrand="all" aria-pressed="${peerSelectedBrands.size === 0}">All Brands</button>` +
           `<button class="chip chip-sisley-brand" type="button" data-sd-pbrand="sisley" aria-pressed="${peerSelectedBrands.has("sisley")}"><span class="dot" style="background:#2563eb"></span> Sisley Paris</button>` +
           PEER_BRANDS.map((b) => `<button class="chip" type="button" data-sd-pbrand="${esc(b.id)}" aria-pressed="${peerSelectedBrands.has(b.id)}"><span class="dot" style="background:${b.color}"></span> ${esc(b.name)}</button>`).join("");
         rows.push(`<div class="sticky-dock-pop-row"><span class="row-label">Brand</span>${bChips}</div>`);
@@ -16218,6 +16518,7 @@ function doPost(e) {
         }
       });
       stickyDockPopoverEl.addEventListener("click", (e) => {
+        e.stopPropagation();
         const btn = e.target.closest("button");
         if (!btn) return;
         if (btn.hasAttribute("data-sd-jump-controls")) {
@@ -16246,6 +16547,10 @@ function doPost(e) {
         if (btn.hasAttribute("data-sd-pws")) {
           const real = document.getElementById("partnerWhiteSpaceToggle");
           if (real) real.click();
+          return;
+        }
+        if (btn.hasAttribute("data-sd-pmode")) {
+          setPeerBrandMatchMode(btn.getAttribute("data-sd-pmode") || "overlap");
           return;
         }
         if (btn.hasAttribute("data-sd-pbrand")) {
