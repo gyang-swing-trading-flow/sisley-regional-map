@@ -1904,21 +1904,32 @@
       color: var(--text-muted);
     }
 
-    /* Floating On-Map Return Pill (Option 1: <- Back + Full Map, top-right corner) */
-    .map-return-bar {
+    /* Shared Top-Right Map Stack: Row 1 = Back|Full Map (locked), Row 2 = Dynamic Brand Logos & Territory Flags HUD */
+    .map-top-right-stack {
       position: absolute;
       top: 10px;
       right: 10px;
       z-index: 450;
-      display: inline-flex;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      max-width: calc(100% - 62px);
+      pointer-events: none;
+    }
+
+    /* Floating On-Map Return Pill (Option 1: <- Back + Full Map, top-right corner Row 1) */
+    .map-return-bar {
+      position: static;
+      display: none;
       align-items: center;
       gap: 2px;
       padding: 4px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(24, 23, 21, 0.12);
+      border: 1px solid rgba(24, 23, 21, 0.14);
       box-shadow: 0 6px 20px rgba(18, 16, 12, 0.16);
       opacity: 0;
       pointer-events: none;
@@ -1931,9 +1942,200 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
     .map-return-bar.visible {
+      display: inline-flex;
       opacity: 1;
       pointer-events: auto;
       transform: translateY(0);
+    }
+
+    /* Dynamic Top-Right Luxury Glass HUD (Brand Logos + Selected Territory Flags, Row 2) */
+    .map-context-hud {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      max-width: 100%;
+      pointer-events: none;
+    }
+    .map-hud-plaque {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(24, 23, 21, 0.14);
+      box-shadow: 0 6px 20px rgba(18, 16, 12, 0.15);
+      color: #181715;
+      max-width: 100%;
+    }
+    [data-theme="dark"] .map-hud-plaque {
+      background: rgba(18, 21, 27, 0.88);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      color: #f5f3ee;
+    }
+    .map-hud-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      color: inherit;
+    }
+    .map-hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(24, 23, 21, 0.18);
+    }
+    [data-theme="dark"] .map-hud-dot {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+    }
+    .map-hud-logo {
+      display: block;
+      height: 17px;
+      width: auto;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    .map-hud-logo.is-sisley {
+      height: 18px;
+    }
+    .map-hud-logo.is-monogram {
+      height: 14px;
+    }
+    .map-hud-flag-code {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: inherit;
+    }
+    .map-hud-wordmark {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      line-height: 1;
+      color: inherit;
+      white-space: nowrap;
+    }
+    .map-hud-wordmark.is-sisley {
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      letter-spacing: 0.3em;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+    .map-hud-wordmark.is-sisley .wm-sub {
+      font-size: 7.5px;
+      letter-spacing: 0.42em;
+      font-weight: 700;
+      opacity: 0.78;
+    }
+    .map-hud-wordmark.is-sisley.is-compact,
+    .map-hud-wordmark.is-compact {
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+    }
+    .map-hud-short {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: inherit;
+      line-height: 1;
+    }
+    .map-hud-venn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: #f6efe0;
+      border: 1px solid rgba(122, 83, 20, 0.3);
+      color: #7a5314;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .map-hud-venn {
+      background: #282419;
+      border-color: rgba(235, 208, 140, 0.36);
+      color: #ebd08c;
+    }
+    .map-hud-venn svg {
+      width: 15px;
+      height: 10px;
+      display: block;
+    }
+    .map-hud-divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(24, 23, 21, 0.16);
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .map-hud-divider {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .map-hud-flags {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .map-hud-flag-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: inherit;
+      white-space: nowrap;
+    }
+    .map-hud-flag-dual {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .map-hud-flag-svg {
+      width: 20px;
+      height: 14px;
+      border-radius: 2.5px;
+      display: block;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(24, 23, 21, 0.2);
+    }
+    [data-theme="dark"] .map-hud-flag-svg {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24);
+    }
+    .map-hud-flag-name {
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .map-hud-more {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #ece9e1;
+      color: #2b2926;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .map-hud-more {
+      background: #2b313c;
+      color: #e8e5dd;
     }
     .map-ret-btn {
       display: inline-flex;
@@ -3956,6 +4158,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
       height: 24px;
       padding: 0 9px;
       border-radius: 7px;
@@ -3969,10 +4172,16 @@
       white-space: nowrap;
       transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
+    .peer-brand-mode-btn svg {
+      width: 16px;
+      height: 11px;
+      flex-shrink: 0;
+      display: block;
+    }
     .peer-brand-mode-btn[data-peer-brand-mode="overlap"],
-    .peer-brand-mode-btn[data-sd-pmode="overlap"] { min-width: 66px; }
+    .peer-brand-mode-btn[data-sd-pmode="overlap"] { min-width: 86px; }
     .peer-brand-mode-btn[data-peer-brand-mode="combined"],
-    .peer-brand-mode-btn[data-sd-pmode="combined"] { min-width: 76px; }
+    .peer-brand-mode-btn[data-sd-pmode="combined"] { min-width: 98px; }
     .peer-brand-mode-btn:hover { color: var(--text); }
     .peer-brand-mode-btn[aria-pressed="true"] {
       background: var(--surface);
@@ -5178,7 +5387,39 @@
         overflow: hidden;
       }
 
-      /* P7: Map Legend & Attribution Clearance */
+      /* P7: Map Legend, Top-Right HUD & Attribution Clearance */
+      .map-top-right-stack {
+        top: 8px;
+        right: 8px;
+        gap: 5px;
+        max-width: calc(100% - 56px);
+      }
+      .map-hud-plaque {
+        padding: 4px 7px;
+        gap: 5px;
+        border-radius: 9px;
+      }
+      .map-hud-logo {
+        height: 14px;
+      }
+      .map-hud-logo.is-sisley {
+        height: 15px;
+      }
+      .map-hud-flag-svg {
+        width: 18px;
+        height: 12px;
+      }
+      .map-hud-wordmark {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+      }
+      .map-hud-wordmark.is-sisley {
+        font-size: 10.5px;
+      }
+      .map-hud-flag-name {
+        font-size: 11px;
+        max-width: 150px;
+      }
       .map-legend {
         bottom: 24px;
         left: 8px;
@@ -5473,16 +5714,19 @@
               Map tiles require an internet connection to load Leaflet and Esri basemaps. All entries remain editable in the tables below.
             </div>
           </div>
-          <div class="map-return-bar" id="mapReturnBar" role="group" aria-label="Return to previous view or full map">
-            <button class="map-ret-btn primary-ret" id="mapBackBtn" type="button" style="display:none" data-tip-kind="action" data-tip-title="Back to Previous State" title="Restore your previous view, territory filter, and map zoom in place (or press Esc)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-              <span id="mapBackLabel">Back</span>
-            </button>
-            <span class="map-ret-divider" id="mapRetDivider" style="display:none" aria-hidden="true"></span>
-            <button class="map-ret-btn" id="mapFullBtn" type="button" style="display:none" data-tip-kind="action" data-tip-title="Full Regional Map" title="Zoom back out to the entire Caribbean, Central America &amp; Northern South America map and clear single-territory focus">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-              <span>Full Map</span>
-            </button>
+          <div class="map-top-right-stack" id="mapTopRightStack">
+            <div class="map-return-bar" id="mapReturnBar" role="group" aria-label="Return to previous view or full map">
+              <button class="map-ret-btn primary-ret" id="mapBackBtn" type="button" style="display:none" data-tip-kind="action" data-tip-title="Back to Previous State" title="Restore your previous view, territory filter, and map zoom in place (or press Esc)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                <span id="mapBackLabel">Back</span>
+              </button>
+              <span class="map-ret-divider" id="mapRetDivider" style="display:none" aria-hidden="true"></span>
+              <button class="map-ret-btn" id="mapFullBtn" type="button" style="display:none" data-tip-kind="action" data-tip-title="Full Regional Map" title="Zoom back out to the entire Caribbean, Central America &amp; Northern South America map and clear single-territory focus">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                <span>Full Map</span>
+              </button>
+            </div>
+            <div class="map-context-hud" id="mapContextHud" role="region" aria-label="Active brand logos and territory flags" style="display:none"></div>
           </div>
           <div class="map-legend" id="mapLegend" aria-label="Map color legend">
             <div class="map-legend-head">
@@ -11174,6 +11418,7 @@ function doPost(e) {
     }
 
     function syncMapLayerMode() {
+      setTimeout(() => { if (typeof renderMapContextHud === "function") renderMapContextHud(); }, 0);
       const isMarkets = mapMode === "markets";
       const isPartners = mapMode === "partners";
       const isPeers = mapMode === "peers";
@@ -12313,6 +12558,189 @@ function doPost(e) {
         backBtn.setAttribute("data-tip", tipText);
         backBtn.removeAttribute("title");
       }
+      if (typeof renderMapContextHud === "function") renderMapContextHud();
+    }
+
+    // D-035 Unified Luxury Glass HUD: dynamic brand wordmarks + territory flags under Back | Full Map
+    const HUD_REGION_TERRITORIES = {
+      "french-antilles": ["Martinique", "Guadeloupe", "Saint-Martin / Sint Maarten", "Saint-Barthélemy"],
+      "abc-dr-cayman": ["Aruba", "Dominican Republic", "Puerto Rico", "Cayman Islands"],
+      "central": ["Panama", "Costa Rica", "Belize", "Guatemala", "Honduras", "El Salvador", "Nicaragua"],
+      "colombia-ecuador": ["Colombia", "Ecuador (Adjacent)"],
+      "guianas": ["Guyana", "Suriname", "French Guiana (Guyane)"]
+    };
+    const HUD_FLAG_BUILDERS = (() => {
+      const W = 30, H = 20;
+      const hs = (cols, weights) => {
+        const ws = weights || cols.map(() => 1);
+        const tot = ws.reduce((a, b) => a + b, 0);
+        let y = 0;
+        return cols.map((c, i) => { const h = H * ws[i] / tot; const r = `<rect x="0" y="${y.toFixed(2)}" width="${W}" height="${(h + 0.05).toFixed(2)}" fill="${c}"/>`; y += h; return r; }).join("");
+      };
+      const vs = (cols) => cols.map((c, i) => `<rect x="${(W / cols.length) * i}" y="0" width="${W / cols.length + 0.05}" height="${H}" fill="${c}"/>`).join("");
+      const star = (cx, cy, r, fill) => {
+        let d = "";
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.42;
+          const a = -Math.PI / 2 + i * Math.PI / 5;
+          d += `${i ? "L" : "M"}${(cx + rad * Math.cos(a)).toFixed(2)} ${(cy + rad * Math.sin(a)).toFixed(2)}`;
+        }
+        return `<path d="${d}Z" fill="${fill}"/>`;
+      };
+      const ukCanton = `<g><rect x="0" y="0" width="15" height="10" fill="#012169"/><path d="M0 0L15 10M15 0L0 10" stroke="#fff" stroke-width="2"/><path d="M0 0L15 10M15 0L0 10" stroke="#c8102e" stroke-width="0.8"/><path d="M7.5 0V10M0 5H15" stroke="#fff" stroke-width="3"/><path d="M7.5 0V10M0 5H15" stroke="#c8102e" stroke-width="1.6"/></g>`;
+      const ensign = (field, badge, badge2) => `<rect width="${W}" height="${H}" fill="${field}"/>${ukCanton}<circle cx="22.5" cy="10" r="4.2" fill="${badge}" stroke="#fff" stroke-width="0.7"/>${badge2 ? `<circle cx="22.5" cy="10" r="1.8" fill="${badge2}"/>` : ""}`;
+      const france = vs(["#002395", "#ffffff", "#ed2939"]);
+      return {
+        france: () => france,
+        martinique: () => hs(["#00a650", "#000000"]) + `<path d="M0 0L13 10L0 20Z" fill="#e1251b"/>`,
+        sxm: () => hs(["#dc171d", "#012a87"]) + `<path d="M0 0L15 10L0 20Z" fill="#fff"/><circle cx="5.6" cy="10" r="2.4" fill="#f9d90f" stroke="#012a87" stroke-width="0.5"/>`,
+        antigua: () => `<rect width="${W}" height="${H}" fill="#ce1126"/><path d="M0 0H30L15 20Z" fill="#fff"/><path d="M3.4 4.5H26.6L15 20Z" fill="#0072c6"/><path d="M0 0H30L26.6 4.5H3.4Z" fill="#000"/><path d="M8.2 4.5H21.8L15 13.6Z" fill="#fff"/><path d="M10.4 4.5A4.6 4.6 0 0 1 19.6 4.5Z" fill="#fcd116"/>`,
+        aruba: () => `<rect width="${W}" height="${H}" fill="#418fde"/><rect y="13.3" width="${W}" height="1.3" fill="#fbe122"/><rect y="15.9" width="${W}" height="1.3" fill="#fbe122"/>` + `<path d="M5 2.4L5.9 5.1L8.6 6L5.9 6.9L5 9.6L4.1 6.9L1.4 6L4.1 5.1Z" fill="#ef3340" stroke="#fff" stroke-width="0.5"/>`,
+        bahamas: () => hs(["#00abc9", "#fae042", "#00abc9"]) + `<path d="M0 0L13 10L0 20Z" fill="#000"/>`,
+        barbados: () => vs(["#00267f", "#ffc726", "#00267f"]) + `<path d="M15 4.2V15.8M12.2 6.4V9.6Q12.2 11.4 15 11.4Q17.8 11.4 17.8 9.6V6.4" stroke="#000" stroke-width="1.1" fill="none"/>`,
+        belize: () => hs(["#ce1126", "#003f87", "#ce1126"], [1, 8, 1]) + `<circle cx="15" cy="10" r="5" fill="#fff"/><circle cx="15" cy="10" r="3.8" fill="none" stroke="#3a7d2c" stroke-width="0.8"/>`,
+        bermuda: () => ensign("#c8102e", "#fff", "#c8102e"),
+        cayman: () => ensign("#012169", "#fff", "#c8102e"),
+        anguilla: () => ensign("#012169", "#fff", "#f7941e"),
+        turks: () => ensign("#012169", "#fcd116", "#00a3dd"),
+        colombia: () => hs(["#fcd116", "#003893", "#ce1126"], [2, 1, 1]),
+        ecuador: () => hs(["#ffdd00", "#034ea2", "#ed1c24"], [2, 1, 1]) + `<ellipse cx="15" cy="9" rx="2.3" ry="2.8" fill="#6aa9d8" stroke="#8a5a1c" stroke-width="0.5"/>`,
+        costarica: () => hs(["#002b7f", "#fff", "#ce1126", "#fff", "#002b7f"], [1, 1, 2, 1, 1]),
+        curacao: () => `<rect width="${W}" height="${H}" fill="#002b7f"/><rect y="12.5" width="${W}" height="2.5" fill="#f9e814"/>` + star(4.5, 4.5, 1.6, "#fff") + star(8.2, 7.6, 2.1, "#fff"),
+        dominicanrep: () => `<rect width="${W}" height="${H}" fill="#fff"/><rect x="0" y="0" width="13" height="8" fill="#002d62"/><rect x="17" y="0" width="13" height="8" fill="#ce1126"/><rect x="0" y="12" width="13" height="8" fill="#ce1126"/><rect x="17" y="12" width="13" height="8" fill="#002d62"/><circle cx="15" cy="10" r="1.5" fill="#00843d"/>`,
+        elsalvador: () => hs(["#0047ab", "#fff", "#0047ab"]) + `<circle cx="15" cy="10" r="1.8" fill="none" stroke="#c9a227" stroke-width="0.6"/>`,
+        grenada: () => `<rect width="${W}" height="${H}" fill="#ce1126"/><rect x="2.5" y="2.5" width="25" height="15" fill="#fcd116"/><path d="M2.5 2.5L15 10L2.5 17.5Z M27.5 2.5L15 10L27.5 17.5Z" fill="#007a5e"/><circle cx="15" cy="10" r="2.2" fill="#ce1126"/>` + star(15, 10, 1.4, "#fcd116"),
+        guatemala: () => vs(["#4997d0", "#fff", "#4997d0"]) + `<circle cx="15" cy="10" r="2.4" fill="none" stroke="#3a7d2c" stroke-width="0.7"/>`,
+        guyana: () => `<rect width="${W}" height="${H}" fill="#009e49"/><path d="M0 0L30 10L0 20Z" fill="#fff"/><path d="M0 0.9L27.5 10L0 19.1Z" fill="#fcd116"/><path d="M0 0L15 10L0 20Z" fill="#000"/><path d="M0 1.4L13 10L0 18.6Z" fill="#ce1126"/>`,
+        honduras: () => hs(["#0073cf", "#fff", "#0073cf"]) + [[15, 10], [11.5, 8.6], [18.5, 8.6], [11.5, 11.4], [18.5, 11.4]].map(([x, y]) => star(x, y, 0.95, "#0073cf")).join(""),
+        jamaica: () => `<rect width="${W}" height="${H}" fill="#009b3a"/><path d="M0 0L15 10L0 20Z M30 0L15 10L30 20Z" fill="#000"/><path d="M0 0L30 20M30 0L0 20" stroke="#fed100" stroke-width="2.6"/>`,
+        nicaragua: () => hs(["#0067c6", "#fff", "#0067c6"]) + `<path d="M13.2 11.2L15 8.2L16.8 11.2Z" fill="none" stroke="#0067c6" stroke-width="0.5"/><circle cx="15" cy="10" r="2.2" fill="none" stroke="#c9a227" stroke-width="0.4"/>`,
+        panama: () => `<rect width="${W}" height="${H}" fill="#fff"/><rect x="15" y="0" width="15" height="10" fill="#d21034"/><rect x="0" y="10" width="15" height="10" fill="#005293"/>` + star(7.5, 5, 2.2, "#005293") + star(22.5, 15, 2.2, "#d21034"),
+        puertorico: () => hs(["#ed0000", "#fff", "#ed0000", "#fff", "#ed0000"]) + `<path d="M0 0L17 10L0 20Z" fill="#0050f0"/>` + star(5.6, 10, 2.6, "#fff"),
+        stkitts: () => `<rect width="${W}" height="${H}" fill="#ce1126"/><path d="M0 0H30L0 20Z" fill="#009e49"/><path d="M0 20L0 14.6L23 0H30V5.4L7 20Z" fill="#fcd116"/><path d="M0 20L0 17.3L26.6 0H30V2.7L3.4 20Z" fill="#000"/>` + star(10.6, 12.6, 1.6, "#fff") + star(19.4, 7.4, 1.6, "#fff"),
+        stlucia: () => `<rect width="${W}" height="${H}" fill="#66ccff"/><path d="M15 3L21 17H9Z" fill="#fff"/><path d="M15 4.6L19.9 17H10.1Z" fill="#000"/><path d="M15 10.4L21 17H9Z" fill="#fcd116"/>`,
+        suriname: () => hs(["#377e3f", "#fff", "#b40a2d", "#fff", "#377e3f"], [2, 1, 4, 1, 2]) + star(15, 10, 2.8, "#ecc81d"),
+        trinidad: () => `<rect width="${W}" height="${H}" fill="#ce1126"/><path d="M0 0L30 20" stroke="#fff" stroke-width="7.4"/><path d="M0 0L30 20" stroke="#000" stroke-width="5"/>`,
+        usvi: () => `<rect width="${W}" height="${H}" fill="#fff"/><path d="M11 9.5Q15 5.6 19 9.5L17.6 13.6H12.4Z" fill="#f4c430"/><rect x="13.6" y="9.6" width="2.8" height="3.4" fill="#002868"/><text x="6.6" y="12.6" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="6.2" font-weight="800" fill="#002868" text-anchor="middle">V</text><text x="23.4" y="12.6" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="6.2" font-weight="800" fill="#002868" text-anchor="middle">I</text>`,
+        venezuela: () => hs(["#ffcc00", "#00247d", "#cf142b"]) + Array.from({ length: 8 }, (_, i) => { const a = Math.PI * (0.84 - i * 0.097); return star(15 + 5.2 * Math.cos(a), 11.6 - 5.2 * Math.sin(a) + 0.4, 0.62, "#fff"); }).join("")
+      };
+    })();
+    // Each territory maps to one or more flag keys (dual flags for shared islands)
+    const HUD_TERRITORY_FLAGS = [
+      [/martinique/, ["martinique"]],
+      [/saint-martin \/ sint maarten|st\.? ?martin \/ sint|sint maarten/, ["france", "sxm"]],
+      [/guadeloupe|saint-barth|st\.? ?barth|saint-martin|french guiana|guyane/, ["france"]],
+      [/puerto rico & usvi/, ["puertorico", "usvi"]],
+      [/puerto rico/, ["puertorico"]],
+      [/us virgin|usvi/, ["usvi"]],
+      [/antigua/, ["antigua"]], [/aruba/, ["aruba"]], [/bahamas/, ["bahamas"]], [/barbados/, ["barbados"]],
+      [/belize/, ["belize"]], [/bermuda/, ["bermuda"]], [/cayman/, ["cayman"]], [/anguilla/, ["anguilla"]],
+      [/turks/, ["turks"]], [/colombia/, ["colombia"]], [/ecuador/, ["ecuador"]], [/costa rica/, ["costarica"]],
+      [/cura/, ["curacao"]], [/dominican/, ["dominicanrep"]], [/salvador/, ["elsalvador"]], [/grenada/, ["grenada"]],
+      [/guatemala/, ["guatemala"]], [/guyana/, ["guyana"]], [/honduras/, ["honduras"]], [/jamaica/, ["jamaica"]],
+      [/nicaragua/, ["nicaragua"]], [/panama/, ["panama"]], [/kitts/, ["stkitts"]], [/saint lucia|st\.? ?lucia/, ["stlucia"]],
+      [/suriname/, ["suriname"]], [/trinidad/, ["trinidad"]], [/venezuela/, ["venezuela"]]
+    ];
+    function hudFlagKeysFor(territory) {
+      const t = String(territory || "").toLowerCase();
+      for (const [re, keys] of HUD_TERRITORY_FLAGS) if (re.test(t)) return keys;
+      return [];
+    }
+    function hudFlagSvg(key, label) {
+      const build = HUD_FLAG_BUILDERS[key];
+      if (!build) return "";
+      return `<svg class="map-hud-flag-svg" viewBox="0 0 30 20" preserveAspectRatio="none" role="img" aria-label="${esc(label)} flag"><g>${build()}</g></svg>`;
+    }
+    const HUD_TERRITORY_CODES = [
+      [/martinique/, "MQ"], [/guadeloupe/, "GP"], [/saint-barth|st\.? ?barth/, "BL"], [/sint maarten|saint-martin/, "SXM"],
+      [/french guiana|guyane/, "GF"], [/guyana/, "GY"], [/suriname/, "SR"], [/colombia/, "CO"], [/ecuador/, "EC"],
+      [/aruba/, "AW"], [/dominican/, "DO"], [/puerto rico/, "PR"], [/cayman/, "KY"], [/panama/, "PA"], [/costa rica/, "CR"],
+      [/belize/, "BZ"], [/guatemala/, "GT"], [/honduras/, "HN"], [/salvador/, "SV"], [/nicaragua/, "NI"]
+    ];
+    function hudTerritoryCode(t) {
+      const s = String(t || "").toLowerCase();
+      for (const [re, code] of HUD_TERRITORY_CODES) if (re.test(s)) return code;
+      return "";
+    }
+    function hudShortTerritoryName(t) {
+      return String(t || "").replace(/\s*\((Adjacent|Guyane)\)\s*/g, "").replace("Saint-Martin / Sint Maarten", "St-Martin / Sint Maarten");
+    }
+    function hudActiveTerritories() {
+      let single = "all";
+      if (mapMode === "partners") single = partnerTerritoryFilter;
+      else if (mapMode === "peers" && typeof peerTerritoryFilter !== "undefined") single = peerTerritoryFilter;
+      if (single && single !== "all") return [single];
+      const activeReg = document.querySelector(".chip-region.active-region");
+      const key = activeReg ? activeReg.getAttribute("data-view") : "all";
+      return HUD_REGION_TERRITORIES[key] ? HUD_REGION_TERRITORIES[key].slice() : [];
+    }
+    function hudActiveBrands() {
+      if (mapMode !== "peers" || typeof peerSelectedBrands === "undefined" || peerSelectedBrands.size === 0) return [];
+      const out = [];
+      if (peerSelectedBrands.has("sisley")) out.push({ id: "sisley", name: "Sisley Paris", short: "SIS", color: "#2563eb" });
+      PEER_BRANDS.forEach((b) => { if (peerSelectedBrands.has(b.id)) out.push(b); });
+      return out;
+    }
+    function hudWordmarkHtml(b, compact) {
+      if (b.id === "sisley") {
+        return compact
+          ? `<span class="map-hud-wordmark is-sisley is-compact">SISLEY</span>`
+          : `<span class="map-hud-wordmark is-sisley"><span class="wm-main">SISLEY</span><span class="wm-sub">PARIS</span></span>`;
+      }
+      if (compact) return `<span class="map-hud-wordmark is-compact">${esc(b.short)}</span>`;
+      return `<span class="map-hud-wordmark wm-${esc(b.id)}">${esc(b.name.toUpperCase())}</span>`;
+    }
+    let lastHudSignature = "";
+    function renderMapContextHud() {
+      const hud = document.getElementById("mapContextHud");
+      if (!hud) return;
+      const brands = hudActiveBrands();
+      const terrs = hudActiveTerritories();
+      const isPhone = window.matchMedia("(max-width: 720px)").matches;
+      const isCombined = typeof peerBrandMatchMode !== "undefined" && peerBrandMatchMode === "combined";
+      const sig = JSON.stringify([brands.map((b) => b.id), terrs, isPhone, isCombined]);
+      if (sig === lastHudSignature) return;
+      lastHudSignature = sig;
+      if (!brands.length && !terrs.length) {
+        hud.style.display = "none";
+        hud.innerHTML = "";
+        return;
+      }
+      const compact = brands.length > 3 && isPhone;
+      const vennSvg = isCombined
+        ? `<svg viewBox="0 0 22 14" aria-hidden="true"><path d="M11 2.75A5.2 5.2 0 1 0 11 11.25A5.2 5.2 0 1 0 11 2.75Z" fill="currentColor" fill-opacity="0.34"></path><circle cx="8" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"></circle><circle cx="14" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"></circle></svg>`
+        : `<svg viewBox="0 0 22 14" aria-hidden="true"><circle cx="8" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"></circle><circle cx="14" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"></circle><path d="M11 2.75A5.2 5.2 0 0 1 11 11.25A5.2 5.2 0 0 1 11 2.75Z" fill="currentColor"></path></svg>`;
+      const vennTip = isCombined ? "Combined: doors carrying ANY of these brands" : "Overlap: doors carrying ALL of these brands together";
+      let html = "";
+      if (brands.length) {
+        const brandTip = `Map shows ${brands.map((b) => b.name).join(isCombined ? " or " : " + ")} (${isCombined ? "Combined" : "Overlap"})`;
+        const parts = brands.map((b) => `<span class="map-hud-brand" title="${esc(b.name)}">${hudWordmarkHtml(b, compact)}</span>`);
+        const joined = brands.length > 1
+          ? `<span class="map-hud-venn" title="${esc(vennTip)}">${vennSvg}</span>` + parts.join(`<span class="map-hud-divider" aria-hidden="true"></span>`)
+          : parts[0];
+        html += `<div class="map-hud-plaque map-hud-brands" title="${esc(brandTip)}">${joined}</div>`;
+      }
+      if (terrs.length) {
+        const maxFlags = isPhone ? 3 : 4;
+        const shown = terrs.slice(0, maxFlags);
+        const rest = terrs.slice(maxFlags);
+        const showNames = terrs.length === 1;
+        const items = shown.map((t) => {
+          const keys = hudFlagKeysFor(t);
+          const flags = keys.map((k) => hudFlagSvg(k, t)).join("");
+          const flagHtml = keys.length > 1 ? `<span class="map-hud-flag-dual">${flags}</span>` : flags;
+          const code = hudTerritoryCode(t);
+          const nameHtml = showNames
+            ? `<span class="map-hud-flag-name">${esc(hudShortTerritoryName(t))}</span>`
+            : (code ? `<span class="map-hud-flag-code">${esc(code)}</span>` : "");
+          return `<span class="map-hud-flag-item" title="${esc(t)}">${flagHtml}${nameHtml}</span>`;
+        }).join("");
+        const more = rest.length ? `<span class="map-hud-more" title="${esc(rest.join(", "))}">+${rest.length}</span>` : "";
+        const terrTip = terrs.length === 1 ? `Territory in focus: ${terrs[0]}` : `Territories in this zoom: ${terrs.join(", ")}`;
+        html += `<div class="map-hud-plaque map-hud-flags" title="${esc(terrTip)}">${items}${more}</div>`;
+      }
+      hud.innerHTML = html;
+      hud.style.display = "flex";
     }
 
     function flashReturnedElement(selector) {
@@ -13983,9 +14411,11 @@ function doPost(e) {
 
     function renderPeerBrandModeSwitchHtml(attrName) {
       const isCombined = peerBrandMatchMode === "combined";
+      const iconOverlap = `<svg viewBox="0 0 22 14" aria-hidden="true"><circle cx="8" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"></circle><circle cx="14" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"></circle><path d="M11 2.75A5.2 5.2 0 0 1 11 11.25A5.2 5.2 0 0 1 11 2.75Z" fill="currentColor"></path></svg>`;
+      const iconCombined = `<svg viewBox="0 0 22 14" aria-hidden="true"><path d="M11 2.75A5.2 5.2 0 1 0 11 11.25A5.2 5.2 0 1 0 11 2.75Z" fill="currentColor" fill-opacity="0.34"></path><circle cx="8" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"></circle><circle cx="14" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"></circle></svg>`;
       return `<div class="peer-brand-mode-switch" role="group" aria-label="Brand filter match mode">` +
-        `<button class="peer-brand-mode-btn" type="button" ${attrName}="overlap" aria-pressed="${!isCombined}" data-tip-kind="action" data-tip-title="Overlap Mode (Match All)" title="Show only doors carrying ALL selected brands together (e.g. Sisley Paris and Guerlain in the same store)">Overlap</button>` +
-        `<button class="peer-brand-mode-btn" type="button" ${attrName}="combined" aria-pressed="${isCombined}" data-tip-kind="action" data-tip-title="Combined Mode (Compare on Map)" title="Show doors carrying ANY selected brand side by side on the map (when Sisley Paris is selected, overlays all physical Sisley stores in blue)">Combined</button>` +
+        `<button class="peer-brand-mode-btn" type="button" ${attrName}="overlap" aria-pressed="${!isCombined}" data-tip-kind="action" data-tip-title="Overlap Mode (Match All)" title="Show only doors carrying ALL selected brands together (e.g. Sisley Paris and Guerlain in the same store)">${iconOverlap}<span>Overlap</span></button>` +
+        `<button class="peer-brand-mode-btn" type="button" ${attrName}="combined" aria-pressed="${isCombined}" data-tip-kind="action" data-tip-title="Combined Mode (Compare on Map)" title="Show doors carrying ANY selected brand side by side on the map (when Sisley Paris is selected, overlays all physical Sisley stores in blue)">${iconCombined}<span>Combined</span></button>` +
       `</div>`;
     }
 
@@ -14030,6 +14460,7 @@ function doPost(e) {
           togglePeerBrandSelection(btn.getAttribute("data-peer-brand") || "all");
         });
       });
+      if (typeof renderMapContextHud === "function") renderMapContextHud();
 
       if (prevScrollLeft > 0) row.scrollLeft = prevScrollLeft;
       renderPeerOverlapInsight();
@@ -16589,7 +17020,7 @@ function doPost(e) {
     }
     updateStickyViewBarHeightVar();
     window.addEventListener("scroll", updateStickyDualDockScroll, { passive: true });
-    window.addEventListener("resize", () => { updateStickyViewBarHeightVar(); updateStickyDualDockScroll(); }, { passive: true });
+    window.addEventListener("resize", () => { updateStickyViewBarHeightVar(); updateStickyDualDockScroll(); if (typeof renderMapContextHud === "function") renderMapContextHud(); }, { passive: true });
 
     // Boot
     const init = loadInitialPlaces();
