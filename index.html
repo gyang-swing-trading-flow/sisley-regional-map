@@ -2689,6 +2689,183 @@
       outline: none;
       border-color: var(--accent);
     }
+    /* D-036 Multi-select territory picker */
+    .terr-ms { position: relative; min-width: 0; }
+    .terr-ms-native { display: none !important; }
+    .terr-ms-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      box-sizing: border-box;
+      padding-top: 0;
+      padding-bottom: 0;
+      text-align: left;
+      min-width: 0;
+    }
+    .terr-ms-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .terr-ms-count {
+      flex: 0 0 auto;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 18px;
+      text-align: center;
+    }
+    .terr-ms-caret { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: currentColor; stroke-width: 2.2; opacity: 0.7; }
+    .terr-ms-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 1200;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 40px rgba(18, 16, 12, 0.2);
+      overflow: hidden;
+    }
+    .terr-ms-panel[hidden] { display: none; }
+    .terr-ms-panel.is-up { top: auto; bottom: calc(100% + 6px); }
+    [data-theme="dark"] .terr-ms-panel { box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6); }
+    .terr-ms-head { padding: 10px 10px 6px; }
+    .terr-ms-search {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .terr-ms-search:focus { outline: none; border-color: var(--accent); }
+    .terr-ms-picks {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 10px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      flex: 0 0 34px;
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+    }
+    .terr-ms-picks::-webkit-scrollbar { display: none; }
+    .terr-ms-picks-empty { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .terr-ms-pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .terr-ms-pick span { font-size: 14px; line-height: 1; opacity: 0.7; }
+    .terr-ms-list {
+      max-height: 340px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 0;
+    }
+    .terr-ms-group + .terr-ms-group { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
+    .terr-ms-group-btn,
+    .terr-ms-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 36px;
+      padding: 0 12px;
+      background: none;
+      border: 0;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .terr-ms-group-btn { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+    .terr-ms-group-btn:hover,
+    .terr-ms-item:hover { background: var(--surface-alt); }
+    .terr-ms-group-name { flex: 1 1 auto; }
+    .terr-ms-group-n { font-size: 11px; font-weight: 700; letter-spacing: 0; }
+    .terr-ms-box {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      border-radius: 4px;
+      border: 1.5px solid var(--text-muted);
+      position: relative;
+    }
+    .terr-ms-group-btn[data-state="all"] .terr-ms-box { background: var(--accent); border-color: var(--accent); }
+    .terr-ms-group-btn[data-state="all"] .terr-ms-box::after {
+      content: ""; position: absolute; left: 4.5px; top: 1px; width: 4px; height: 8px;
+      border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+    }
+    .terr-ms-group-btn[data-state="some"] .terr-ms-box { border-color: var(--accent); }
+    .terr-ms-group-btn[data-state="some"] .terr-ms-box::after {
+      content: ""; position: absolute; left: 3px; right: 3px; top: 5.5px; height: 2px; background: var(--accent);
+    }
+    .terr-ms-item { padding-left: 20px; }
+    .terr-ms-item input { width: 16px; height: 16px; margin: 0; flex: 0 0 16px; accent-color: var(--accent); cursor: pointer; }
+    .terr-ms-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .terr-ms-meta { flex: 0 0 auto; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+    .terr-ms-empty { padding: 14px 12px; font-size: 13px; color: var(--text-muted); }
+    .terr-ms-foot { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+    .terr-ms-summary { flex: 1 1 auto; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .terr-ms-clear,
+    .terr-ms-done {
+      height: 32px;
+      min-width: 72px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .terr-ms-clear { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .terr-ms-done { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+    @media (max-width: 720px) {
+      .terr-ms-panel {
+        position: fixed;
+        top: auto;
+        left: 8px;
+        right: 8px;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        max-width: none;
+        max-height: 72%;
+        box-shadow: 0 0 0 100vmax rgba(10, 9, 7, 0.42), 0 14px 40px rgba(0, 0, 0, 0.4);
+      }
+      .terr-ms-panel.is-up { top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+      .terr-ms-list { max-height: none; flex: 1 1 auto; min-height: 120px; }
+      .terr-ms-group-btn, .terr-ms-item { min-height: 42px; }
+      .terr-ms-search { font-size: 16px; }
+    }
     .search-wrap.is-active-control .search-input,
     .partner-select.is-active-control {
       border-color: var(--accent);
@@ -5930,7 +6107,7 @@
               <input class="search-input" id="partnerSearchInput" type="search" placeholder="Search partner, island, spa, mall, or notes..." autocomplete="off" />
               <button class="search-clear" id="partnerSearchClearBtn" type="button" aria-label="Clear partner search" title="Clear partner search">&times;</button>
             </div>
-            <select class="partner-select" id="partnerTerritoryFilter" aria-label="Filter target partners by territory" title="Filter both the map and partner cards to a single territory">
+            <select class="partner-select" id="partnerTerritoryFilter" aria-label="Filter target partners by territory" title="Filter both the map and partner cards to one or several territories">
               <option value="all">All Territories (30)</option>
             </select>
             <select class="partner-select" id="partnerSortSelect" aria-label="Sort target partners" title="Change the ranking and sort order of partner cards">
@@ -6068,7 +6245,7 @@
               <input class="search-input" id="peerSearchInput" type="search" placeholder="Search peer door, brand, spa, island..." autocomplete="off" />
               <button class="search-clear" id="peerSearchClearBtn" type="button" aria-label="Clear peer search" title="Clear peer search">&times;</button>
             </div>
-            <select class="partner-select" id="peerTerritoryFilter" aria-label="Filter peer doors by territory" title="Filter Peer Radar map and cards to one territory">
+            <select class="partner-select" id="peerTerritoryFilter" aria-label="Filter peer doors by territory" title="Filter Peer Radar map and cards to one or several territories">
               <option value="all">All Territories</option>
             </select>
             <select class="partner-select" id="peerSortSelect" aria-label="Sort peer doors" title="Change sort order of verified peer doors">
@@ -9984,7 +10161,7 @@ function doPost(e) {
       }
       const mkt = matchMarketForTerritory(p.territory, scoredMarkets);
       const canonTerr = mkt ? mkt.name : String(p.territory || "").trim();
-      if (partnerTerritoryFilter !== "all" && canonTerr !== partnerTerritoryFilter) return false;
+      if (!terrHas(partnerTerritoryFilter, canonTerr)) return false;
       if (partnerWhiteSpaceOnly && mkt && !mkt.isWhiteSpace) return false;
       if (partnerHuntPreset !== "none" && !partnerMatchesHuntPreset(p, partnerHuntPreset, scoredMarkets)) return false;
       if (partnerGroupFilter !== "all") {
@@ -10102,11 +10279,10 @@ function doPost(e) {
         const wsTxt = t.isWhiteSpace ? "" : " · Active";
         return `<option value="${esc(t.name)}">${esc(t.name)} (${t.count}${idxTxt}${wsTxt})</option>`;
       }).join("");
-      if (prev !== "all" && countsByTerr.has(prev)) sel.value = prev;
-      else {
-        sel.value = "all";
-        partnerTerritoryFilter = "all";
-      }
+      const keep = terrListOf(prev).filter((n) => countsByTerr.has(n));
+      partnerTerritoryFilter = terrValueOf(keep);
+      sel.value = keep.length === 1 ? keep[0] : "all";
+      syncTerrPicker("partner");
     }
 
     function domainOf(rawUrl) {
@@ -10226,7 +10402,7 @@ function doPost(e) {
     function focusPartner(id) {
       pushNavSnapshot({
         returnRowSelector: `[data-partner-card-id="${CSS.escape(id)}"]`,
-        label: partnerTerritoryFilter !== "all" ? `Target Partners (${partnerTerritoryFilter})` : "Target Partners list"
+        label: partnerTerritoryFilter !== "all" ? `Target Partners (${terrLabelOf(partnerTerritoryFilter)})` : "Target Partners list"
       });
       setMapMode("partners");
       const entry = partnerMarkersById.get(id);
@@ -10431,7 +10607,7 @@ function doPost(e) {
       const quickCount = (searchActive ? 1 : 0) + (terrActive ? 1 : 0) + (sortActive ? 1 : 0);
 
       const searchWrap = document.getElementById("partnerSearchWrap");
-      const terrSel = document.getElementById("partnerTerritoryFilter");
+      const terrSel = document.querySelector("#partnerFiltersBody .terr-ms-btn");
       const sortSel = document.getElementById("partnerSortSelect");
       if (searchWrap) searchWrap.classList.toggle("is-active-control", searchActive);
       if (terrSel) terrSel.classList.toggle("is-active-control", terrActive);
@@ -10465,7 +10641,7 @@ function doPost(e) {
         }});
       }
       if (terrActive) {
-        pills.push({ label: `Territory: ${partnerTerritoryFilter}`, onClear: () => {
+        pills.push({ label: `Territory: ${terrLabelOf(partnerTerritoryFilter)}`, onClear: () => {
           partnerTerritoryFilter = "all";
           if (terrSel) terrSel.value = "all";
           renderPartners(); syncMapLayerMode();
@@ -11224,7 +11400,7 @@ function doPost(e) {
         };
       }
       const cur = sortPartnersList(allPartners.filter((p) => partnerMatchesAllFilters(p, scored)), scored, partnerSortBy);
-      const label = partnerTerritoryFilter !== "all" ? `Target Partners: ${partnerTerritoryFilter}` : "Filtered Target Partners";
+      const label = partnerTerritoryFilter !== "all" ? `Target Partners: ${terrFullLabelOf(partnerTerritoryFilter)}` : "Filtered Target Partners";
       return { items: cur.slice(0, 25), totalBeforeCap: cur.length, scored, label };
     }
 
@@ -12376,21 +12552,12 @@ function doPost(e) {
     document.getElementById("partnerTerritoryFilter").addEventListener("change", (e) => {
       const nextTerr = e.target.value || "all";
       if (nextTerr !== partnerTerritoryFilter) {
-        pushNavSnapshot({
-          label: partnerTerritoryFilter === "all" ? "Target Partners (All Territories)" : `Target Partners (${partnerTerritoryFilter})`
-        });
+        pushNavSnapshot({ label: TERR_PICKERS.partner.snapLabel(partnerTerritoryFilter) });
       }
       partnerTerritoryFilter = nextTerr;
       renderPartners();
       syncMapLayerMode();
-      if (map && mapMode === "partners") {
-        if (partnerTerritoryFilter === "all") {
-          map.flyTo(VIEWS.all.center, VIEWS.all.zoom, { duration: 0.6 });
-        } else {
-          const m = MARKET_PROFILES.find((x) => x.name === partnerTerritoryFilter);
-          if (m) map.flyTo([m.lat, m.lng], 8, { duration: 0.7 });
-        }
-      }
+      flyToTerritories("partner");
       syncMapReturnBar();
     });
     document.getElementById("partnerSortSelect").addEventListener("change", (e) => {
@@ -12655,7 +12822,10 @@ function doPost(e) {
       [/martinique/, "MQ"], [/guadeloupe/, "GP"], [/saint-barth|st\.? ?barth/, "BL"], [/sint maarten|saint-martin/, "SXM"],
       [/french guiana|guyane/, "GF"], [/guyana/, "GY"], [/suriname/, "SR"], [/colombia/, "CO"], [/ecuador/, "EC"],
       [/aruba/, "AW"], [/dominican/, "DO"], [/puerto rico/, "PR"], [/cayman/, "KY"], [/panama/, "PA"], [/costa rica/, "CR"],
-      [/belize/, "BZ"], [/guatemala/, "GT"], [/honduras/, "HN"], [/salvador/, "SV"], [/nicaragua/, "NI"]
+      [/belize/, "BZ"], [/guatemala/, "GT"], [/honduras/, "HN"], [/salvador/, "SV"], [/nicaragua/, "NI"],
+      [/bahamas/, "BS"], [/barbados/, "BB"], [/jamaica/, "JM"], [/antigua/, "AG"], [/lucia/, "LC"], [/grenada/, "GD"],
+      [/kitts/, "KN"], [/anguilla/, "AI"], [/trinidad/, "TT"], [/turks/, "TC"], [/bermuda/, "BM"], [/virgin|usvi/, "VI"],
+      [/cura/, "CW"], [/venezuela/, "VE"]
     ];
     function hudTerritoryCode(t) {
       const s = String(t || "").toLowerCase();
@@ -12669,7 +12839,7 @@ function doPost(e) {
       let single = "all";
       if (mapMode === "partners") single = partnerTerritoryFilter;
       else if (mapMode === "peers" && typeof peerTerritoryFilter !== "undefined") single = peerTerritoryFilter;
-      if (single && single !== "all") return [single];
+      if (single && single !== "all") return terrListOf(single);
       const activeReg = document.querySelector(".chip-region.active-region");
       const key = activeReg ? activeReg.getAttribute("data-view") : "all";
       return HUD_REGION_TERRITORIES[key] ? HUD_REGION_TERRITORIES[key].slice() : [];
@@ -12928,6 +13098,302 @@ function doPost(e) {
       central: "Central America",
       south: "N. South America"
     };
+
+
+    // D-036 Multi-select territory picker (shared by Target Partners + Peer Radar).
+    // The filter stays one string: "all" or names joined by TERR_SEP, so snapshots, profiles and #view= links keep working.
+    const TERR_SEP = "|";
+    function terrListOf(v) { return (!v || v === "all") ? [] : String(v).split(TERR_SEP).filter(Boolean); }
+    function terrValueOf(list) { return list && list.length ? Array.from(new Set(list)).join(TERR_SEP) : "all"; }
+    function terrHas(v, name) { const l = terrListOf(v); return !l.length || l.includes(name); }
+    function terrHasFold(v, ...names) {
+      const l = terrListOf(v).map((x) => foldText(x));
+      return !l.length || names.some((n) => l.includes(foldText(n)));
+    }
+    function terrLabelOf(v) {
+      const l = terrListOf(v);
+      if (!l.length) return "All Territories";
+      if (l.length === 1) return l[0];
+      if (l.length === 2) return `${l[0]} + ${l[1]}`;
+      return `${l[0]} +${l.length - 1}`;
+    }
+    function terrFullLabelOf(v) { const l = terrListOf(v); return l.length ? l.join(", ") : "All Territories"; }
+    const TERR_MS_GROUPS = [
+      ["French Antilles", /martinique|guadeloupe|barth|saint-martin|sint maarten/],
+      ["Greater Antilles & Bahamas", /puerto rico|dominican|jamaica|cayman|bahamas|turks|bermuda/],
+      ["Eastern Caribbean", /antigua|lucia|barbados|grenada|kitts|anguilla|trinidad|virgin|montserrat|vincent|^dominica$/],
+      ["ABC Islands", /aruba|cura/],
+      ["Central America", /panama|costa rica|belize|guatemala|honduras|salvador|nicaragua/],
+      ["South America & Guianas", /colombia|ecuador|venezuela|guyana|suriname|guiana|guyane/]
+    ];
+    function terrGroupOf(name) {
+      const s = String(name || "").toLowerCase();
+      for (const [g, re] of TERR_MS_GROUPS) if (re.test(s)) return g;
+      return "Other";
+    }
+    const TERR_PICKERS = {
+      partner: {
+        selId: "partnerTerritoryFilter", mode: "partners", noun: "partners",
+        get: () => partnerTerritoryFilter,
+        set: (v) => { partnerTerritoryFilter = v; },
+        render: () => { renderPartners(); syncMapLayerMode(); },
+        snapLabel: (v) => v === "all" ? "Target Partners (All Territories)" : `Target Partners (${terrLabelOf(v)})`
+      },
+      peer: {
+        selId: "peerTerritoryFilter", mode: "peers", noun: "peer doors",
+        get: () => peerTerritoryFilter,
+        set: (v) => { peerTerritoryFilter = v; },
+        render: () => { renderPeers(); syncMapLayerMode(); },
+        snapLabel: (v) => v === "all" ? "Peer Radar (All Territories)" : `Peer Radar (${terrLabelOf(v)})`
+      }
+    };
+    const terrMsState = { openKey: null, startValue: "all", snapPushed: false, query: "" };
+
+    function terrPickerOptions(key) {
+      const sel = document.getElementById(TERR_PICKERS[key].selId);
+      if (!sel) return [];
+      return Array.from(sel.options).filter((o) => o.value !== "all").map((o) => {
+        const name = o.value;
+        let meta = o.textContent.slice(name.length).trim();
+        if (meta.startsWith("(") && meta.endsWith(")")) meta = meta.slice(1, -1);
+        return { name, meta };
+      });
+    }
+    function terrPickerAllCount(key) { return terrPickerOptions(key).length; }
+
+    function initTerrPicker(key) {
+      const cfg = TERR_PICKERS[key];
+      const sel = document.getElementById(cfg.selId);
+      if (!sel || sel.dataset.msReady) return;
+      sel.dataset.msReady = "1";
+      const wrap = document.createElement("div");
+      wrap.className = "terr-ms";
+      wrap.id = `terrMs-${key}`;
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      sel.classList.add("terr-ms-native");
+      sel.setAttribute("tabindex", "-1");
+      sel.setAttribute("aria-hidden", "true");
+      wrap.insertAdjacentHTML("beforeend",
+        `<button class="partner-select terr-ms-btn" type="button" id="terrMsBtn-${key}" aria-haspopup="dialog" aria-expanded="false" data-tip-kind="action" data-tip-title="Territories (multi-select)" title="Pick one or several territories; the map and ${cfg.noun} update as you tick">` +
+          `<span class="terr-ms-label" id="terrMsLabel-${key}">All Territories</span>` +
+          `<span class="terr-ms-count" id="terrMsCount-${key}"></span>` +
+          `<svg class="terr-ms-caret" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>` +
+        `</button>` +
+        `<div class="terr-ms-panel" id="terrMsPanel-${key}" role="dialog" aria-label="Choose territories" hidden>` +
+          `<div class="terr-ms-head">` +
+            `<input class="terr-ms-search" id="terrMsSearch-${key}" type="search" placeholder="Search territory..." autocomplete="off" aria-label="Search territories" />` +
+          `</div>` +
+          `<div class="terr-ms-picks" id="terrMsPicks-${key}" aria-live="polite"></div>` +
+          `<div class="terr-ms-list" id="terrMsList-${key}"></div>` +
+          `<div class="terr-ms-foot">` +
+            `<span class="terr-ms-summary" id="terrMsSummary-${key}"></span>` +
+            `<button class="terr-ms-clear" type="button" data-terr-ms-clear title="Clear the selection and show all territories">Clear</button>` +
+            `<button class="terr-ms-done" type="button" data-terr-ms-done title="Close and zoom the map to the selected territories">Done</button>` +
+          `</div>` +
+        `</div>`);
+      const btn = document.getElementById(`terrMsBtn-${key}`);
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (terrMsState.openKey === key) closeTerrPicker(); else openTerrPicker(key);
+      });
+      const panel = document.getElementById(`terrMsPanel-${key}`);
+      panel.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-terr-ms-item],[data-terr-ms-group],[data-terr-ms-remove],[data-terr-ms-clear],[data-terr-ms-done]");
+        if (!t) return;
+        if (t.hasAttribute("data-terr-ms-done")) { closeTerrPicker(); return; }
+        if (t.hasAttribute("data-terr-ms-clear")) { commitTerrPicker(key, "all"); return; }
+        const cur = terrListOf(TERR_PICKERS[key].get());
+        if (t.hasAttribute("data-terr-ms-remove")) {
+          const n = t.getAttribute("data-terr-ms-remove");
+          commitTerrPicker(key, terrValueOf(cur.filter((x) => x !== n)));
+          return;
+        }
+        if (t.hasAttribute("data-terr-ms-item")) {
+          if (e.target.tagName !== "INPUT") return; // label click re-dispatches to the checkbox
+          const n = t.getAttribute("data-terr-ms-item");
+          commitTerrPicker(key, terrValueOf(cur.includes(n) ? cur.filter((x) => x !== n) : cur.concat(n)));
+          return;
+        }
+        if (t.hasAttribute("data-terr-ms-group")) {
+          const g = t.getAttribute("data-terr-ms-group");
+          const names = terrPickerOptions(key).filter((o) => terrGroupOf(o.name) === g).map((o) => o.name);
+          const allOn = names.every((n) => cur.includes(n));
+          commitTerrPicker(key, terrValueOf(allOn ? cur.filter((x) => !names.includes(x)) : cur.concat(names)));
+        }
+      });
+      document.getElementById(`terrMsSearch-${key}`).addEventListener("input", (e) => {
+        terrMsState.query = e.target.value || "";
+        renderTerrPickerList(key);
+      });
+    }
+
+    function syncTerrPicker(key) {
+      initTerrPicker(key);
+      const v = TERR_PICKERS[key].get();
+      const l = terrListOf(v);
+      const labelEl = document.getElementById(`terrMsLabel-${key}`);
+      const countEl = document.getElementById(`terrMsCount-${key}`);
+      const btn = document.getElementById(`terrMsBtn-${key}`);
+      if (!labelEl || !btn) return;
+      const total = terrPickerAllCount(key);
+      labelEl.textContent = !l.length ? `All Territories (${total})` : (l.length === 1 ? l[0] : `${l[0]} +${l.length - 1}`);
+      countEl.textContent = l.length > 1 ? String(l.length) : "";
+      countEl.style.display = l.length > 1 ? "" : "none";
+      btn.classList.toggle("is-active-control", l.length > 0);
+      btn.setAttribute("data-tip", l.length ? `Selected: ${terrFullLabelOf(v)} (click to change)` : `Pick one or several territories; the map and ${TERR_PICKERS[key].noun} update as you tick`);
+      btn.removeAttribute("title");
+      if (terrMsState.openKey === key) renderTerrPickerList(key);
+    }
+
+    function renderTerrPickerList(key) {
+      const list = document.getElementById(`terrMsList-${key}`);
+      const picks = document.getElementById(`terrMsPicks-${key}`);
+      const summary = document.getElementById(`terrMsSummary-${key}`);
+      if (!list) return;
+      const cur = terrListOf(TERR_PICKERS[key].get());
+      const q = foldText(terrMsState.query.trim());
+      const opts = terrPickerOptions(key);
+      const groups = new Map();
+      opts.forEach((o) => {
+        const g = terrGroupOf(o.name);
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g).push(o);
+      });
+      const order = TERR_MS_GROUPS.map((x) => x[0]).concat("Other");
+      let html = "";
+      order.forEach((g) => {
+        const all = groups.get(g);
+        if (!all || !all.length) return;
+        const shown = q ? all.filter((o) => foldText(o.name).includes(q) || foldText(g).includes(q)) : all;
+        if (!shown.length) return;
+        const onCount = all.filter((o) => cur.includes(o.name)).length;
+        const state = onCount === 0 ? "none" : (onCount === all.length ? "all" : "some");
+        html += `<div class="terr-ms-group">` +
+          `<button class="terr-ms-group-btn" type="button" data-terr-ms-group="${esc(g)}" data-state="${state}" aria-label="${state === "all" ? `Remove all of ${esc(g)}` : `Select all of ${esc(g)}`}">` +
+            `<span class="terr-ms-box" aria-hidden="true"></span><span class="terr-ms-group-name">${esc(g)}</span><span class="terr-ms-group-n">${onCount ? `${onCount}/` : ""}${all.length}</span>` +
+          `</button>` +
+          shown.map((o) => {
+            const on = cur.includes(o.name);
+            return `<label class="terr-ms-item" data-terr-ms-item="${esc(o.name)}">` +
+              `<input type="checkbox" ${on ? "checked" : ""} />` +
+              `<span class="terr-ms-name">${esc(o.name)}</span>` +
+              `<span class="terr-ms-meta">${esc(o.meta)}</span>` +
+            `</label>`;
+          }).join("") +
+        `</div>`;
+      });
+      if (!html) html = `<div class="terr-ms-empty">No territory matches "${esc(terrMsState.query)}"</div>`;
+      const st = list.scrollTop;
+      list.innerHTML = html;
+      list.scrollTop = st;
+      if (picks) {
+        const pst = picks.scrollLeft;
+        picks.innerHTML = cur.length
+          ? cur.map((n) => `<button class="terr-ms-pick" type="button" data-terr-ms-remove="${esc(n)}" aria-label="Remove ${esc(n)}">${esc(n)}<span aria-hidden="true">&times;</span></button>`).join("")
+          : `<span class="terr-ms-picks-empty">None ticked: showing all territories</span>`;
+        picks.scrollLeft = pst;
+      }
+      if (summary) summary.textContent = cur.length ? `${cur.length} selected` : "All shown";
+    }
+
+    function commitTerrPicker(key, next) {
+      const cfg = TERR_PICKERS[key];
+      const prev = cfg.get();
+      if (next === prev) return;
+      if (!terrMsState.snapPushed && typeof pushNavSnapshot === "function") {
+        pushNavSnapshot({ label: cfg.snapLabel(prev) });
+        terrMsState.snapPushed = true;
+      }
+      cfg.set(next);
+      const sel = document.getElementById(cfg.selId);
+      if (sel) sel.value = terrListOf(next).length === 1 ? next : "all";
+      cfg.render();
+      syncTerrPicker(key);
+      if (terrMsState.openKey !== key) {
+        flyToTerritories(key);
+        syncMapReturnBar();
+      }
+    }
+
+    function openTerrPicker(key) {
+      if (terrMsState.openKey) closeTerrPicker();
+      terrMsState.openKey = key;
+      terrMsState.startValue = TERR_PICKERS[key].get();
+      terrMsState.snapPushed = false;
+      terrMsState.query = "";
+      const panel = document.getElementById(`terrMsPanel-${key}`);
+      const btn = document.getElementById(`terrMsBtn-${key}`);
+      const search = document.getElementById(`terrMsSearch-${key}`);
+      if (search) search.value = "";
+      renderTerrPickerList(key);
+      panel.classList.remove("is-up");
+      const listEl = document.getElementById(`terrMsList-${key}`);
+      if (listEl) listEl.style.maxHeight = "";
+      panel.hidden = false;
+      if (!window.matchMedia("(max-width: 720px)").matches && listEl) {
+        // Keep Clear and Done on screen: open upward or shrink the list when space below is short
+        const r = btn.getBoundingClientRect();
+        const chrome = panel.offsetHeight - listEl.offsetHeight;
+        const below = window.innerHeight - r.bottom - 14;
+        const above = r.top - 70;
+        const useUp = below < 320 && above > below;
+        panel.classList.toggle("is-up", useUp);
+        const room = (useUp ? above : below) - chrome;
+        listEl.style.maxHeight = `${Math.max(140, Math.min(340, room))}px`;
+      }
+      btn.setAttribute("aria-expanded", "true");
+      if (typeof hideTooltip === "function") hideTooltip();
+      if (search && window.matchMedia("(hover: hover)").matches) search.focus({ preventScroll: true });
+    }
+
+    function closeTerrPicker() {
+      const key = terrMsState.openKey;
+      if (!key) return;
+      terrMsState.openKey = null;
+      const panel = document.getElementById(`terrMsPanel-${key}`);
+      const btn = document.getElementById(`terrMsBtn-${key}`);
+      if (panel) panel.hidden = true;
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      if (TERR_PICKERS[key].get() !== terrMsState.startValue) {
+        flyToTerritories(key);
+        syncMapReturnBar();
+      }
+    }
+
+    function flyToTerritories(key) {
+      const cfg = TERR_PICKERS[key];
+      if (!map || mapMode !== cfg.mode) return;
+      const list = terrListOf(cfg.get());
+      if (!list.length) { map.flyTo(VIEWS.all.center, VIEWS.all.zoom, { duration: 0.6 }); return; }
+      const pts = [];
+      list.forEach((n) => {
+        const m = MARKET_PROFILES.find((x) => foldText(x.name) === foldText(n));
+        if (m) { pts.push([m.lat, m.lng]); return; }
+        const doors = (typeof PEER_DOORS !== "undefined" ? PEER_DOORS : []).filter((d) => d.territory === n && d.lat != null);
+        doors.forEach((d) => pts.push([d.lat, d.lng]));
+        places.filter((p) => p.territory === n && p.lat != null).forEach((p) => pts.push([p.lat, p.lng]));
+      });
+      if (!pts.length) return;
+      if (pts.length === 1 || list.length === 1) map.flyTo(pts[0], 8, { duration: 0.7 });
+      else map.flyToBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 8, duration: 0.8 });
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      if (!terrMsState.openKey) return;
+      const wrap = document.getElementById(`terrMs-${terrMsState.openKey}`);
+      if (wrap && !wrap.contains(e.target)) closeTerrPicker();
+    }, true);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && terrMsState.openKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const key = terrMsState.openKey;
+        closeTerrPicker();
+        const btn = document.getElementById(`terrMsBtn-${key}`);
+        if (btn) btn.focus({ preventScroll: true });
+      }
+    }, true);
 
     function foldText(s) {
       return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -14191,7 +14657,7 @@ function doPost(e) {
           if (peerTerritoryFilter !== "all") {
             const m = matchMarketForTerritory(p.territory, scored);
             const matchedName = m ? m.name : p.territory;
-            if (foldText(matchedName) !== foldText(peerTerritoryFilter) && foldText(p.territory) !== foldText(peerTerritoryFilter)) {
+            if (!terrHasFold(peerTerritoryFilter, matchedName, p.territory)) {
               return false;
             }
           }
@@ -14336,7 +14802,7 @@ function doPost(e) {
           }
         }
       }
-      if (peerTerritoryFilter !== "all" && door.territory !== peerTerritoryFilter) return false;
+      if (!terrHas(peerTerritoryFilter, door.territory)) return false;
       if (peerGoldenOnly && !(door.brands.length >= 2 && !isSisleyDoor)) return false;
       if (peerNoSisleyOnly && isSisleyDoor) return false;
       if (peerNewOnly && getPeerDoorStatus(door).kind !== "new") return false;
@@ -14475,7 +14941,7 @@ function doPost(e) {
 
       // Scope peer doors consistently with active territory and search filters
       const scopedPeerDoors = PEER_DOORS.filter((d) => {
-        if (peerTerritoryFilter !== "all" && d.territory !== peerTerritoryFilter) return false;
+        if (!terrHas(peerTerritoryFilter, d.territory)) return false;
         if (peerSearchQuery) {
           const isSisleyDoor = getPeerDoorStatus(d).kind === "sisley";
           const brandNames = (isSisleyDoor ? ["Sisley Paris"] : [])
@@ -14486,7 +14952,7 @@ function doPost(e) {
         }
         return true;
       });
-      const scopeTag = peerTerritoryFilter !== "all" ? ` in ${esc(peerTerritoryFilter)}` : "";
+      const scopeTag = peerTerritoryFilter !== "all" ? ` in ${esc(terrLabelOf(peerTerritoryFilter))}` : "";
 
       if (hasSisley && peerIds.length >= 1) {
         const peerLabel = peerIds.map(getPeerBrandDisplayName).join(" + ");
@@ -14577,8 +15043,10 @@ function doPost(e) {
       const prev = peerTerritoryFilter;
       sel.innerHTML = `<option value="all">All Territories (${terrs.length})</option>` +
         terrs.map((t) => `<option value="${esc(t.name)}">${esc(t.name)} (${t.count}${t.index ? ` · Idx ${t.index}` : ""})</option>`).join("");
-      if (prev !== "all" && counts.has(prev)) sel.value = prev;
-      else { sel.value = "all"; peerTerritoryFilter = "all"; }
+      const keep = terrListOf(prev).filter((n) => counts.has(n));
+      peerTerritoryFilter = terrValueOf(keep);
+      sel.value = keep.length === 1 ? keep[0] : "all";
+      syncTerrPicker("peer");
     }
 
     function renderPeerMatrix(scoredMarkets) {
@@ -14667,7 +15135,7 @@ function doPost(e) {
       });
 
       tbody.innerHTML = rows.map((r) => {
-        const isSel = peerTerritoryFilter === r.territory;
+        const isSel = terrListOf(peerTerritoryFilter).includes(r.territory);
         const isSisleyCombinedMatch = peerBrandMatchMode === "combined" && peerSelectedBrands.has("sisley") && r.sisleyDoors > 0;
         const isMatch = hasBrandSelection && (matchingTerrs.has(r.territory) || isSisleyCombinedMatch);
         const isDim = hasBrandSelection && !isMatch && !isSel;
@@ -14680,7 +15148,7 @@ function doPost(e) {
           const cls = r.sisleyDoors === 0 ? "golden" : "hit";
           return `<td${colCls}><span class="pm-num ${cls}" title="${esc(r.territory)}: ${c} ${esc(b.name)} door${c === 1 ? "" : "s"}">${c}</span></td>`;
         }).join("");
-        return `<tr class="${rowCls}" data-pm-terr="${esc(r.territory)}" title="Click to filter Peer Radar to ${esc(r.territory)}">
+        return `<tr class="${rowCls}" data-pm-terr="${esc(r.territory)}" title="Click to add or remove ${esc(r.territory)} in the Peer Radar territory filter">
           <td>${esc(r.territory)}</td>
           <td>${r.index != null ? r.index : "-"}</td>
           <td class="${sisColActive ? "pm-col-active is-sisley-col" : ""}"><span class="pm-num ${sisCls}">${r.sisleyDoors}</span></td>
@@ -14692,9 +15160,10 @@ function doPost(e) {
       tbody.querySelectorAll("[data-pm-terr]").forEach((tr) => {
         tr.addEventListener("click", () => {
           const t = tr.getAttribute("data-pm-terr");
-          peerTerritoryFilter = peerTerritoryFilter === t ? "all" : t;
+          const curT = terrListOf(peerTerritoryFilter);
+          peerTerritoryFilter = terrValueOf(curT.includes(t) ? curT.filter((x) => x !== t) : curT.concat(t));
           const sel = document.getElementById("peerTerritoryFilter");
-          if (sel) sel.value = peerTerritoryFilter;
+          if (sel) sel.value = terrListOf(peerTerritoryFilter).length === 1 ? peerTerritoryFilter : "all";
           renderPeers();
           syncMapLayerMode();
         });
@@ -16683,7 +17152,7 @@ function doPost(e) {
           pills.push({ label: `Group: ${g ? g.short : partnerGroupFilter}`, onClear: () => { partnerGroupFilter = "all"; renderPartners(); syncMapLayerMode(); } });
         }
         if (partnerTerritoryFilter !== "all") {
-          pills.push({ label: `Territory: ${partnerTerritoryFilter}`, onClear: () => {
+          pills.push({ label: `Territory: ${terrLabelOf(partnerTerritoryFilter)}`, onClear: () => {
             partnerTerritoryFilter = "all";
             const sel = document.getElementById("partnerTerritoryFilter");
             if (sel) sel.value = "all";
@@ -16756,7 +17225,7 @@ function doPost(e) {
           });
         });
         if (peerTerritoryFilter !== "all") {
-          pills.push({ label: `Territory: ${peerTerritoryFilter}`, onClear: () => {
+          pills.push({ label: `Territory: ${terrLabelOf(peerTerritoryFilter)}`, onClear: () => {
             peerTerritoryFilter = "all";
             const sel = document.getElementById("peerTerritoryFilter");
             if (sel) sel.value = "all";
