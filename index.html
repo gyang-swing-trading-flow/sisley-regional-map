@@ -2689,6 +2689,85 @@
       outline: none;
       border-color: var(--accent);
     }
+    /* D-038 Icon sort menu */
+    .sort-ms { position: relative; min-width: 0; }
+    .sort-ms-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      box-sizing: border-box;
+      padding-top: 0;
+      padding-bottom: 0;
+      text-align: left;
+      min-width: 0;
+    }
+    .sort-ms-btn-icon { display: inline-flex; flex: 0 0 16px; color: var(--accent); }
+    .sort-ms-btn-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sort-ms-icon { width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sort-ms-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 1200;
+      width: 330px;
+      max-width: calc(100vw - 32px);
+      padding: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 40px rgba(18, 16, 12, 0.2);
+    }
+    .sort-ms-panel[hidden] { display: none; }
+    .sort-ms-panel.is-up { top: auto; bottom: calc(100% + 6px); }
+    [data-theme="dark"] .sort-ms-panel { box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6); }
+    .sort-ms-head {
+      padding: 6px 10px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .sort-ms-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 38px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 8px;
+      background: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sort-ms-item .sort-ms-icon { color: var(--text-muted); }
+    .sort-ms-item:hover,
+    .sort-ms-item:focus-visible { background: var(--surface-alt); outline: none; }
+    .sort-ms-item.is-on { background: var(--accent-soft); font-weight: 700; }
+    .sort-ms-item.is-on .sort-ms-icon { color: var(--accent); }
+    .sort-ms-text { flex: 1 1 auto; min-width: 0; }
+    .sort-ms-check { width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+    .sort-ms-item.is-on .sort-ms-check { visibility: visible; }
+    @media (max-width: 720px) {
+      .sort-ms-panel {
+        position: fixed;
+        top: auto;
+        left: 8px;
+        right: 8px;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        max-width: none;
+        box-shadow: 0 0 0 100vmax rgba(10, 9, 7, 0.42), 0 14px 40px rgba(0, 0, 0, 0.4);
+      }
+      .sort-ms-panel.is-up { top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+      .sort-ms-item { min-height: 46px; font-size: 14px; }
+    }
     /* D-036 Multi-select territory picker */
     .terr-ms { position: relative; min-width: 0; }
     .terr-ms-native { display: none !important; }
@@ -6137,7 +6216,7 @@
               <option value="hearts">Sort: My Hearts (5 to 0)</option>
               <option value="combined">Sort: Combined (Stars + Hearts)</option>
               <option value="gRating">Sort: Google Rating (High to Low)</option>
-              <option value="gReviews">Sort: Google Reviews (Foot Traffic)</option>
+              <option value="gReviews">Sort: Google Reviews Count (Foot Traffic)</option>
               <option value="index">Sort: Highest Market Potential</option>
               <option value="territory">Sort: Territory (A to Z)</option>
               <option value="name">Sort: Partner Name (A to Z)</option>
@@ -6272,7 +6351,7 @@
             <select class="partner-select" id="peerSortSelect" aria-label="Sort peer doors" title="Change sort order of verified peer doors">
               <option value="overlap">Sort: Golden Doors (Most Peers First)</option>
               <option value="gRating">Sort: Google Rating (High to Low)</option>
-              <option value="gReviews">Sort: Google Reviews (Foot Traffic)</option>
+              <option value="gReviews">Sort: Google Reviews Count (Foot Traffic)</option>
               <option value="index">Sort: Territory Market Index</option>
               <option value="territory">Sort: Territory (A to Z)</option>
             </select>
@@ -10304,6 +10383,7 @@ function doPost(e) {
       partnerTerritoryFilter = terrValueOf(keep);
       sel.value = keep.length === 1 ? keep[0] : "all";
       syncTerrPicker("partner");
+      initSortMenu("partner");
     }
 
     function domainOf(rawUrl) {
@@ -13123,6 +13203,13 @@ function doPost(e) {
 
     // D-036 Multi-select territory picker (shared by Target Partners + Peer Radar).
     // The filter stays one string: "all" or names joined by TERR_SEP, so snapshots, profiles and #view= links keep working.
+    // On phones the menus are bottom sheets over a dimmed page: a tap on the dim only closes the sheet, it never also opens what lies beneath
+    function swallowSheetBackdropTap() {
+      if (!window.matchMedia("(max-width: 720px)").matches) return;
+      const swallow = (ev) => { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); };
+      document.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => document.removeEventListener("click", swallow, { capture: true }), 600);
+    }
     const TERR_SEP = "|";
     function terrListOf(v) { return (!v || v === "all") ? [] : String(v).split(TERR_SEP).filter(Boolean); }
     function terrValueOf(list) { return list && list.length ? Array.from(new Set(list)).join(TERR_SEP) : "all"; }
@@ -13423,7 +13510,7 @@ function doPost(e) {
     document.addEventListener("pointerdown", (e) => {
       if (!terrMsState.openKey) return;
       const wrap = document.getElementById(`terrMs-${terrMsState.openKey}`);
-      if (wrap && !wrap.contains(e.target)) closeTerrPicker();
+      if (wrap && !wrap.contains(e.target)) { swallowSheetBackdropTap(); closeTerrPicker(); }
     }, true);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && terrMsState.openKey) {
@@ -13433,6 +13520,159 @@ function doPost(e) {
         closeTerrPicker();
         const btn = document.getElementById(`terrMsBtn-${key}`);
         if (btn) btn.focus({ preventScroll: true });
+      }
+    }, true);
+
+    // D-038 Icon sort menu (Target Partners + Peer Radar). The hidden <select> stays the source of truth.
+    const SORT_MS_ICONS = {
+      rank: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"></path>',
+      peerProof: '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><path d="M12 12l6.4-6.4"></path><circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>',
+      overlap: '<path d="M12 3l9 5-9 5-9-5 9-5z"></path><path d="M3 13l9 5 9-5"></path><path d="M3 17.5l9 5 9-5" opacity="0.55"></path>',
+      hearts: '<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"></path>',
+      combined: '<path d="M12 2.8l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.1l5-.7L12 2.8z"></path><path d="M19 15.5l.8 1.7 1.8.3-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.3z" fill="currentColor"></path>',
+      gRating: '<path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 2.8z"></path>',
+      gReviews: '<path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6.2A8 8 0 1 1 21 12z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path>',
+      index: '<path d="M3 20h18"></path><path d="M6 16v-4M11 16V8M16 16v-6"></path><path d="M4 9l5-4 4 3 7-5"></path>',
+      territory: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.4"></circle>',
+      name: '<path d="M4 6h9M4 12h7M4 18h5"></path><path d="M18 5v14M15 16l3 3 3-3"></path>',
+      channel: '<path d="M3.5 10.5V20h17v-9.5"></path><path d="M2.5 10.5L5 4h14l2.5 6.5"></path><path d="M2.5 10.5a3.2 3.2 0 0 0 6.3 0 3.2 3.2 0 0 0 6.4 0 3.2 3.2 0 0 0 6.3 0"></path><path d="M10 20v-5h4v5"></path>',
+      stage: '<path d="M5 21V4"></path><path d="M5 4h11l-2 4 2 4H5"></path>'
+    };
+    const SORT_MS = {
+      partner: { selId: "partnerSortSelect", noun: "partner cards and list" },
+      peer: { selId: "peerSortSelect", noun: "peer door cards and list" }
+    };
+    let sortMsOpenKey = null;
+    function sortMsLabel(text) { return String(text || "").replace(/^Sort:\s*/i, ""); }
+    function sortMsIcon(v) {
+      return `<svg class="sort-ms-icon" viewBox="0 0 24 24" aria-hidden="true">${SORT_MS_ICONS[v] || SORT_MS_ICONS.rank}</svg>`;
+    }
+    function initSortMenu(key) {
+      const cfg = SORT_MS[key];
+      const sel = document.getElementById(cfg.selId);
+      if (!sel || sel.dataset.sortMsReady) return;
+      sel.dataset.sortMsReady = "1";
+      const wrap = document.createElement("div");
+      wrap.className = "sort-ms";
+      wrap.id = `sortMs-${key}`;
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      sel.classList.add("terr-ms-native");
+      sel.setAttribute("tabindex", "-1");
+      sel.setAttribute("aria-hidden", "true");
+      wrap.insertAdjacentHTML("beforeend",
+        `<button class="partner-select sort-ms-btn" type="button" id="sortMsBtn-${key}" aria-haspopup="listbox" aria-expanded="false" data-tip-kind="action" data-tip-title="Sort by">` +
+          `<span class="sort-ms-btn-icon" id="sortMsBtnIcon-${key}"></span>` +
+          `<span class="sort-ms-btn-label" id="sortMsBtnLabel-${key}"></span>` +
+          `<svg class="terr-ms-caret" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>` +
+        `</button>` +
+        `<div class="sort-ms-panel" id="sortMsPanel-${key}" role="listbox" aria-label="Sort by" hidden></div>`);
+      // Keep the button in step with every programmatic sel.value change (profiles, presets, resets)
+      const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+      Object.defineProperty(sel, "value", {
+        configurable: true,
+        get() { return desc.get.call(this); },
+        set(v) { desc.set.call(this, v); syncSortMenu(key); }
+      });
+      new MutationObserver(() => syncSortMenu(key)).observe(sel, { attributes: true, attributeFilter: ["class"] });
+      const btn = document.getElementById(`sortMsBtn-${key}`);
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (sortMsOpenKey === key) closeSortMenu(); else openSortMenu(key);
+      });
+      btn.addEventListener("keydown", (e) => {
+        if ((e.key === "ArrowDown" || e.key === "ArrowUp") && sortMsOpenKey !== key) { e.preventDefault(); openSortMenu(key); }
+      });
+      const panel = document.getElementById(`sortMsPanel-${key}`);
+      panel.addEventListener("click", (e) => {
+        const it = e.target.closest("[data-sort-ms-value]");
+        if (!it) return;
+        pickSortMenu(key, it.getAttribute("data-sort-ms-value"));
+      });
+      panel.addEventListener("keydown", (e) => {
+        const items = Array.from(panel.querySelectorAll("[data-sort-ms-value]"));
+        const i = items.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") { e.preventDefault(); (items[i + 1] || items[0]).focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); (items[i - 1] || items[items.length - 1]).focus(); }
+        else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
+        else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+      });
+      syncSortMenu(key);
+    }
+    function syncSortMenu(key) {
+      const sel = document.getElementById(SORT_MS[key].selId);
+      const btn = document.getElementById(`sortMsBtn-${key}`);
+      if (!sel || !btn) return;
+      const opt = sel.options[sel.selectedIndex] || sel.options[0];
+      if (!opt) return;
+      const label = sortMsLabel(opt.textContent);
+      document.getElementById(`sortMsBtnIcon-${key}`).innerHTML = sortMsIcon(opt.value);
+      document.getElementById(`sortMsBtnLabel-${key}`).textContent = label;
+      btn.classList.toggle("is-active-control", sel.classList.contains("is-active-control"));
+      btn.setAttribute("data-tip", `Sorted by ${label}. Click to change the order of the ${SORT_MS[key].noun}.`);
+      btn.removeAttribute("title");
+      if (sortMsOpenKey === key) renderSortMenu(key);
+    }
+    function renderSortMenu(key) {
+      const sel = document.getElementById(SORT_MS[key].selId);
+      const panel = document.getElementById(`sortMsPanel-${key}`);
+      if (!sel || !panel) return;
+      panel.innerHTML = `<div class="sort-ms-head">Sort by</div>` + Array.from(sel.options).map((o) => {
+        const on = o.value === sel.value;
+        return `<button class="sort-ms-item${on ? " is-on" : ""}" type="button" role="option" aria-selected="${on}" data-sort-ms-value="${esc(o.value)}">` +
+          sortMsIcon(o.value) +
+          `<span class="sort-ms-text">${esc(sortMsLabel(o.textContent))}</span>` +
+          `<svg class="sort-ms-check" viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"></polyline></svg>` +
+        `</button>`;
+      }).join("");
+    }
+    function openSortMenu(key) {
+      if (sortMsOpenKey) closeSortMenu();
+      if (typeof closeTerrPicker === "function") closeTerrPicker();
+      sortMsOpenKey = key;
+      renderSortMenu(key);
+      const panel = document.getElementById(`sortMsPanel-${key}`);
+      const btn = document.getElementById(`sortMsBtn-${key}`);
+      panel.classList.remove("is-up");
+      panel.hidden = false;
+      if (!window.matchMedia("(max-width: 720px)").matches) {
+        const r = btn.getBoundingClientRect();
+        panel.classList.toggle("is-up", window.innerHeight - r.bottom - 14 < panel.offsetHeight && r.top - 70 > window.innerHeight - r.bottom);
+      }
+      btn.setAttribute("aria-expanded", "true");
+      if (typeof hideTooltip === "function") hideTooltip();
+      const cur = panel.querySelector(".sort-ms-item.is-on") || panel.querySelector(".sort-ms-item");
+      if (cur) cur.focus({ preventScroll: true });
+    }
+    function closeSortMenu(refocus) {
+      const key = sortMsOpenKey;
+      if (!key) return;
+      sortMsOpenKey = null;
+      const panel = document.getElementById(`sortMsPanel-${key}`);
+      const btn = document.getElementById(`sortMsBtn-${key}`);
+      if (panel) panel.hidden = true;
+      if (btn) {
+        btn.setAttribute("aria-expanded", "false");
+        if (refocus) btn.focus({ preventScroll: true });
+      }
+    }
+    function pickSortMenu(key, value) {
+      const sel = document.getElementById(SORT_MS[key].selId);
+      closeSortMenu(true);
+      if (!sel || sel.value === value) return;
+      sel.value = value;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    document.addEventListener("pointerdown", (e) => {
+      if (!sortMsOpenKey) return;
+      const wrap = document.getElementById(`sortMs-${sortMsOpenKey}`);
+      if (wrap && !wrap.contains(e.target)) { swallowSheetBackdropTap(); closeSortMenu(); }
+    }, true);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sortMsOpenKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeSortMenu(true);
       }
     }, true);
 
@@ -15088,6 +15328,7 @@ function doPost(e) {
       peerTerritoryFilter = terrValueOf(keep);
       sel.value = keep.length === 1 ? keep[0] : "all";
       syncTerrPicker("peer");
+      initSortMenu("peer");
     }
 
     function renderPeerMatrix(scoredMarkets) {
