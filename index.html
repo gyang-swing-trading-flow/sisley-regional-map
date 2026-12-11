@@ -5398,14 +5398,46 @@
         border-bottom: none;
         border-top: 1px solid var(--border);
         padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-        background: rgba(255, 255, 255, 0.96);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+        /* D-040: tinted frosted glass, partly transparent, with a gold hairline on top */
+        background: rgba(255, 252, 245, 0.74);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border-top: 1px solid rgba(138, 93, 14, 0.38);
+        box-shadow: 0 -8px 28px rgba(24, 23, 21, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
       }
       [data-theme="dark"] .sticky-view-bar {
-        background: rgba(19, 22, 28, 0.96);
-        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.42);
+        background: rgba(17, 20, 26, 0.72);
+        border-top-color: rgba(235, 208, 140, 0.42);
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      }
+      .sticky-view-bar .mode-btn { color: #2b2926; position: relative; }
+      [data-theme="dark"] .sticky-view-bar .mode-btn { color: #e8e5dd; }
+      .sticky-view-bar .mode-btn.active { font-weight: 800; }
+      .sticky-view-bar .mode-btn.active::after {
+        content: "";
+        position: absolute;
+        bottom: 3px;
+        left: 50%;
+        width: 4px;
+        height: 4px;
+        margin-left: -2px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      [data-theme="dark"] .sticky-view-bar .mode-btn.active::after { background: #ebd08c; }
+      .sticky-view-bar.is-tab-flash { animation: tabBarDoubleFlashLight 1.2s ease-in-out; }
+      [data-theme="dark"] .sticky-view-bar.is-tab-flash { animation-name: tabBarDoubleFlashDark; }
+      @keyframes tabBarDoubleFlashLight {
+        0%, 42%, 100% { background-color: rgba(255, 252, 245, 0.74); border-top-color: rgba(138, 93, 14, 0.38); box-shadow: 0 -8px 28px rgba(24, 23, 21, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+        18%, 66% { background-color: rgba(216, 162, 68, 0.42); border-top-color: var(--accent); box-shadow: 0 -10px 32px rgba(138, 93, 14, 0.34), 0 -2px 0 rgba(138, 93, 14, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+      }
+      @keyframes tabBarDoubleFlashDark {
+        0%, 42%, 100% { background-color: rgba(17, 20, 26, 0.72); border-top-color: rgba(235, 208, 140, 0.42); box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+        18%, 66% { background-color: rgba(216, 162, 68, 0.38); border-top-color: #ebd08c; box-shadow: 0 -10px 34px rgba(216, 162, 68, 0.4), 0 -2px 0 rgba(235, 208, 140, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sticky-view-bar.is-tab-flash,
+        [data-theme="dark"] .sticky-view-bar.is-tab-flash { animation: none; }
       }
       .sticky-view-bar .control-row {
         gap: 0;
@@ -11892,9 +11924,24 @@ function doPost(e) {
     }
 
     function setMapMode(mode) {
+      const changed = mapMode !== mode;
       mapMode = mode;
       syncMapLayerMode();
+      if (changed) flashMobileTabBar();
     }
+
+    // D-040: two gold flashes on the phone tab bar (page open + every view switch); phones only, skipped with Reduce Motion
+    function flashMobileTabBar() {
+      const bar = document.getElementById("stickyViewBar");
+      if (!bar || !window.matchMedia("(max-width: 720px)").matches) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      bar.classList.remove("is-tab-flash");
+      void bar.offsetWidth;
+      bar.classList.add("is-tab-flash");
+      clearTimeout(flashMobileTabBar._t);
+      flashMobileTabBar._t = setTimeout(() => bar.classList.remove("is-tab-flash"), 1300);
+    }
+    window.addEventListener("load", () => setTimeout(flashMobileTabBar, 700));
 
     function isolateStoreCategory(cat) {
       const wasOnlyThis = mapMode === "stores" && activeFilters.size === 1 && activeFilters.has(cat);
